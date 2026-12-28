@@ -69,7 +69,7 @@
   --radius-lg: 0.75rem;
 
   /* ── Typography ──────────────────────────────────── */
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', 'Inter', system-ui, sans-serif; /* Inter is bundled, see main.tsx */
 }
 
 /* ── Dark mode overrides ──────────────────────────────────────── */

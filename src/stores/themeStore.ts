@@ -21,6 +21,14 @@ function darken(hex: string, amount = 0.15): string {
   return `#${[d(r), d(g), d(b)].map(v => v.toString(16).padStart(2, '0')).join('')}`
 }
 
+// Only Inter ships with the app. Any other choice shows if the device has it, else falls back to Inter.
+function fontStack(name: string): string {
+  const inter = "'Inter Variable', 'Inter', system-ui, sans-serif"
+  if (name === 'Inter') return inter
+  if (name === 'System UI') return 'system-ui, sans-serif'
+  return `${name}, ${inter}`
+}
+
 function applyCssVars(theme: TenantTheme) {
   const root = document.documentElement
   if (theme.primaryColor) {
@@ -35,9 +43,7 @@ function applyCssVars(theme: TenantTheme) {
     root.style.setProperty('--color-secondary-hover', darken(theme.secondaryColor))
   }
   if (theme.fontFamily) {
-    // Ensure a generic fallback is always present
-    const font = theme.fontFamily.includes(',') ? theme.fontFamily : `${theme.fontFamily}, sans-serif`
-    root.style.setProperty('--font-sans', font)
+    root.style.setProperty('--font-sans', fontStack(theme.fontFamily))
   }
 }
 
