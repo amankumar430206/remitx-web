@@ -8,7 +8,6 @@ import { StatStrip } from '@/components/ui/organisms/StatStrip'
 import { Wallet } from '@/components/ui/organisms/Wallet'
 import { useAccounts } from '@/hooks/useAccounts'
 import { useApprovalQueue, usePayments } from '@/hooks/usePayments'
-import { useFxRatesList } from '@/hooks/useFxRates'
 import { useBeneficiaries } from '@/hooks/useBeneficiaries'
 import { useAuthStore } from '@/stores/authStore'
 import { ContentCard } from '@/layouts/ContentCard'
@@ -135,7 +134,6 @@ export function Dashboard() {
   const { data: accounts, isLoading: loadingAccounts, isError: accountsError, refetch: refetchAccounts } = useAccounts()
   const { data: paymentsData, isLoading: loadingPayments, isError: paymentsError } = usePayments({ limit: RECENT_LIMIT })
   const { data: approvalQueue } = useApprovalQueue()
-  const { rates } = useFxRatesList()
   const { data: beneficiariesData } = useBeneficiaries({ limit: 1 })
   const { data: scheduledData } = useScheduledPayments(
     schedulingEnabled ? { status: 'active' } : undefined
@@ -302,7 +300,6 @@ export function Dashboard() {
       {/* ── Account balances ── */}
       <Wallet
         accounts={accounts}
-        rates={rates}
         loading={loadingAccounts}
         error={accountsError}
         onRetry={() => refetchAccounts()}

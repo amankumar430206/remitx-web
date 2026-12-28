@@ -1,20 +1,20 @@
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
-import { CURRENCIES, cardColor, formatAmount, getWalletTotal, maskNumber } from '@/lib/wallet'
+import { CURRENCIES, cardColor, formatAmount, maskNumber } from '@/lib/wallet'
 import { Button } from '@/components/ui/atoms/Button'
 import { ErrorState } from '@/components/ui/molecules/ErrorState'
 import type { Account } from '@/api/accounts'
-import type { FxRate } from '@/api/fx'
 
 export interface WalletProps {
   accounts?: Account[]
-  rates?: FxRate[]
   loading?: boolean
   /** The accounts request failed and there is nothing cached to show */
   error?: boolean
   onRetry?: () => void
   /** Whether the signed-in user holds `accounts:create` */
   canCreate?: boolean
+  /** For the accounts page itself: a card for every account and no link to the page */
+  showAll?: boolean
 }
 
 const MAX_CARDS = 4
@@ -32,7 +32,7 @@ function WalletCard({ account, stacked }: { account: Account; stacked: boolean }
         cardColor(account.currency),
       )}
     >
-      <span className="flex min-w-0 items-center gap-2 md:w-full md:justify-between">
+      <span className="flex min-w-0 items-center gap-2 md:w-full md:flex-wrap md:justify-between md:gap-y-0">
         <span className="text-sm font-bold tracking-wide">{account.currency}</span>
         {account.status !== 'active' ? (
           <span className="truncate rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold capitalize">{account.status}</span>
@@ -40,8 +40,11 @@ function WalletCard({ account, stacked }: { account: Account; stacked: boolean }
           <span className="truncate text-xs text-white/70">{maskNumber(account.account_number)}</span>
         ) : null}
       </span>
-      <span className="truncate text-lg font-semibold leading-5 tabular-nums md:max-w-full md:text-xl md:leading-7">
-        {formatAmount(account.balance)}
+      {/* Side by side on desktop the cards get narrow, so the balance scales with the card's width */}
+      <span className="min-w-0 md:w-full md:[container-type:inline-size]">
+        <span className="block truncate text-lg font-semibold leading-5 tabular-nums md:text-[clamp(0.75rem,16cqw,1.25rem)] md:leading-7">
+          {formatAmount(account.balance)}
+        </span>
       </span>
     </Link>
   )
@@ -141,7 +144,7 @@ function EmptyWallet({ canCreate }: { canCreate: boolean }) {
   )
 }
 
-export function Wallet({ accounts, rates = [], loading, error, onRetry, canCreate = false }: WalletProps) {
+export function Wallet({ accounts, loading, error, onRetry, canCreate = false, showAll = false }: WalletProps) {
   if (error && !accounts) {
     return (
       <section aria-label="Wallet" className="rounded-2xl border border-border bg-surface card-shadow">
@@ -158,8 +161,7 @@ export function Wallet({ accounts, rates = [], loading, error, onRetry, canCreat
   if (accounts.length === 0) return <EmptyWallet canCreate={canCreate} />
 
   const list = accounts
-  const cards = list.slice(0, MAX_CARDS)
-  const total = getWalletTotal(list, rates)
+  const cards = showAll ? list : list.slice(0, MAX_CARDS)
   const currencyCount = new Set(list.map(a => a.currency)).size
   // One account per currency, so there is nothing to add once all are open
   const showNewCard = canCreate && CURRENCIES.some(c => !list.some(a => a.currency === c.value))
@@ -177,28 +179,19 @@ export function Wallet({ accounts, rates = [], loading, error, onRetry, canCreat
         {showNewCard && <NewAccountCard />}
       </div>
 
-      {/* Pocket */}
+      {/* Pocket. No combined total: balances in different currencies don't add up to one figure */}
       <div className="relative -mt-12 rounded-t-2xl border-t border-border bg-surface p-1.5 pb-0 card-shadow-md">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 rounded-t-xl border-t border-dashed border-border-strong px-3 pb-5 pt-4 md:px-4">
-          <div className="min-w-0">
-            <p className="text-xs text-muted-fg">
-              {total?.estimated ? 'Estimated total balance' : 'Total balance'}
-            </p>
-            <p className="mt-1 text-2xl font-bold tabular-nums tracking-tight text-foreground md:text-3xl">
-              {total ? formatAmount(total.amount) : '—'}
-              {total && <span className="ml-2 text-sm font-medium text-muted-fg">{total.currency}</span>}
-            </p>
-            <p className="mt-1 text-xs text-muted-fg">
-              {list.length} account{list.length !== 1 ? 's' : ''} in {currencyCount} currenc{currencyCount !== 1 ? 'ies' : 'y'}
-              {total?.estimated && ', at mid-market rates'}
-              {!total && ', exchange rates unavailable'}
-            </p>
-          </div>
-          <Link to="/accounts">
-            <Button variant="outline" size="sm" tabIndex={-1}>
-              {list.length > MAX_CARDS ? `View all ${list.length} accounts` : 'View accounts'}
-            </Button>
-          </Link>
+        <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-t-xl border-t border-dashed border-border-strong px-3 py-3 md:px-4">
+          <p className="text-sm font-semibold text-foreground">
+            {list.length} account{list.length !== 1 ? 's' : ''} in {currencyCount} currenc{currencyCount !== 1 ? 'ies' : 'y'}
+          </p>
+          {!showAll && (
+            <Link to="/accounts">
+              <Button variant="outline" size="sm" tabIndex={-1}>
+                {list.length > MAX_CARDS ? `View all ${list.length} accounts` : 'View accounts'}
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
     </section>

@@ -8,10 +8,10 @@ export interface StatStripItem {
   highlight?: boolean
 }
 
-/** One slim row of figures; wraps to 2 × 2 on phones. */
+/** One slim row of figures; four wrap to 2 × 2 on phones, three stay in a row. */
 export function StatStrip({ items }: { items: StatStripItem[] }) {
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-4">
+    <div className={cn('grid gap-px overflow-hidden rounded-xl border border-border bg-border', items.length === 3 ? 'grid-cols-3' : 'grid-cols-2 md:grid-cols-4')}>
       {items.map(({ label, value, href, highlight }) => {
         const content = (
           <>

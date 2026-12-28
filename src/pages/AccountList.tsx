@@ -1,20 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Big from 'big.js'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query'
-import { PageHeader, LoadingState, ErrorState, ConfirmDialog, FormField, StatStrip, DataTable, StatusBadge, AmountDisplay } from '@/components/ui/index'
+import { PageHeader, ConfirmDialog, FormField, StatStrip, DataTable, StatusBadge, AmountDisplay, Wallet } from '@/components/ui/index'
 import { Button } from '@/components/ui/atoms/Button'
 import { Select } from '@/components/ui/atoms/Select'
 import { Input } from '@/components/ui/atoms/Input'
 import { SmartFilterBar, type ActiveFilterChip } from '@/components/ui/organisms/SmartFilterBar'
 import { DateRangePickerButton } from '@/components/ui/molecules/DateRangePicker'
 import { useAccounts } from '@/hooks/useAccounts'
-import { useFxRatesList } from '@/hooks/useFxRates'
 import { cn, toLocalDateStr } from '@/lib/utils'
-import { CURRENCIES, cardColor, formatAmount, getWalletTotal, maskNumber } from '@/lib/wallet'
+import { CURRENCIES, cardColor, maskNumber } from '@/lib/wallet'
 import { usePermissions } from '@/hooks/usePermissions'
 import accountsApi, { type Account } from '@/api/accounts'
-import type { FxRate } from '@/api/fx'
 
 const BALANCE_OPTIONS = [
   { value: '', label: 'Any balance' },
@@ -167,17 +165,11 @@ function AccountsTable({ accounts }: { accounts: Account[] }) {
   )
 }
 
-function AccountsOverview({ accounts, rates }: { accounts: Account[]; rates: FxRate[] }) {
-  const total = getWalletTotal(accounts, rates)
-
+function AccountsOverview({ accounts }: { accounts: Account[] }) {
   return (
     <>
       <StatStrip
         items={[
-          {
-            label: total?.estimated ? 'Est. total' : 'Total balance',
-            value: total ? `${formatAmount(total.amount)} ${total.currency}` : '—',
-          },
           { label: accounts.length === 1 ? 'Account' : 'Accounts', value: accounts.length },
           { label: 'Active', value: accounts.filter(a => a.status === 'active').length },
           { label: 'Currencies', value: new Set(accounts.map(a => a.currency)).size },
@@ -197,19 +189,26 @@ function formatFeeValue(feeAmount: string, configured: boolean): string {
 export function AccountList() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const { data: accounts = [], isLoading, isError, isFetching } = useAccounts()
-  const { rates } = useFxRatesList()
+  const { data, isLoading, isError, isFetching } = useAccounts()
+  const accounts = data ?? []
   const { data: feePreviewData } = useQuery({
     queryKey: ['accounts', 'fee-preview'],
     queryFn: () => accountsApi.feePreview().then(r => r.data.data),
   })
   const { has } = usePermissions()
-  // `?new` (optionally `?new=GBP`) opens the dialog directly, e.g. from the dashboard wallet
+  const canCreate = has('accounts:create')
   const [searchParams, setSearchParams] = useSearchParams()
   const requested = searchParams.get('new')
-  const [createOpen, setCreateOpen] = useState(() => requested !== null && has('accounts:create'))
-  const [currency, setCurrency] = useState(() => CURRENCIES.find(c => c.value === requested)?.value ?? '')
+  const [createOpen, setCreateOpen] = useState(false)
+  const [currency, setCurrency] = useState('')
   const [label, setLabel]       = useState('')
+
+  // `?new` (optionally `?new=GBP`) opens the dialog, from the wallet here or on the dashboard
+  useEffect(() => {
+    if (requested === null || !canCreate) return
+    setCurrency(CURRENCIES.find(c => c.value === requested)?.value ?? '')
+    setCreateOpen(true)
+  }, [requested, canCreate])
 
   const existingCurrencies = new Set(accounts.map(a => a.currency))
   const duplicateAccount   = currency ? accounts.find(a => a.currency === currency) ?? null : null
@@ -263,26 +262,16 @@ export function AccountList() {
         }
       />
 
-      {isLoading ? (
-        <LoadingState />
-      ) : isError ? (
-        <ErrorState onRetry={() => queryClient.invalidateQueries({ queryKey: ['accounts'] })} />
-      ) : accounts.length === 0 ? (
-        <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed border-border py-20 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary-subtle">
-            <svg className="h-7 w-7 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-foreground">No accounts yet</p>
-            <p className="mt-1 text-sm text-muted-fg">Provision your first currency account to start transacting.</p>
-          </div>
-          <Button size="sm" onClick={() => setCreateOpen(true)}>Create first account</Button>
-        </div>
-      ) : (
-        <AccountsOverview accounts={accounts} rates={rates} />
-      )}
+      <Wallet
+        accounts={data}
+        loading={isLoading}
+        error={isError}
+        onRetry={() => queryClient.invalidateQueries({ queryKey: ['accounts'] })}
+        canCreate={canCreate}
+        showAll
+      />
+
+      {accounts.length > 0 && <AccountsOverview accounts={accounts} />}
 
       <ConfirmDialog
         open={createOpen}
