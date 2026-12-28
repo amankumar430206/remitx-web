@@ -62,11 +62,6 @@ const NAV_ICONS = {
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
     </svg>
   ),
-  network: (
-    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-    </svg>
-  ),
   assistant: (
     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor">
       <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" />
@@ -114,7 +109,6 @@ export function AppShell() {
   const flagAccounts = useFeatureFlag('accounts')
   const flagBeneficiaries = useFeatureFlag('beneficiaries')
   const flagFxRates = useFeatureFlag('fx_rates')
-  const flagNetwork = useFeatureFlag('network')
   const flagKyc = useFeatureFlag('kyc')
   const flagAssistant = useFeatureFlag('ai_assistant')
   const flagReports = useFeatureFlag('reports')
@@ -129,7 +123,6 @@ export function AppShell() {
     ...(flagAccounts && has('accounts:view') ? [{ label: 'Accounts', href: '/accounts', icon: NAV_ICONS.accounts }] : []),
     ...(flagBeneficiaries && has('beneficiaries:view') ? [{ label: 'Beneficiaries', href: '/beneficiaries', icon: NAV_ICONS.beneficiaries }] : []),
     ...(flagFxRates && has('fx_rates:view') ? [{ label: 'FX Rates', href: '/fx-rates', icon: NAV_ICONS.fxRates }] : []),
-    ...(flagNetwork && has('network:view') ? [{ label: 'Network', href: '/network', icon: NAV_ICONS.network }] : []),
     ...(flagKyc && has('kyc:view') ? [{ label: 'KYC', href: '/kyc', icon: NAV_ICONS.kyc }] : []),
     ...(flagReports && has('reports:view') ? [{ label: 'Reports', href: '/reports/transactions', icon: NAV_ICONS.reports }] : []),
     ...(flagAssistant && has('assistant:view') ? [{ label: 'Assistant', href: '/assistant', icon: NAV_ICONS.assistant }] : []),

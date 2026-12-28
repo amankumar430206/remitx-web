@@ -37,13 +37,6 @@ export const FEATURE_FLAGS: FeatureFlagDef[] = [
     defaultEnabled: true,
   },
   {
-    key: 'network',
-    label: 'Network',
-    description: 'Network overview and corridor connectivity map',
-    group: 'Core',
-    defaultEnabled: true,
-  },
-  {
     key: 'ai_assistant',
     label: 'AI Assistant',
     description: 'In-app AI assistant for payment guidance and support',

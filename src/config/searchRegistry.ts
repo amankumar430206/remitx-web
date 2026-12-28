@@ -75,14 +75,6 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     keywords: ['exchange', 'rate', 'fx', 'currency', 'convert', 'quote', 'spread'],
   },
   {
-    id: 'network',
-    title: 'Network map',
-    subtitle: 'Payment corridors and provider coverage',
-    path: '/network',
-    category: 'page',
-    keywords: ['corridor', 'map', 'coverage', 'route', 'provider', 'country'],
-  },
-  {
     id: 'kyc',
     title: 'KYC / Verification',
     subtitle: 'Identity verification status and documents',
