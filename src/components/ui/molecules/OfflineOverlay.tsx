@@ -35,12 +35,12 @@ export function OfflineOverlay() {
 
         <div className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold text-foreground">No internet connection</h2>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <p className="text-sm text-muted-fg leading-relaxed">
             RemitX requires a stable connection to process payments securely. Please check your network and we'll reconnect automatically.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2 text-xs text-muted-fg">
           <span className="inline-block w-2 h-2 rounded-full bg-warning animate-pulse" />
           Waiting for connection…
         </div>
