@@ -65,13 +65,9 @@ const CURRENCIES = ['USD', 'EUR', 'GBP', 'AED', 'INR', 'SGD', 'CAD', 'AUD', 'CHF
 
 function DirectionBadge({ direction }: { direction: 'debit' | 'credit' }) {
   return direction === 'debit' ? (
-    <span className="inline-flex items-center gap-1 rounded-full bg-danger/10 border border-danger/20 px-2 py-0.5 text-[11px] font-semibold text-danger-fg">
-      <span className="text-[9px]">▼</span> Debit
-    </span>
+    <Badge variant="danger"><span className="text-[9px]">▼</span> Debit</Badge>
   ) : (
-    <span className="inline-flex items-center gap-1 rounded-full bg-success/10 border border-success/20 px-2 py-0.5 text-[11px] font-semibold text-success-fg">
-      <span className="text-[9px]">▲</span> Credit
-    </span>
+    <Badge variant="success"><span className="text-[9px]">▲</span> Credit</Badge>
   )
 }
 
@@ -185,23 +181,20 @@ export function PaymentList() {
           {p.tenant_name ?? p.tenant_slug ?? '—'}
         </span>
       ),
-    }] : [{
-      key: 'direction',
-      header: 'Type',
-      render: (p: Payment) => (
-        <div className="flex flex-col gap-0.5">
-          <DirectionBadge direction="debit" />
-          {p.scheduled_payment_id && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] font-semibold text-primary">
-              <svg className="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-              </svg>
-              Scheduled
-            </span>
-          )}
-        </div>
-      ),
-    }]),
+    }] : [
+      {
+        key: 'direction',
+        header: 'Type',
+        render: () => <DirectionBadge direction="debit" />,
+      },
+      {
+        key: 'origin',
+        header: 'Origin',
+        render: (p: Payment) => p.scheduled_payment_id
+          ? <Badge variant="primary">Scheduled</Badge>
+          : <span className="text-xs text-muted-fg">—</span>,
+      },
+    ]),
     {
       key: 'beneficiary',
       header: 'Recipient',
@@ -410,11 +403,13 @@ export function PaymentList() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Payments"
+        description="Send, track and manage your payments."
+        breadcrumbs={[{ label: 'Payments' }]}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {schedulingEnabled && (
               <Link to="/payments/scheduled">
-                <Button variant="outline">
+                <Button size="sm" variant="outline">
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                   </svg>
@@ -424,7 +419,7 @@ export function PaymentList() {
             )}
             {canApprove && (
               <Link to="/payments/approval-queue">
-                <Button variant="outline" className="relative">
+                <Button size="sm" variant="outline" className="relative">
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
@@ -439,7 +434,7 @@ export function PaymentList() {
             )}
             {isAdmin && (
               <Link to="/admin/manual-payments">
-                <Button variant="outline">
+                <Button size="sm" variant="outline">
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                   </svg>
@@ -449,7 +444,7 @@ export function PaymentList() {
             )}
             {isSuperAdmin && (
               <Link to="/admin/payments/on-behalf">
-                <Button variant="outline">
+                <Button size="sm" variant="outline">
                   <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
@@ -457,7 +452,7 @@ export function PaymentList() {
                 </Button>
               </Link>
             )}
-            <Button onClick={() => navigate('/payments/new')}>
+            <Button size="sm" onClick={() => navigate('/payments/new')}>
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>

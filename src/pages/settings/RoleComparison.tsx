@@ -48,7 +48,7 @@ export function RoleComparison() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Compare roles"
-        breadcrumbs={[{ label: 'Settings' }, { label: 'Roles', href: ROLES_PATH }, { label: 'Compare' }]}
+        breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'Roles', href: ROLES_PATH }, { label: 'Compare' }]}
         description="Side-by-side view of every role and the permissions each one grants. Read-only — click Edit to open a role."
         actions={
           <Button variant="outline" size="sm" onClick={() => navigate(ROLES_PATH)}>

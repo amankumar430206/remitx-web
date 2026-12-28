@@ -59,9 +59,10 @@ export function Statement() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl mx-auto">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Account statement"
+        description="Download a statement for one account and date range."
         breadcrumbs={[{ label: 'Reports', href: '/reports/transactions' }, { label: 'Statement' }]}
       />
 

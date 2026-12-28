@@ -39,10 +39,11 @@ export function Mfa() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-lg">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Two-factor authentication"
-        breadcrumbs={[{ label: 'Settings' }, { label: 'MFA' }]}
+        description="Add a second step when you sign in."
+        breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'MFA' }]}
       />
 
       {done ? (

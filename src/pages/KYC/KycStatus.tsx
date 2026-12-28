@@ -66,9 +66,10 @@ export function KycStatus() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl mx-auto">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Identity verification"
+        description="Check where your verification stands and what to do next."
         breadcrumbs={[{ label: 'KYC' }]}
       />
 

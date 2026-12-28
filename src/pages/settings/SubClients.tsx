@@ -49,7 +49,8 @@ export function SubClients() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Sub-clients"
-        breadcrumbs={[{ label: 'Settings' }, { label: 'Sub-clients' }]}
+        description="Client accounts that sit under yours."
+        breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'Sub-clients' }]}
         actions={
           <Button size="sm" onClick={() => setShowForm(v => !v)}>
             {showForm ? 'Cancel' : 'Add sub-client'}

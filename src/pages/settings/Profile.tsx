@@ -127,8 +127,8 @@ export function Profile() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl">
-      <PageHeader title="Profile" breadcrumbs={[{ label: 'Settings' }, { label: 'Profile' }]} />
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Profile" description="Your personal details and password." breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'Profile' }]} />
 
       <ContentCard>
         <form onSubmit={handleProfile(onProfileSave)}>

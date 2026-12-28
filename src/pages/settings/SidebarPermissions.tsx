@@ -285,7 +285,7 @@ export function SidebarPermissions() {
       <PageHeader
         title="Sidebar Access"
         breadcrumbs={[
-          { label: 'Settings' },
+          { label: 'Settings', href: '/settings/profile' },
           { label: 'Roles', href: '/settings/permissions' },
           { label: 'Sidebar Access' },
         ]}

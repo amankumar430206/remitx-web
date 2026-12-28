@@ -1,4 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
+import { PageHeader } from '@/components/ui/organisms/PageHeader'
+import { Button } from '@/components/ui/atoms/Button'
+import { useLayoutStore } from '@/stores/layoutStore'
 import { cn } from '@/lib/utils'
 import { useAIAssistant, type ChatMessage, type ToolCallState } from '@/hooks/useAIAssistant'
 
@@ -303,6 +306,7 @@ function InputBar({ onSend, onStop, isLoading }: InputBarProps) {
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 export function AIAssistant() {
+  const layout = useLayoutStore(s => s.layout)
   const { messages, isLoading, sendMessage, stopStreaming, clearChat } = useAIAssistant()
   const scrollRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -317,34 +321,32 @@ export function AIAssistant() {
   }, [sendMessage])
 
   return (
-    <div className="flex flex-col h-[calc(100vh-6.5rem)]">
+    // Viewport minus nav height and page padding. Mobile: 3.5rem header + 1.5rem + 1.5rem + bottom tab bar;
+    // topnav: 101px + 3rem; sidebar's top bar: 4rem + 3rem
+    <div className={cn(
+      'flex flex-col h-[calc(100dvh-6.5rem-var(--bottom-nav-height))]',
+      layout === 'topnav' ? 'md:h-[calc(100vh-101px-3rem)]' : 'md:h-[calc(100vh-7rem)]',
+    )}>
 
-      {/* ── Header ── */}
-      <div className="flex items-center justify-between pb-4 shrink-0">
-        <div className="flex items-center gap-3">
-          <AIAvatar size="md" />
-          <div>
-            <h1 className="text-base font-bold text-foreground leading-tight">AI Assistant</h1>
-            <p className="text-xs text-muted-fg">Your financial AI assistant</p>
-          </div>
-        </div>
-        {messages.length > 0 && (
-          <button
-            onClick={clearChat}
-            className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-fg transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-          >
+      <PageHeader
+        title="AI Assistant"
+        description="Ask about your payments, balances and exchange rates."
+        breadcrumbs={[{ label: 'AI Assistant' }]}
+        className="shrink-0"
+        actions={messages.length > 0 && (
+          <Button variant="outline" size="sm" onClick={clearChat}>
             <PlusIcon />
             New chat
-          </button>
+          </Button>
         )}
-      </div>
+      />
 
       {/* ── Messages area ── */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto -mx-4 md:-mx-6 lg:-mx-8"
+        className="flex-1 overflow-y-auto"
       >
-        <div className="max-w-3xl mx-auto px-4 md:px-6">
+        <div>
           {messages.length === 0 ? (
             <EmptyState onPrompt={handlePrompt} />
           ) : (
@@ -359,10 +361,10 @@ export function AIAssistant() {
       </div>
 
       {/* ── Divider ── */}
-      <div className="h-px bg-border shrink-0 -mx-4 md:-mx-6 lg:-mx-8" />
+      <div className="h-px bg-border shrink-0" />
 
       {/* ── Input ── */}
-      <div className="shrink-0 pt-4 max-w-3xl mx-auto w-full">
+      <div className="shrink-0 pt-4">
         <InputBar onSend={sendMessage} onStop={stopStreaming} isLoading={isLoading} />
       </div>
     </div>

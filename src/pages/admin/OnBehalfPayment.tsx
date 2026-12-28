@@ -812,11 +812,12 @@ export function OnBehalfPayment() {
   const [feeConfigured, setFeeConfigured] = useState(false)
 
   return (
-    <div className="flex flex-col gap-6 max-w-lg mx-auto">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Payment on behalf"
+        description="Send a payment for one of your clients."
         breadcrumbs={[
-          { label: 'Admin' },
+          { label: 'Admin', href: '/admin/kyc-queue' },
           { label: 'Payments', href: '/admin/manual-payments' },
           { label: 'On behalf' },
         ]}

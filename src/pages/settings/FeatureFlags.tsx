@@ -78,10 +78,11 @@ export function FeatureFlags() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Feature flags"
-        breadcrumbs={[{ label: 'Settings' }, { label: 'Feature flags' }]}
+        description="Turn product features on or off."
+        breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'Feature flags' }]}
         actions={
           canManageFlags ? (
             <div className="flex items-center gap-2">

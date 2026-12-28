@@ -88,9 +88,10 @@ export function KycVerify() {
   if (isError) return <ErrorState title="Could not load KYC status" onRetry={refetch} />
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl mx-auto">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Upload documents"
+        description="Add the documents we need to confirm your identity."
         breadcrumbs={[
           { label: 'KYC', href: '/kyc' },
           { label: 'Verify' },

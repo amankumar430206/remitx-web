@@ -127,7 +127,9 @@ export function ApprovalQueue() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Approval queue"
+        description="Payments waiting for a second person to approve them."
         breadcrumbs={[{ label: 'Payments', href: '/payments' }, { label: 'Approval queue' }]}
+        badge={total > 0 && <Badge variant="warning">{total} pending</Badge>}
         actions={
           <div className="flex items-center gap-3">
             {isSuperAdmin && (
@@ -141,11 +143,6 @@ export function ApprovalQueue() {
                   <option key={t.id} value={t.id}>{t.name}</option>
                 ))}
               </select>
-            )}
-            {total > 0 && (
-              <Badge variant="warning" className="text-sm px-3 py-1">
-                {total} pending
-              </Badge>
             )}
           </div>
         }

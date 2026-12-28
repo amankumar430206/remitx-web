@@ -258,7 +258,8 @@ export function Transactions() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Transaction report"
-        breadcrumbs={[{ label: 'Reports' }, { label: 'Transactions' }]}
+        description="Filter and export your payment history."
+        breadcrumbs={[{ label: 'Reports', href: '/reports/transactions' }, { label: 'Transactions' }]}
         actions={
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" loading={exporting} onClick={() => handleExport('csv')}>

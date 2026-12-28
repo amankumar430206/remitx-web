@@ -1,161 +1,190 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import Big from 'big.js'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query'
-import { PageHeader, AmountDisplay, LoadingState, ErrorState, ConfirmDialog, FormField } from '@/components/ui/index'
+import { PageHeader, LoadingState, ErrorState, ConfirmDialog, FormField, StatStrip, DataTable, StatusBadge, AmountDisplay } from '@/components/ui/index'
 import { Button } from '@/components/ui/atoms/Button'
-import { Badge } from '@/components/ui/atoms/Badge'
 import { Select } from '@/components/ui/atoms/Select'
 import { Input } from '@/components/ui/atoms/Input'
+import { SmartFilterBar, type ActiveFilterChip } from '@/components/ui/organisms/SmartFilterBar'
+import { DateRangePickerButton } from '@/components/ui/molecules/DateRangePicker'
 import { useAccounts } from '@/hooks/useAccounts'
+import { useFxRatesList } from '@/hooks/useFxRates'
+import { cn, toLocalDateStr } from '@/lib/utils'
+import { CURRENCIES, cardColor, formatAmount, getWalletTotal, maskNumber } from '@/lib/wallet'
+import { usePermissions } from '@/hooks/usePermissions'
 import accountsApi, { type Account } from '@/api/accounts'
+import type { FxRate } from '@/api/fx'
 
-const CURRENCIES = [
-  { value: 'USD', label: 'USD — US Dollar' },
-  { value: 'GBP', label: 'GBP — British Pound' },
-  { value: 'EUR', label: 'EUR — Euro' },
-  { value: 'AED', label: 'AED — UAE Dirham' },
-  { value: 'INR', label: 'INR — Indian Rupee' },
+const BALANCE_OPTIONS = [
+  { value: '', label: 'Any balance' },
+  { value: 'funded', label: 'With balance' },
+  { value: 'zero', label: 'Zero balance' },
 ]
 
-const CURRENCY_META: Record<string, {
-  flag: string
-  cardGradient: string   // full card bg gradient (theme-neutral)
-  chipGradient: string   // currency chip bg
-  chipBorder: string
-  chipText: string
-  accentFrom: string     // top accent line color
-  dot: string            // status dot color override
-}> = {
-  USD: {
-    flag: '🇺🇸',
-    cardGradient: 'from-blue-500/[0.13] via-blue-400/[0.06] to-indigo-500/[0.04]',
-    chipGradient: 'from-blue-500/25 to-blue-600/20',
-    chipBorder:   'border-blue-500/30',
-    chipText:     'text-blue-500 dark:text-blue-400',
-    accentFrom:   'from-blue-500/0 via-blue-400/70 to-blue-500/0',
-    dot:          'bg-blue-400',
-  },
-  GBP: {
-    flag: '🇬🇧',
-    cardGradient: 'from-violet-500/[0.13] via-violet-400/[0.06] to-purple-500/[0.04]',
-    chipGradient: 'from-violet-500/25 to-violet-600/20',
-    chipBorder:   'border-violet-500/30',
-    chipText:     'text-violet-500 dark:text-violet-400',
-    accentFrom:   'from-violet-500/0 via-violet-400/70 to-violet-500/0',
-    dot:          'bg-violet-400',
-  },
-  EUR: {
-    flag: '🇪🇺',
-    cardGradient: 'from-indigo-500/[0.13] via-indigo-400/[0.06] to-blue-500/[0.04]',
-    chipGradient: 'from-indigo-500/25 to-indigo-600/20',
-    chipBorder:   'border-indigo-500/30',
-    chipText:     'text-indigo-500 dark:text-indigo-400',
-    accentFrom:   'from-indigo-500/0 via-indigo-400/70 to-indigo-500/0',
-    dot:          'bg-indigo-400',
-  },
-  AED: {
-    flag: '🇦🇪',
-    cardGradient: 'from-emerald-500/[0.13] via-emerald-400/[0.06] to-teal-500/[0.04]',
-    chipGradient: 'from-emerald-500/25 to-emerald-600/20',
-    chipBorder:   'border-emerald-500/30',
-    chipText:     'text-emerald-600 dark:text-emerald-400',
-    accentFrom:   'from-emerald-500/0 via-emerald-400/70 to-emerald-500/0',
-    dot:          'bg-emerald-400',
-  },
-  INR: {
-    flag: '🇮🇳',
-    cardGradient: 'from-orange-500/[0.13] via-orange-400/[0.06] to-amber-500/[0.04]',
-    chipGradient: 'from-orange-500/25 to-orange-600/20',
-    chipBorder:   'border-orange-500/30',
-    chipText:     'text-orange-600 dark:text-orange-400',
-    accentFrom:   'from-orange-500/0 via-orange-400/70 to-orange-500/0',
-    dot:          'bg-orange-400',
-  },
-}
-const DEFAULT_META = {
-  flag: '💱',
-  cardGradient: 'from-slate-500/[0.10] via-slate-400/[0.05] to-transparent',
-  chipGradient: 'from-slate-500/20 to-slate-600/15',
-  chipBorder:   'border-slate-500/25',
-  chipText:     'text-slate-500 dark:text-slate-400',
-  accentFrom:   'from-slate-500/0 via-slate-400/60 to-slate-500/0',
-  dot:          'bg-slate-400',
-}
-const currencyMeta = (c: string) => CURRENCY_META[c] ?? DEFAULT_META
+const EMPTY_FILTERS = { currency: '', status: '', balance: '', min: '', max: '', from: null as Date | null, to: null as Date | null }
 
-function AccountCard({ account, onClick }: { account: Account; onClick: () => void }) {
-  const meta = currencyMeta(account.currency)
-  const isActive = account.status === 'active'
+const isNumber = (v: string) => /^-?\d+(\.\d+)?$/.test(v)
+const titleCase = (v: string) => v.charAt(0).toUpperCase() + v.slice(1)
+const formatDate = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+
+// The API returns every account at once, so filtering happens here
+function filterAccounts(accounts: Account[], search: string, f: typeof EMPTY_FILTERS) {
+  const term = search.trim().toLowerCase()
+  return accounts.filter(a => {
+    const haystack = [a.label, a.currency, a.account_number, a.provider_account_id].join(' ').toLowerCase()
+    const balance = new Big(a.balance)
+    const opened = toLocalDateStr(new Date(a.created_at))
+    return (!term || haystack.includes(term))
+      && (!f.currency || a.currency === f.currency)
+      && (!f.status || a.status === f.status)
+      && (f.balance !== 'funded' || !balance.eq(0))
+      && (f.balance !== 'zero' || balance.eq(0))
+      && (!isNumber(f.min) || balance.gte(f.min))
+      && (!isNumber(f.max) || balance.lte(f.max))
+      && (!f.from || opened >= toLocalDateStr(f.from))
+      && (!f.to || opened <= toLocalDateStr(f.to))
+  })
+}
+
+function AccountsTable({ accounts }: { accounts: Account[] }) {
+  const navigate = useNavigate()
+  const [search, setSearch] = useState('')
+  const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const set = (patch: Partial<typeof EMPTY_FILTERS>) => setFilters(f => ({ ...f, ...patch }))
+  const clearAll = () => { setSearch(''); setFilters(EMPTY_FILTERS) }
+
+  const currencies = [...new Set(accounts.map(a => a.currency))]
+  const statuses = [...new Set(accounts.map(a => a.status))]
+  const rows = filterAccounts(accounts, search, filters)
+  const { currency, status, balance, min, max, from, to } = filters
+
+  const activeChips = [
+    search && { key: 'search', label: `"${search}"`, onRemove: () => setSearch('') },
+    currency && { key: 'currency', label: currency, onRemove: () => set({ currency: '' }) },
+    status && { key: 'status', label: titleCase(status), onRemove: () => set({ status: '' }) },
+    balance && { key: 'balance', label: BALANCE_OPTIONS.find(o => o.value === balance)!.label, onRemove: () => set({ balance: '' }) },
+    min && { key: 'min', label: `Balance from ${min}`, onRemove: () => set({ min: '' }) },
+    max && { key: 'max', label: `Balance up to ${max}`, onRemove: () => set({ max: '' }) },
+    from && { key: 'opened', label: `Opened ${formatDate(from)}${to ? ` – ${formatDate(to)}` : ' onwards'}`, onRemove: () => set({ from: null, to: null }) },
+  ].filter(Boolean) as ActiveFilterChip[]
 
   return (
-    <button
-      onClick={onClick}
-      className="group relative flex flex-col gap-4 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#111827] p-5 text-left shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:border-white/[0.14] hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
-    >
-      {/* Per-currency gradient wash */}
-      <div className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${meta.cardGradient}`} />
-      {/* Bottom-right ambient blob */}
-      <div className={`pointer-events-none absolute -bottom-8 -right-8 h-32 w-32 rounded-full bg-gradient-to-br ${meta.cardGradient} blur-2xl opacity-70`} />
+    <div className="flex flex-col gap-4">
+      <SmartFilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search accounts…"
+        statusChips={[
+          { label: 'All', value: '', variant: 'none' },
+          ...currencies.map(c => ({ label: c, value: c, variant: 'default' as const })),
+        ]}
+        activeStatus={currency}
+        onStatusChange={v => set({ currency: v })}
+        activeAdvancedCount={[status, balance, min, max, from].filter(Boolean).length}
+        advancedFilters={
+          <>
+            {statuses.length > 1 && (
+              <FormField label="Status" className="w-40">
+                <Select
+                  options={[{ value: '', label: 'Any status' }, ...statuses.map(v => ({ value: v, label: titleCase(v) }))]}
+                  value={status}
+                  onValueChange={v => set({ status: v })}
+                />
+              </FormField>
+            )}
+            <FormField label="Balance" className="w-40">
+              <Select options={BALANCE_OPTIONS} value={balance} onValueChange={v => set({ balance: v })} />
+            </FormField>
+            <FormField label="Balance from" htmlFor="balance-min" className="w-32">
+              <Input id="balance-min" inputMode="decimal" placeholder="0.00" value={min} onChange={e => set({ min: e.target.value })} />
+            </FormField>
+            <FormField label="Balance up to" htmlFor="balance-max" className="w-32">
+              <Input id="balance-max" inputMode="decimal" placeholder="Any" value={max} onChange={e => set({ max: e.target.value })} />
+            </FormField>
+            <FormField label="Opened">
+              <DateRangePickerButton
+                key={from ? 'set' : 'unset'}
+                selectMode="range"
+                showShortcuts
+                initialStartDate={from}
+                initialEndDate={to}
+                maxDate={new Date()}
+                onChange={r => { if (r.startDate) set({ from: r.startDate, to: r.endDate }) }}
+                placeholder="Any date"
+              />
+            </FormField>
+          </>
+        }
+        activeChips={activeChips}
+        onClearAll={clearAll}
+      />
 
-      {/* Top row */}
-      <div className="relative flex items-start justify-between gap-2">
-        <div className={`flex items-center gap-2 rounded-lg border bg-gradient-to-br px-3 py-1.5 ${meta.chipBorder} ${meta.chipGradient}`}>
-          <span className="text-sm leading-none">{meta.flag}</span>
-          <span className={`text-sm font-bold tracking-wide ${meta.chipText}`}>{account.currency}</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className={`h-1.5 w-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-slate-500'}`} />
-          <span className="text-xs font-medium capitalize text-slate-400">{account.status}</span>
-        </div>
-      </div>
-
-      {/* Balance */}
-      <div className="relative">
-        <p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Available balance</p>
-        <div className="[&_.text-foreground]:!text-white [&_.text-muted-fg]:!text-slate-500">
-          <AmountDisplay amount={account.balance} currency={account.currency} size="xl" />
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="relative flex items-center justify-between border-t border-white/[0.07] pt-3">
-        <span className="font-mono text-xs text-slate-500 truncate max-w-[60%]">
-          {account.label || account.provider_account_id || account.account_number || 'No ref'}
-        </span>
-        <div className="flex items-center gap-1 text-xs text-slate-400 opacity-0 transition-opacity group-hover:opacity-100">
-          <span>View</span>
-          <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-          </svg>
-        </div>
-      </div>
-
-      {/* Hover accent top line */}
-      <div className={`absolute inset-x-0 top-0 h-px bg-gradient-to-r ${meta.accentFrom} opacity-0 transition-opacity group-hover:opacity-100`} />
-    </button>
+      <DataTable
+        className="bg-surface"
+        columns={[
+          {
+            key: 'account', header: 'Account',
+            render: a => (
+              <div className="flex items-center gap-3">
+                <span className={cn('flex h-9 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-xs font-bold text-white', cardColor(a.currency))}>
+                  {a.currency}
+                </span>
+                <Link
+                  to={`/accounts/${a.id}`}
+                  onClick={e => e.stopPropagation()}
+                  className="whitespace-nowrap font-semibold text-foreground hover:text-primary"
+                >
+                  {a.label || `${a.currency} account`}
+                </Link>
+              </div>
+            ),
+          },
+          {
+            key: 'number', header: 'Account number', className: 'max-md:hidden', headerClassName: 'max-md:hidden',
+            render: a => {
+              const reference = a.provider_account_id || a.account_number
+              return <span className="whitespace-nowrap text-muted-fg">{reference ? maskNumber(reference) : '—'}</span>
+            },
+          },
+          {
+            key: 'balance', header: 'Balance', className: 'whitespace-nowrap text-right', headerClassName: 'text-right',
+            render: a => <AmountDisplay amount={a.balance} currency={a.currency} size="sm" />,
+          },
+          { key: 'status', header: 'Status', className: 'max-md:hidden', headerClassName: 'max-md:hidden', render: a => <StatusBadge status={a.status} /> },
+          {
+            key: 'opened', header: 'Opened', className: 'max-md:hidden', headerClassName: 'max-md:hidden',
+            render: a => <span className="whitespace-nowrap text-muted-fg">{formatDate(new Date(a.created_at))}</span>,
+          },
+        ]}
+        data={rows}
+        getRowId={a => a.id}
+        onRowClick={a => navigate(`/accounts/${a.id}`)}
+        emptyTitle="No matching accounts"
+        emptyDescription="Try changing or clearing the filters."
+      />
+    </div>
   )
 }
 
-function SummaryBar({ accounts }: { accounts: Account[] }) {
-  const active = accounts.filter(a => a.status === 'active').length
-  const currencies = new Set(accounts.map(a => a.currency)).size
+function AccountsOverview({ accounts, rates }: { accounts: Account[]; rates: FxRate[] }) {
+  const total = getWalletTotal(accounts, rates)
 
   return (
-    <div className="grid grid-cols-3 gap-4">
-      {[
-        { label: 'Total accounts', value: accounts.length, sub: `${active} active` },
-        { label: 'Currencies', value: currencies, sub: 'unique currencies' },
-        { label: 'Status', value: active === accounts.length ? 'All active' : `${accounts.length - active} inactive`, sub: 'account health', highlight: active === accounts.length },
-      ].map(item => (
-        <div key={item.label} className="flex flex-col gap-1 rounded-xl border border-border bg-surface px-5 py-4">
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-fg">{item.label}</p>
-          <p className={`text-2xl font-bold tabular-nums ${item.highlight ? 'text-success-fg' : 'text-foreground'}`}>
-            {item.value}
-          </p>
-          <p className="text-xs text-muted-fg">{item.sub}</p>
-        </div>
-      ))}
-    </div>
+    <>
+      <StatStrip
+        items={[
+          {
+            label: total?.estimated ? 'Est. total' : 'Total balance',
+            value: total ? `${formatAmount(total.amount)} ${total.currency}` : '—',
+          },
+          { label: accounts.length === 1 ? 'Account' : 'Accounts', value: accounts.length },
+          { label: 'Active', value: accounts.filter(a => a.status === 'active').length },
+          { label: 'Currencies', value: new Set(accounts.map(a => a.currency)).size },
+        ]}
+      />
+      <AccountsTable accounts={accounts} />
+    </>
   )
 }
 
@@ -169,12 +198,17 @@ export function AccountList() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { data: accounts = [], isLoading, isError, isFetching } = useAccounts()
+  const { rates } = useFxRatesList()
   const { data: feePreviewData } = useQuery({
     queryKey: ['accounts', 'fee-preview'],
     queryFn: () => accountsApi.feePreview().then(r => r.data.data),
   })
-  const [createOpen, setCreateOpen] = useState(false)
-  const [currency, setCurrency] = useState('')
+  const { has } = usePermissions()
+  // `?new` (optionally `?new=GBP`) opens the dialog directly, e.g. from the dashboard wallet
+  const [searchParams, setSearchParams] = useSearchParams()
+  const requested = searchParams.get('new')
+  const [createOpen, setCreateOpen] = useState(() => requested !== null && has('accounts:create'))
+  const [currency, setCurrency] = useState(() => CURRENCIES.find(c => c.value === requested)?.value ?? '')
   const [label, setLabel]       = useState('')
 
   const existingCurrencies = new Set(accounts.map(a => a.currency))
@@ -182,12 +216,15 @@ export function AccountList() {
 
   const currencyOptions = CURRENCIES.map(c => ({
     value: c.value,
-    label: existingCurrencies.has(c.value) ? `${c.label} — already exists` : c.label,
+    label: `${c.value} — ${c.name}${existingCurrencies.has(c.value) ? ' — already exists' : ''}`,
   }))
 
   const defaultLabel = currency ? `My ${currency} Account` : ''
 
-  const closeCreate = () => { setCreateOpen(false); setCurrency(''); setLabel('') }
+  const closeCreate = () => {
+    setCreateOpen(false); setCurrency(''); setLabel('')
+    if (requested !== null) setSearchParams({}, { replace: true })
+  }
 
   const createMutation = useMutation({
     mutationFn: () => accountsApi.create({ currency, label: label.trim() || null }),
@@ -201,6 +238,7 @@ export function AccountList() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Accounts"
+        breadcrumbs={[{ label: 'Accounts' }]}
         description="Multi-currency accounts and ledger balances."
         actions={
           <div className="flex items-center gap-2">
@@ -243,18 +281,7 @@ export function AccountList() {
           <Button size="sm" onClick={() => setCreateOpen(true)}>Create first account</Button>
         </div>
       ) : (
-        <>
-          <SummaryBar accounts={accounts} />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {accounts.map(account => (
-              <AccountCard
-                key={account.id}
-                account={account}
-                onClick={() => navigate(`/accounts/${account.id}`)}
-              />
-            ))}
-          </div>
-        </>
+        <AccountsOverview accounts={accounts} rates={rates} />
       )}
 
       <ConfirmDialog

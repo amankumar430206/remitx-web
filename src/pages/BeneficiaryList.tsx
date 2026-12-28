@@ -113,6 +113,7 @@ export function BeneficiaryList() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Beneficiaries"
+        description="People and businesses you send money to."
         breadcrumbs={[{ label: 'Beneficiaries' }]}
         actions={
           <Button size="sm" onClick={() => navigate('/beneficiaries/new')}>

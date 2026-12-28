@@ -67,7 +67,8 @@ export function Reconciliation() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Reconciliation"
-        breadcrumbs={[{ label: 'Reports' }, { label: 'Reconciliation' }]}
+        description="Compare recorded payments with provider settlements by day."
+        breadcrumbs={[{ label: 'Reports', href: '/reports/transactions' }, { label: 'Reconciliation' }]}
       />
 
       <SmartFilterBar

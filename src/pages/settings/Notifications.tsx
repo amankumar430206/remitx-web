@@ -72,10 +72,11 @@ export function Notifications() {
   if (isLoading) return <LoadingState message="Loading notifications…" />
 
   return (
-    <div className="flex flex-col gap-6 max-w-4xl">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Notifications"
-        breadcrumbs={[{ label: 'Settings' }, { label: 'Notifications' }]}
+        description="Recent alerts about your payments and account."
+        breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'Notifications' }]}
         actions={
           unreadCount > 0 ? (
             <Button

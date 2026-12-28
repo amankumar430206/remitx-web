@@ -202,8 +202,9 @@ export function RoleEditor() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={isSystemRole ? ((role?.name ?? 'Role') + ' (System — Read Only)') : isEdit ? 'Edit role' : 'New role'}
-        breadcrumbs={[{ label: 'Settings' }, { label: 'Roles', href: ROLES_PATH }, { label: isEdit ? (role?.name ?? 'Edit') : 'New role' }]}
+        title={isSystemRole ? (role?.name ?? 'Role') : isEdit ? 'Edit role' : 'New role'}
+        badge={isSystemRole && <Badge variant="outline">Read only</Badge>}
+        breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'Roles', href: ROLES_PATH }, { label: isEdit ? (role?.name ?? 'Edit') : 'New role' }]}
         description={isSystemRole
           ? 'System roles are read-only for tenant admins. Create a custom role to define your own permissions.'
           : isEdit && (role?.isSystem)
@@ -213,11 +214,11 @@ export function RoleEditor() {
               : 'Define a new role and choose the permissions it grants. It can then be assigned to users.'}
         actions={
           <div className="flex items-center gap-3">
-            <Button variant="outline" onClick={() => navigate(ROLES_PATH)} disabled={pending}>
+            <Button size="sm" variant="outline" onClick={() => navigate(ROLES_PATH)} disabled={pending}>
               {isSystemRole ? 'Back' : 'Cancel'}
             </Button>
             {!isSystemRole && (
-              <Button onClick={handleSave} loading={pending} disabled={!canSave}>
+              <Button size="sm" onClick={handleSave} loading={pending} disabled={!canSave}>
                 {isEdit ? 'Save changes' : 'Create role'}
               </Button>
             )}

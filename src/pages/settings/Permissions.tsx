@@ -121,7 +121,7 @@ export function Permissions() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Roles & Permissions"
-        breadcrumbs={[{ label: 'Settings' }, { label: 'Roles' }]}
+        breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'Roles' }]}
         description="Define roles and the permissions they grant. Custom roles can be assigned to users just like the built-in ones."
         actions={
           <div className="flex items-center gap-2">

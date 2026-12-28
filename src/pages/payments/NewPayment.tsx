@@ -1161,9 +1161,10 @@ export function NewPayment() {
   ].filter(Boolean) as PreflightItem[]
 
   return (
-    <div className="flex flex-col gap-6 max-w-lg mx-auto">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Send payment"
+        description="Choose a recipient, enter an amount and review before you send."
         breadcrumbs={[{ label: 'Payments', href: '/payments' }, { label: 'New payment' }]}
         actions={
           <div className="flex items-center gap-2">

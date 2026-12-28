@@ -352,6 +352,7 @@ export function GlobalFeeRules() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Global fee rules"
+        breadcrumbs={[{ label: 'Admin', href: '/admin/kyc-queue' }, { label: 'Global fees' }]}
         description="Platform-wide defaults applied to every tenant that has no custom override for a given category."
       />
 

@@ -129,7 +129,7 @@ function TabBar({
   return (
     <div className="relative">
       {/* scrollable track */}
-      <div className="flex overflow-x-auto scrollbar-thin gap-0 border-b border-border -mx-px">
+      <div className="flex overflow-x-auto overflow-y-hidden scrollbar-thin gap-0 border-b border-border -mx-px">
         {TABS.map((tab) => {
           const isActive = tab.key === active
           return (
@@ -199,33 +199,32 @@ export function TenantDetail() {
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <PageHeader
         title={tenant.name}
+        description="Workspace details, users, fees, providers and branding."
         breadcrumbs={[
-          { label: 'Admin' },
+          { label: 'Admin', href: '/admin/kyc-queue' },
           { label: 'Tenants', href: '/admin/tenants' },
           { label: tenant.name },
         ]}
+        badge={
+          <Badge
+            variant={STATUS_VARIANT[tenant.status] ?? 'default'}
+            className="capitalize"
+          >
+            {tenant.status}
+          </Badge>
+        }
+        tabs={<TabBar active={activeTab} onChange={setTab} />}
         actions={
-          <div className="flex items-center gap-2.5">
-            <Badge
-              variant={STATUS_VARIANT[tenant.status] ?? 'default'}
-              className="capitalize"
-            >
-              {tenant.status}
-            </Badge>
-            <Button
-              variant={tenant.status === 'active' ? 'danger' : 'outline'}
-              size="sm"
-              onClick={() => setStatusDialog(true)}
-              loading={setStatusMutation.isPending}
-            >
-              {tenant.status === 'active' ? 'Suspend' : 'Activate'}
-            </Button>
-          </div>
+          <Button
+            variant={tenant.status === 'active' ? 'danger' : 'outline'}
+            size="sm"
+            onClick={() => setStatusDialog(true)}
+            loading={setStatusMutation.isPending}
+          >
+            {tenant.status === 'active' ? 'Suspend' : 'Activate'}
+          </Button>
         }
       />
-
-      {/* ── Tab bar ────────────────────────────────────────────────────── */}
-      <TabBar active={activeTab} onChange={setTab} />
 
       {/* ── Tab panels ─────────────────────────────────────────────────── */}
       {/* TabErrorBoundary catches render errors; Suspense shows a spinner  */}

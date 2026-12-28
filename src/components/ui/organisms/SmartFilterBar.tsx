@@ -96,7 +96,7 @@ export function SmartFilterBar({
       onChange={e => onSearchChange(e.target.value)}
       onClear={() => onSearchChange('')}
       placeholder={searchPlaceholder}
-      className="w-52"
+      className="w-52 max-sm:w-full"
     />
   ) : null
 

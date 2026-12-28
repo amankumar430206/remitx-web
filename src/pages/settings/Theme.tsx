@@ -146,8 +146,8 @@ export function Theme() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl">
-      <PageHeader title="Theme" breadcrumbs={[{ label: 'Settings' }, { label: 'Theme' }]} />
+    <div className="flex flex-col gap-6">
+      <PageHeader title="Theme" description="Colours, logo and navigation layout." breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'Theme' }]} />
 
       <ContentCard>
         <div className="flex flex-col gap-3 pb-5 mb-5 border-b border-border">

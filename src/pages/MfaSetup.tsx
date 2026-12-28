@@ -49,7 +49,7 @@ export function MfaSetup() {
 
   return (
     <div className="max-w-lg mx-auto py-10 px-4">
-      <PageHeader title="Set up two-factor authentication" description="Scan the QR code with your authenticator app." />
+      <PageHeader title="Set up two-factor authentication" breadcrumbs={[]} description="Scan the QR code with your authenticator app." />
       <ContentCard className="flex flex-col gap-6 mt-2">
         {isLoading ? (
           <div className="flex justify-center py-8"><Spinner /></div>

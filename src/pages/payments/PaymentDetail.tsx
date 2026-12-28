@@ -376,11 +376,12 @@ export function PaymentDetail() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-3xl mx-auto">
+    <div className="flex flex-col gap-6">
 
       {/* ── Page header ────────────────────────────────────────────────────── */}
       <PageHeader
         title="Payment details"
+        description={`${parseFloat(payment.source_amount).toLocaleString(undefined, { minimumFractionDigits: 2 })} ${payment.source_currency} to ${payment.beneficiary_name ?? 'recipient'}`}
         breadcrumbs={[
           { label: 'Payments', href: '/payments' },
           { label: `#${id?.slice(0, 8)}…` },

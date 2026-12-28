@@ -194,7 +194,7 @@ export function TenantBranding({ tenantId }: TenantBrandingProps) {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-xl">
+    <div className="flex flex-col gap-6">
 
       {/* ── Status badge ─────────────────────────────────────────────────── */}
       <div className={cn(

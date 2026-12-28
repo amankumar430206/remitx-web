@@ -126,9 +126,10 @@ export function ProviderConfig() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Provider configuration"
-        breadcrumbs={[{ label: 'Admin' }, { label: 'Providers' }]}
+        description="Choose which provider handles each currency corridor by default."
+        breadcrumbs={[{ label: 'Admin', href: '/admin/kyc-queue' }, { label: 'Providers' }]}
         actions={
-          <Button onClick={() => setAddOpen(true)}>Add corridor</Button>
+          <Button size="sm" onClick={() => setAddOpen(true)}>Add corridor</Button>
         }
       />
 

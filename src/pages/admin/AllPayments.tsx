@@ -108,7 +108,8 @@ export function AllPayments() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="All payments"
-        breadcrumbs={[{ label: 'Admin' }, { label: 'Payments' }]}
+        description="Every payment across all clients."
+        breadcrumbs={[{ label: 'Admin', href: '/admin/kyc-queue' }, { label: 'Payments' }]}
       />
 
       <SmartFilterBar

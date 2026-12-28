@@ -73,7 +73,8 @@ export function ManualPaymentQueue() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Manual payment queue"
-        breadcrumbs={[{ label: 'Admin' }, { label: 'Manual payments' }]}
+        description="Payments waiting to be processed by hand."
+        breadcrumbs={[{ label: 'Admin', href: '/admin/kyc-queue' }, { label: 'Manual payments' }]}
         actions={
           <Button size="sm" onClick={() => navigate('/admin/payments/on-behalf')}>
             + Pay on behalf

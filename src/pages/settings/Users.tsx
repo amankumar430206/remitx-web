@@ -147,7 +147,8 @@ export function Users() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Users"
-        breadcrumbs={[{ label: 'Settings' }, { label: 'Users' }]}
+        description="Invite people and choose what each can do."
+        breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'Users' }]}
         actions={
           <Button size="sm" onClick={() => setShowInviteForm(v => !v)}>
             {showInviteForm ? 'Cancel' : 'Invite user'}

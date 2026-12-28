@@ -70,9 +70,10 @@ export function FxRates() {
   if (isError) return <ErrorState title="Could not load rates" onRetry={refetch} />
 
   return (
-    <div className="flex flex-col gap-6 max-w-5xl mx-auto">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="FX Rates"
+        description="Live exchange rates and a quick converter."
         breadcrumbs={[{ label: 'FX Rates' }]}
       />
 

@@ -8,9 +8,10 @@ export function BeneficiaryNew() {
   const createMutation = useCreateBeneficiary()
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl mx-auto">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Add beneficiary"
+        description="Save a recipient’s bank details so you can pay them."
         breadcrumbs={[{ label: 'Beneficiaries', href: '/beneficiaries' }, { label: 'New' }]}
       />
       <BeneficiaryForm

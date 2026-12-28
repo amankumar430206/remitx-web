@@ -78,9 +78,10 @@ export function BeneficiaryDetail() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl mx-auto">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title={editing ? 'Edit beneficiary' : beneficiary.name}
+        description={editing ? 'Update their bank and contact details.' : 'Bank details and screening status.'}
         breadcrumbs={[
           { label: 'Beneficiaries', href: '/beneficiaries' },
           { label: beneficiary.name },

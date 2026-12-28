@@ -6,6 +6,7 @@ export function CorridorMap() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Payment Network"
+        breadcrumbs={[{ label: 'Payment network' }]}
         description="Live corridor visualisation — real-time settlement flows across 15 routes and 16 countries."
       />
       <PaymentCorridorMap />

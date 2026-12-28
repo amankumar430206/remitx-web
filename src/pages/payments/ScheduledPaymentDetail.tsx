@@ -227,7 +227,7 @@ export function ScheduledPaymentDetail() {
 
   if (isLoading) {
     return (
-      <div className="max-w-lg mx-auto">
+      <div>
         <LoadingState message="Loading scheduled payment…" />
       </div>
     )
@@ -235,7 +235,7 @@ export function ScheduledPaymentDetail() {
 
   if (isError || !schedule) {
     return (
-      <div className="max-w-lg mx-auto">
+      <div>
         <ErrorState
           title="Scheduled payment not found"
           message={getApiError(error, 'This scheduled payment could not be loaded.')}
@@ -253,7 +253,7 @@ export function ScheduledPaymentDetail() {
   const amountLabel = `${parseFloat(schedule.source_amount).toFixed(2)} ${schedule.source_currency} → ${schedule.dest_currency}`
 
   return (
-    <div className="flex flex-col gap-6 max-w-lg mx-auto">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Scheduled payment"
         description={amountLabel}

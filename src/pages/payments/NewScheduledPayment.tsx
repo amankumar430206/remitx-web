@@ -100,7 +100,7 @@ export function NewScheduledPayment() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-lg mx-auto">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title="Schedule a payment"
         description="Set up a one-time or recurring payment that executes automatically."

@@ -97,7 +97,8 @@ export function KycQueue() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="KYC queue"
-        breadcrumbs={[{ label: 'Admin' }, { label: 'KYC queue' }]}
+        description="Review identity documents clients have submitted."
+        breadcrumbs={[{ label: 'Admin', href: '/admin/kyc-queue' }, { label: 'KYC queue' }]}
       />
 
       <SmartFilterBar
