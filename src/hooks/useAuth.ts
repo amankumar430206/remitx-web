@@ -13,14 +13,14 @@ export function useAuth() {
   const navigate = useNavigate()
   const qc = useQueryClient()
 
-  const login = async (payload: LoginPayload, slug: string) => {
+  const login = async (payload: LoginPayload, slug?: string) => {
     const { data } = await authApi.login(payload, slug)
     const res = data.data
     if (res.mfaRequired) {
       return { mfaRequired: true, mfaChallengeToken: res.tempToken }
     }
     // Set auth first so the interceptor picks up the new token + tenant slug
-    setAuth(res.user, res.accessToken, res.refreshToken, slug)
+    setAuth(res.user, res.accessToken, res.refreshToken, res.tenantSlug)
 
     // Fetch and apply this tenant's theme immediately — before navigating.
     // Pre-populate the query cache so AppShell doesn't need to re-fetch on mount.

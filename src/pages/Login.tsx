@@ -5,7 +5,6 @@ import { z } from 'zod'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Input, FormField } from '@/components/ui/index'
 import { useAuth } from '@/hooks/useAuth'
-import { useAuthStore } from '@/stores/authStore'
 
 // ─── Dev quick-login (only rendered in development) ──────────────────────────
 // isolated: true = render with shield badge to demonstrate per-tenant data isolation
@@ -54,11 +53,12 @@ const CHIP_COLORS: Record<string, { border: string; activeBg: string; activeText
 // ─────────────────────────────────────────────────────────────────────────────
 
 const schema = z.object({
-  tenantSlug: z.string().min(1, 'Workspace is required'),
   email: z.string().email('Invalid email'),
   password: z.string().min(1, 'Password is required'),
 })
 type FormData = z.infer<typeof schema>
+
+interface Workspace { slug: string; name: string }
 
 const ArrowsIcon = () => (
   <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -88,40 +88,31 @@ const STATS = [
 export function Login() {
   const navigate = useNavigate()
   const { login } = useAuth()
-  const tenantSlug = useAuthStore(s => s.tenantSlug)
-  const clearAuth = useAuthStore(s => s.clearAuth)
   const [serverError, setServerError] = useState('')
+  // Set only when the same email and password open more than one workspace
+  const [choice, setChoice] = useState<{ credentials: FormData; workspaces: Workspace[] } | null>(null)
+  const [openingSlug, setOpeningSlug] = useState<string | null>(null)
 
   const [activeDevEmail, setActiveDevEmail] = useState<string | null>(null)
 
-  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm<FormData>({
+  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<FormData>({
     resolver: zodResolver(schema),
-    defaultValues: { tenantSlug: tenantSlug ?? 'remitx' },
   })
 
-  const onSubmit = async (data: FormData) => {
+  const signIn = async (data: FormData, slug?: string) => {
     setServerError('')
     try {
-      const result = await login({ email: data.email, password: data.password }, data.tenantSlug)
+      const result = await login({ email: data.email, password: data.password }, slug)
       if (result.mfaRequired) {
         navigate('/mfa/challenge', { state: { token: result.mfaChallengeToken } })
       } else {
         navigate('/dashboard')
       }
     } catch (err: unknown) {
-      const error = (err as { response?: { data?: { error?: { code?: string; message?: string } } } })?.response?.data?.error
+      const error = (err as { response?: { data?: { error?: { code?: string; message?: string; details?: Workspace[] } } } })?.response?.data?.error
 
-      // Tenant resolution fails before credentials are ever checked — usually a
-      // stale workspace slug saved from a workspace that no longer exists. Surface
-      // it on the Workspace field and drop the stale value so a reload falls back
-      // to the default, instead of showing a confusing "tenant not found".
-      if (error?.code === 'TENANT_NOT_FOUND' || error?.code === 'TENANT_INACTIVE') {
-        setError('tenantSlug', {
-          message: error.code === 'TENANT_INACTIVE'
-            ? 'This workspace is not active'
-            : `Workspace "${data.tenantSlug}" was not found — check the name`,
-        })
-        clearAuth()
+      if (error?.code === 'WORKSPACE_REQUIRED' && error.details?.length) {
+        setChoice({ credentials: data, workspaces: error.details })
         return
       }
 
@@ -129,10 +120,19 @@ export function Login() {
     }
   }
 
+  const onSubmit = (data: FormData) => signIn(data)
+
+  const openWorkspace = async (slug: string) => {
+    if (!choice) return
+    setOpeningSlug(slug)
+    await signIn(choice.credentials, slug)
+    setOpeningSlug(null)
+  }
+
   // Dev quick-login: fill form + immediately submit — single click to authenticate
   const loginAs = (u: DevUser) => {
     setActiveDevEmail(u.email)
-    onSubmit({ tenantSlug: u.tenant, email: u.email, password: u.password })
+    signIn({ email: u.email, password: u.password }, u.tenant)
   }
 
   return (
@@ -240,41 +240,76 @@ export function Login() {
             <span className="font-bold text-xl text-foreground">RemitX</span>
           </div>
 
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-foreground">Welcome back</h2>
-            <p className="mt-1.5 text-sm text-muted-fg">Sign in to your workspace to continue</p>
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
-            <FormField label="Workspace" error={errors.tenantSlug?.message} htmlFor="slug">
-              <Input id="slug" placeholder="your-company" {...register('tenantSlug')} error={!!errors.tenantSlug} />
-            </FormField>
-            <FormField label="Email address" error={errors.email?.message} htmlFor="email">
-              <Input id="email" type="email" placeholder="you@company.com" {...register('email')} error={!!errors.email} />
-            </FormField>
-            <FormField label="Password" error={errors.password?.message} htmlFor="password">
-              <Input id="password" type="password" placeholder="••••••••" {...register('password')} error={!!errors.password} />
-            </FormField>
-
-            {serverError && (
-              <div className="flex items-center gap-2.5 rounded-lg bg-danger border border-danger-border px-3.5 py-3">
-                <svg className="h-4 w-4 text-danger-fg flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <p className="text-sm text-danger-fg">{serverError}</p>
+          {choice ? (
+            <div className="flex flex-col gap-5">
+              <div>
+                <h2 className="text-2xl font-bold text-foreground">Choose a workspace</h2>
+                <p className="mt-1.5 text-sm text-muted-fg">
+                  {choice.credentials.email} can open more than one.
+                </p>
               </div>
-            )}
+              <div className="flex flex-col gap-2">
+                {choice.workspaces.map(w => (
+                  <Button
+                    key={w.slug}
+                    variant="outline"
+                    className="h-12 w-full justify-start"
+                    loading={openingSlug === w.slug}
+                    disabled={openingSlug !== null}
+                    onClick={() => openWorkspace(w.slug)}
+                  >
+                    <span className="truncate">{w.name}</span>
+                  </Button>
+                ))}
+              </div>
+              {serverError && (
+                <div className="flex items-center gap-2.5 rounded-lg bg-danger border border-danger-border px-3.5 py-3">
+                  <svg className="h-4 w-4 text-danger-fg flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <p className="text-sm text-danger-fg">{serverError}</p>
+                </div>
+              )}
+              <Button variant="ghost" onClick={() => { setChoice(null); setServerError('') }}>
+                Use a different account
+              </Button>
+            </div>
+          ) : (
+            <>
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold text-foreground">Welcome back</h2>
+              <p className="mt-1.5 text-sm text-muted-fg">Sign in to continue</p>
+            </div>
 
-            <Button variant="gradient" type="submit" loading={isSubmitting} className="w-full h-11 text-sm font-semibold mt-1">
-              Sign in to workspace
-            </Button>
+            <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+              <FormField label="Email address" error={errors.email?.message} htmlFor="email">
+                <Input id="email" type="email" placeholder="you@company.com" {...register('email')} error={!!errors.email} />
+              </FormField>
+              <FormField label="Password" error={errors.password?.message} htmlFor="password">
+                <Input id="password" type="password" placeholder="••••••••" {...register('password')} error={!!errors.password} />
+              </FormField>
 
-            <p className="text-center text-sm text-muted-fg">
-              <Link to="/password-reset" className="text-primary hover:underline font-medium">
-                Forgot your password?
-              </Link>
-            </p>
-          </form>
+              {serverError && (
+                <div className="flex items-center gap-2.5 rounded-lg bg-danger border border-danger-border px-3.5 py-3">
+                  <svg className="h-4 w-4 text-danger-fg flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <p className="text-sm text-danger-fg">{serverError}</p>
+                </div>
+              )}
+
+              <Button variant="gradient" type="submit" loading={isSubmitting} className="w-full h-11 text-sm font-semibold mt-1">
+                Sign in
+              </Button>
+
+              <p className="text-center text-sm text-muted-fg">
+                <Link to="/password-reset" className="text-primary hover:underline font-medium">
+                  Forgot your password?
+                </Link>
+              </p>
+            </form>
+            </>
+          )}
 
           <p className="mt-10 text-center text-xs text-muted-fg/60">
             Protected by bank-grade encryption · SOC 2 compliant

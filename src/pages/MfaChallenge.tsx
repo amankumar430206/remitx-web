@@ -16,7 +16,6 @@ export function MfaChallenge() {
   const navigate = useNavigate()
   const location = useLocation()
   const token = (location.state as { token?: string })?.token ?? ''
-  const tenantSlug = useAuthStore(s => s.tenantSlug) ?? ''
   const setAuth = useAuthStore(s => s.setAuth)
   const [serverError, setServerError] = useState('')
 
@@ -29,7 +28,7 @@ export function MfaChallenge() {
     try {
       const { data } = await authApi.mfaChallenge(token, code)
       const res = data.data
-      setAuth(res.user, res.accessToken, res.refreshToken, tenantSlug)
+      setAuth(res.user, res.accessToken, res.refreshToken, res.tenantSlug)
       navigate('/dashboard')
     } catch (err) {
       setServerError(getApiError(err, 'Invalid code. Please try again.'))

@@ -9,8 +9,13 @@ export const apiClient = axios.create({
   headers: { 'Content-Type': 'application/json' },
 })
 
-// Attach auth + tenant headers on every request
+// Signed-out calls: they must not carry a saved session, and a 401 means bad credentials, not an expired token
+const SIGNED_OUT_PATHS = ['/auth/login', '/auth/mfa/challenge', '/auth/password/reset-request']
+const isSignedOutCall = (url?: string) => SIGNED_OUT_PATHS.includes(url ?? '')
+
+// Attach auth + tenant headers on every other request
 apiClient.interceptors.request.use((config) => {
+  if (isSignedOutCall(config.url)) return config
   const { accessToken, tenantSlug } = useAuthStore.getState()
   if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`
   if (tenantSlug) config.headers['X-Tenant-Slug'] = tenantSlug
@@ -23,7 +28,7 @@ apiClient.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original: AxiosRequestConfig & { _retry?: boolean } = error.config
-    if (error.response?.status === 401 && !original._retry) {
+    if (error.response?.status === 401 && !original._retry && !isSignedOutCall(original.url)) {
       original._retry = true
       try {
         if (!refreshPromise) {

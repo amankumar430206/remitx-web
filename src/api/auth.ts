@@ -7,15 +7,17 @@ export interface LoginResponse {
   refreshToken: string
   mfaRequired?: boolean
   tempToken?: string
+  tenantSlug: string
   user: { id: string; email: string; name: string; role: string }
 }
 
 export interface MfaSetupResponse { secret: string; qrUri: string; backupCodes: string[] }
 
 const auth = {
-  login: (payload: LoginPayload, tenantSlug: string) =>
+  /** The API finds the workspace from the email; pass a slug only to limit login to one workspace. */
+  login: (payload: LoginPayload, tenantSlug?: string) =>
     apiClient.post<{ success: boolean; data: LoginResponse }>('/auth/login', payload, {
-      headers: { 'X-Tenant-Slug': tenantSlug },
+      headers: tenantSlug ? { 'X-Tenant-Slug': tenantSlug } : undefined,
     }),
 
   refresh: (refreshToken: string) =>
