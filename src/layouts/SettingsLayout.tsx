@@ -8,14 +8,16 @@ const BASE_TABS = [
   { label: 'MFA', href: '/settings/mfa' },
   { label: 'Notifications', href: '/settings/notifications' },
   { label: 'Theme', href: '/settings/theme' },
+  // Last of the base tabs so it sits next to the admin "Roles" tab.
+  { label: 'Permissions', href: '/settings/my-permissions' },
 ]
 
 // Each admin tab is shown only if the user holds the permission its page requires
 // — fully dynamic, so custom roles get exactly the tabs they're allowed.
 // Feature flags is platform-level (admin:features) → super admin only.
 const ADMIN_TABS = [
-  { label: 'Users', href: '/settings/users', permission: 'users:*' },
   { label: 'Roles', href: '/settings/permissions', permission: 'admin:config' },
+  { label: 'Users', href: '/settings/users', permission: 'users:*' },
   { label: 'Sub-clients', href: '/settings/sub-clients', permission: 'subclients:*' },
   { label: 'Feature flags', href: '/settings/features', permission: 'admin:features' },
 ]

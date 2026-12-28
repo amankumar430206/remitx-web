@@ -39,6 +39,7 @@ const Statement           = lazy(() => import('@/pages/reports/Statement').then(
 const Transactions        = lazy(() => import('@/pages/reports/Transactions').then(m => ({ default: m.Transactions })))
 const Reconciliation      = lazy(() => import('@/pages/reports/Reconciliation').then(m => ({ default: m.Reconciliation })))
 const Profile             = lazy(() => import('@/pages/settings/Profile').then(m => ({ default: m.Profile })))
+const MyPermissions       = lazy(() => import('@/pages/settings/MyPermissions').then(m => ({ default: m.MyPermissions })))
 const Mfa                 = lazy(() => import('@/pages/settings/Mfa').then(m => ({ default: m.Mfa })))
 const Notifications       = lazy(() => import('@/pages/settings/Notifications').then(m => ({ default: m.Notifications })))
 const Users               = lazy(() => import('@/pages/settings/Users').then(m => ({ default: m.Users })))
@@ -138,6 +139,7 @@ function App() {
               <Route path="/settings" element={<SettingsLayout />}>
                 <Route index element={<Navigate to="/settings/profile" replace />} />
                 <Route path="profile" element={page(<Profile />)} />
+                <Route path="my-permissions" element={page(<MyPermissions />)} />
                 <Route path="mfa" element={page(<Mfa />)} />
                 <Route path="notifications" element={page(<Notifications />)} />
                 <Route path="theme" element={page(<Theme />)} />

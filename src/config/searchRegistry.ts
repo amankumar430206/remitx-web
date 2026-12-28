@@ -159,10 +159,18 @@ export const SEARCH_REGISTRY: SearchItem[] = [
   {
     id: 'profile',
     title: 'Profile settings',
-    subtitle: 'Name, contact details, my role & permissions',
+    subtitle: 'Name, contact details, password',
     path: '/settings/profile',
     category: 'setting',
     keywords: ['profile', 'name', 'email', 'phone', 'account', 'me'],
+  },
+  {
+    id: 'my-permissions',
+    title: 'Permissions',
+    subtitle: 'Your role and what it lets you do',
+    path: '/settings/my-permissions',
+    category: 'setting',
+    keywords: ['my', 'role', 'permission', 'access'],
   },
   {
     id: 'mfa',
