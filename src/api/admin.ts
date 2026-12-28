@@ -240,6 +240,10 @@ const admin = {
   users: {
     list: (tenantId: string) =>
       apiClient.get<{ success: boolean; data: TenantUser[] }>(`/admin/tenants/${tenantId}/users`),
+    inviteLink: (tenantId: string, userId: string) =>
+      apiClient.post<{ success: boolean; data: { inviteToken: string; tenantSlug: string; email: string } }>(
+        `/admin/tenants/${tenantId}/users/${userId}/invite-link`,
+      ),
   },
 
   tenantBeneficiaries: {

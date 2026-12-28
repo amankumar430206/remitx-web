@@ -17,6 +17,12 @@ export function useInviteUser() {
   })
 }
 
+export function useInviteLink() {
+  return useMutation({
+    mutationFn: (id: string) => usersApi.inviteLink(id).then(r => r.data.data),
+  })
+}
+
 export function useUpdateUserStatus() {
   const qc = useQueryClient()
   return useMutation({

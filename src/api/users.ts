@@ -31,6 +31,11 @@ const users = {
       payload,
     ),
 
+  inviteLink: (id: string) =>
+    apiClient.post<{ success: boolean; data: { inviteToken: string; tenantSlug: string; email: string } }>(
+      `/tenants/users/${id}/invite-link`,
+    ),
+
   updateStatus: (id: string, status: string) =>
     apiClient.put<{ success: boolean; data: User }>(`/tenants/users/${id}/status`, { status }),
 

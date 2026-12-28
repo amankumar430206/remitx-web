@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { InviteLinkPanel, type Invite } from '@/components/ui/organisms/InviteLink'
 import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -7,7 +8,8 @@ import { PageHeader } from '@/components/ui/organisms/PageHeader'
 import { DataTable } from '@/components/ui/organisms/DataTable'
 import { SmartFilterBar } from '@/components/ui/organisms/SmartFilterBar'
 import type { StatusChipOption, ActiveFilterChip } from '@/components/ui/organisms/SmartFilterBar'
-import { StatCard } from '@/components/ui/organisms/StatCard'
+import { ErrorState } from '@/components/ui/molecules/ErrorState'
+import { StatStrip } from '@/components/ui/organisms/StatStrip'
 import { Badge } from '@/components/ui/atoms/Badge'
 import { Avatar } from '@/components/ui/atoms/Avatar'
 import { Button } from '@/components/ui/atoms/Button'
@@ -227,32 +229,6 @@ function ActionButton({
   )
 }
 
-// ─── Stat icons ───────────────────────────────────────────────────────────────
-
-const IconBuildings = () => (
-  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-  </svg>
-)
-
-const IconCheckCircle = () => (
-  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-  </svg>
-)
-
-const IconPause = () => (
-  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-  </svg>
-)
-
-const IconShield = () => (
-  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
-    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-  </svg>
-)
-
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 export function TenantList() {
@@ -260,10 +236,9 @@ export function TenantList() {
   const [search, setSearch]           = useState('')
   const [status, setStatus]           = useState('')
   const [showCreate, setShowCreate]   = useState(false)
-  const [inviteToken, setInviteToken] = useState<string | null>(null)
-  const [copied, setCopied]           = useState(false)
+  const [invite, setInvite]           = useState<Invite | null>(null)
 
-  const { data, isLoading } = useAdminTenants()
+  const { data, isLoading, isError, refetch } = useAdminTenants()
   const createMutation = useCreateTenant()
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm<FormValues>({
@@ -272,11 +247,7 @@ export function TenantList() {
 
   const columns = makeColumns(navigate)
 
-  // ── Derived counts ──────────────────────────────────────────────────────────
-  const total          = data?.length ?? 0
-  const active         = data?.filter((t) => t.status === 'active').length ?? 0
-  const suspended      = data?.filter((t) => t.status === 'suspended').length ?? 0
-  const totalPendingKyc = data?.reduce((sum, t) => sum + (t.pending_kyc_count ?? 0), 0) ?? 0
+  const totalPendingKyc = data?.reduce((sum, t) => sum + Number(t.pending_kyc_count ?? 0), 0) ?? 0
 
   // ── Active chips ────────────────────────────────────────────────────────────
   const activeChips = useMemo<ActiveFilterChip[]>(() => [
@@ -304,23 +275,15 @@ export function TenantList() {
   // ── Handlers ────────────────────────────────────────────────────────────────
   const onSubmit = (values: FormValues) => {
     createMutation.mutate(values, {
-      onSuccess: (result) => { setInviteToken(result.inviteToken); reset() },
+      onSuccess: (result) => { setInvite({ inviteToken: result.inviteToken, tenantSlug: values.slug, email: values.adminEmail }); reset() },
     })
   }
 
   const closeCreate = () => {
     setShowCreate(false)
-    setInviteToken(null)
-    setCopied(false)
+    setInvite(null)
     createMutation.reset()
     reset()
-  }
-
-  const copyToken = () => {
-    if (!inviteToken) return
-    navigator.clipboard.writeText(inviteToken)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
   }
 
   return (
@@ -330,7 +293,7 @@ export function TenantList() {
       <PageHeader
         title="Tenants"
         description="Manage client workspaces, configurations, and onboarding."
-        breadcrumbs={[{ label: 'Admin' }, { label: 'Tenants' }]}
+        breadcrumbs={[{ label: 'Admin', href: '/admin/kyc-queue' }, { label: 'Tenants' }]}
         actions={
           <div className="flex items-center gap-2">
             <Button size="sm" variant="outline" onClick={() => navigate('/admin/kyc-queue')}>
@@ -352,77 +315,53 @@ export function TenantList() {
         }
       />
 
-      {/* ── Stats ──────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard
-          title="Total workspaces"
-          value={String(total)}
-          icon={<IconBuildings />}
-          loading={isLoading}
-          onClick={status ? () => setStatus('') : undefined}
-          actionLabel="Clear filter"
-        />
-        <StatCard
-          title="Active"
-          value={String(active)}
-          description={total > 0 ? `${Math.round((active / total) * 100)}% of total` : undefined}
-          icon={<IconCheckCircle />}
-          loading={isLoading}
-          onClick={() => setStatus(status === 'active' ? '' : 'active')}
-          actionLabel={status === 'active' ? 'Clear filter' : 'Filter active'}
-        />
-        <StatCard
-          title="Suspended"
-          value={String(suspended)}
-          icon={<IconPause />}
-          loading={isLoading}
-          onClick={() => setStatus(status === 'suspended' ? '' : 'suspended')}
-          actionLabel={status === 'suspended' ? 'Clear filter' : 'Filter suspended'}
-        />
-        <StatCard
-          title="KYC pending"
-          value={String(totalPendingKyc)}
-          description={totalPendingKyc > 0 ? 'Awaiting review' : 'All clear'}
-          icon={<IconShield />}
-          loading={isLoading}
-          onClick={totalPendingKyc > 0 ? () => navigate('/admin/kyc-queue') : undefined}
-          actionLabel="Review queue"
-        />
-      </div>
+      {isError ? (
+        <ErrorState title="Could not load workspaces" onRetry={refetch} />
+      ) : (
+        <>
+          {/* ── Counts ─────────────────────────────────────────────────────── */}
+          <StatStrip
+            items={STATUS_CHIPS.filter(c => c.value).map(c => ({
+              label: c.label,
+              value: data ? data.filter((t) => t.status === c.value).length : '—',
+            }))}
+          />
 
-      {/* ── Filters ────────────────────────────────────────────────────── */}
-      <SmartFilterBar
-        search={search}
-        onSearchChange={setSearch}
-        searchPlaceholder="Search by name or slug…"
-        statusChips={STATUS_CHIPS}
-        activeStatus={status}
-        onStatusChange={setStatus}
-        activeChips={activeChips}
-        onClearAll={activeChips.length > 0 ? () => { setSearch(''); setStatus('') } : undefined}
-      />
+          {/* ── Filters ────────────────────────────────────────────────────── */}
+          <SmartFilterBar
+            search={search}
+            onSearchChange={setSearch}
+            searchPlaceholder="Search by name or slug…"
+            statusChips={STATUS_CHIPS}
+            activeStatus={status}
+            onStatusChange={setStatus}
+            activeChips={activeChips}
+            onClearAll={activeChips.length > 0 ? () => { setSearch(''); setStatus('') } : undefined}
+          />
 
-      {/* ── Table ──────────────────────────────────────────────────────── */}
-      <DataTable
-        columns={columns}
-        data={filtered}
-        loading={isLoading}
-        getRowId={(row) => row.id}
-        onRowClick={(row) => navigate(`/admin/tenants/${row.id}`)}
-        emptyTitle={search || status ? 'No matching tenants' : 'No tenants yet'}
-        emptyDescription={
-          search || status
-            ? 'Try adjusting your search or filter.'
-            : 'Create your first tenant workspace to get started.'
-        }
-      />
+          {/* ── Table ──────────────────────────────────────────────────────── */}
+          <DataTable
+            columns={columns}
+            data={filtered}
+            loading={isLoading}
+            getRowId={(row) => row.id}
+            onRowClick={(row) => navigate(`/admin/tenants/${row.id}`)}
+            emptyTitle={search || status ? 'No matching tenants' : 'No tenants yet'}
+            emptyDescription={
+              search || status
+                ? 'Try adjusting your search or filter.'
+                : 'Create your first tenant workspace to get started.'
+            }
+          />
+        </>
+      )}
 
       {/* ── Create tenant modal ─────────────────────────────────────────── */}
       {showCreate && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
             className="absolute inset-0 bg-black/75 backdrop-blur-md"
-            onClick={inviteToken ? undefined : closeCreate}
+            onClick={invite ? undefined : closeCreate}
           />
 
           <div className="relative w-full max-w-md rounded-2xl border border-border bg-surface shadow-2xl">
@@ -435,7 +374,7 @@ export function TenantList() {
                   </svg>
                 </div>
                 <h2 className="text-sm font-semibold text-foreground">
-                  {inviteToken ? 'Tenant created' : 'Create new tenant'}
+                  {invite ? 'Tenant created' : 'Create new tenant'}
                 </h2>
               </div>
               <button
@@ -448,7 +387,7 @@ export function TenantList() {
               </button>
             </div>
 
-            {inviteToken ? (
+            {invite ? (
               <div className="flex flex-col gap-5 p-6">
                 <div className="flex items-start gap-3 rounded-xl border border-success/30 bg-success/10 p-4">
                   <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success/20">
@@ -458,36 +397,11 @@ export function TenantList() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-foreground">Tenant created successfully</p>
-                    <p className="mt-0.5 text-xs text-muted-fg">Share the invite token with the client admin. It expires in 72 hours.</p>
+                    <p className="mt-0.5 text-xs text-muted-fg">Send the invite link to the client admin.</p>
                   </div>
                 </div>
 
-                <div>
-                  <p className="mb-1.5 text-xs font-semibold text-muted-fg uppercase tracking-wider">Invite token</p>
-                  <div className="flex items-center gap-2 rounded-xl border border-border bg-surface-raised px-3 py-3">
-                    <code className="flex-1 break-all font-mono text-xs text-foreground leading-relaxed">{inviteToken}</code>
-                    <button
-                      onClick={copyToken}
-                      className="shrink-0 rounded-lg p-2 text-muted-fg transition-all hover:bg-surface hover:text-foreground"
-                      title="Copy to clipboard"
-                    >
-                      {copied ? (
-                        <svg className="h-4 w-4 text-success-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                        </svg>
-                      ) : (
-                        <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                        </svg>
-                      )}
-                    </button>
-                  </div>
-                  <p className="mt-2 text-xs text-muted-fg">
-                    The admin will use this token at <span className="font-mono">/invite/accept</span> to activate their account.
-                  </p>
-                </div>
-
-                <Button className="w-full" onClick={closeCreate}>Done</Button>
+                <InviteLinkPanel invite={invite} onDone={closeCreate} />
               </div>
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 p-6">

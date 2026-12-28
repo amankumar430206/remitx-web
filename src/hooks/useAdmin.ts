@@ -18,6 +18,12 @@ export function useTenantUsers(tenantId: string) {
   })
 }
 
+export function useTenantInviteLink(tenantId: string) {
+  return useMutation({
+    mutationFn: (userId: string) => adminApi.users.inviteLink(tenantId, userId).then(r => r.data.data),
+  })
+}
+
 export function useAdminTenantBeneficiaries(tenantId: string) {
   return useQuery({
     queryKey: ['admin-tenant-beneficiaries', tenantId],

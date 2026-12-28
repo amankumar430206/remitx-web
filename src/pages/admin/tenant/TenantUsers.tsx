@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { InviteLinkDialog, type Invite } from '@/components/ui/organisms/InviteLink'
+import { getApiError } from '@/lib/apiError'
 import { Badge } from '@/components/ui/atoms/Badge'
 import { Button } from '@/components/ui/atoms/Button'
 import { DataTable } from '@/components/ui/organisms/DataTable'
 import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { ContentCard } from '@/layouts/ContentCard'
-import { useTenantUsers } from '@/hooks/useAdmin'
+import { useTenantUsers, useTenantInviteLink } from '@/hooks/useAdmin'
 import type { TenantUser } from '@/api/admin'
 import type { Column } from '@/components/ui/organisms/DataTable'
 
@@ -97,6 +100,8 @@ interface Props {
 export function TenantUsers({ tenantId }: Props) {
   const navigate = useNavigate()
   const { data: users, isLoading } = useTenantUsers(tenantId)
+  const inviteLink = useTenantInviteLink(tenantId)
+  const [invite, setInvite] = useState<Invite | null>(null)
 
   // Action column injected with navigate (can't use hook inside static const)
   const columnsWithActions: Column<TenantUser>[] = [
@@ -105,7 +110,20 @@ export function TenantUsers({ tenantId }: Props) {
       key: 'actions',
       header: '',
       render: row => (
-        <div className="flex justify-end">
+        <div className="flex flex-col items-end gap-1">
+          {row.status === 'invited' && (
+            <Button
+              size="sm"
+              variant="ghost"
+              loading={inviteLink.isPending && inviteLink.variables === row.id}
+              onClick={e => {
+                e.stopPropagation()
+                inviteLink.mutate(row.id, { onSuccess: setInvite })
+              }}
+            >
+              Share invite
+            </Button>
+          )}
           <Button
             size="sm"
             variant="outline"
@@ -140,6 +158,12 @@ export function TenantUsers({ tenantId }: Props) {
           + Pay on behalf
         </Button>
       </div>
+      {inviteLink.isError && (
+        <p className="border-b border-border px-5 py-2 text-sm text-danger-fg">
+          {getApiError(inviteLink.error, 'Could not create the invite link.')}
+        </p>
+      )}
+      <InviteLinkDialog invite={invite} onClose={() => setInvite(null)} />
       {isLoading ? (
         <LoadingState message="Loading users…" />
       ) : (

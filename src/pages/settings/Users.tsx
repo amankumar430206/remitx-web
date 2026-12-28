@@ -13,7 +13,8 @@ import { Badge } from '@/components/ui/atoms/Badge'
 import { Input } from '@/components/ui/atoms/Input'
 import { Select } from '@/components/ui/atoms/Select'
 import { ContentCard } from '@/layouts/ContentCard'
-import { useUsers, useInviteUser, useUpdateUserStatus, useUpdateUserPermissions } from '@/hooks/useUsers'
+import { useUsers, useInviteUser, useInviteLink, useUpdateUserStatus, useUpdateUserPermissions } from '@/hooks/useUsers'
+import { InviteLinkDialog, type Invite } from '@/components/ui/organisms/InviteLink'
 import { useRoles } from '@/hooks/useRoles'
 import type { User } from '@/api/users'
 import type { Column } from '@/components/ui/organisms/DataTable'
@@ -41,6 +42,8 @@ export function Users() {
   const inviteMutation = useInviteUser()
   const statusMutation = useUpdateUserStatus()
   const roleMutation = useUpdateUserPermissions()
+  const inviteLink = useInviteLink()
+  const [invite, setInvite] = useState<Invite | null>(null)
 
   // Assignable roles come from the live roles list (defaults + custom), minus super_admin.
   const roleOptions = (roles ?? [])
@@ -111,7 +114,7 @@ export function Users() {
       key: 'actions',
       header: '',
       render: row => (
-        <div className="flex items-center gap-2 justify-end">
+        <div className="flex flex-wrap items-center gap-2 justify-end">
           <Button
             variant="ghost"
             size="sm"
@@ -119,6 +122,16 @@ export function Users() {
           >
             Change role
           </Button>
+          {row.status === 'invited' && (
+            <Button
+              variant="outline"
+              size="sm"
+              loading={inviteLink.isPending && inviteLink.variables === row.id}
+              onClick={e => { e.stopPropagation(); inviteLink.mutate(row.id, { onSuccess: setInvite }) }}
+            >
+              Share invite
+            </Button>
+          )}
           {row.status !== 'invited' && (
             <Button
               variant="ghost"
@@ -202,6 +215,13 @@ export function Users() {
           </form>
         </ContentCard>
       )}
+
+      {inviteLink.isError && (
+        <p className="text-sm text-danger-fg">
+          {getApiError(inviteLink.error, 'Could not create the invite link.')}
+        </p>
+      )}
+      <InviteLinkDialog invite={invite} onClose={() => setInvite(null)} />
 
       <ContentCard padding="none">
         <DataTable
