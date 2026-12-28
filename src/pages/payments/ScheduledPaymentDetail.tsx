@@ -120,9 +120,9 @@ function ActionPanel({ schedule }: { schedule: ScheduledPayment }) {
         {(isDue || canExecute) && (
           <button
             onClick={() => setConfirmAction('execute')}
-            className="flex items-center gap-3 rounded-xl border border-success/30 bg-success/8 px-4 py-3 text-left hover:bg-success/12 transition-colors"
+            className="flex items-center gap-3 rounded-xl border border-success-fg/30 bg-success-fg/8 px-4 py-3 text-left hover:bg-success-fg/12 transition-colors"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-success/20 text-success-fg">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-success-fg/20 text-success-fg">
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
               </svg>
@@ -158,9 +158,9 @@ function ActionPanel({ schedule }: { schedule: ScheduledPayment }) {
         {isOwner && (
           <button
             onClick={() => setConfirmAction('cancel')}
-            className="flex items-center gap-3 rounded-xl border border-danger/20 bg-surface px-4 py-3 text-left hover:bg-danger/5 transition-colors"
+            className="flex items-center gap-3 rounded-xl border border-danger-fg/20 bg-surface px-4 py-3 text-left hover:bg-danger-fg/5 transition-colors"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-danger/10 text-danger-fg">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-danger-fg/10 text-danger-fg">
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
@@ -173,7 +173,7 @@ function ActionPanel({ schedule }: { schedule: ScheduledPayment }) {
         )}
 
         {actionError && (
-          <p className="rounded-xl border border-danger/30 bg-danger/8 px-4 py-3 text-sm text-danger-fg">
+          <p className="rounded-xl border border-danger-fg/30 bg-danger-fg/8 px-4 py-3 text-sm text-danger-fg">
             {actionError}
           </p>
         )}
@@ -271,7 +271,7 @@ export function ScheduledPaymentDetail() {
 
       {/* ── Due today / overdue banner ── */}
       {(isDueToday || isOverdue) && schedule.status === 'active' && (
-        <div className="flex items-start gap-3 rounded-xl border border-warning-fg/40 bg-warning/15 px-4 py-3.5">
+        <div className="flex items-start gap-3 rounded-xl border border-warning-fg/40 bg-warning-fg/15 px-4 py-3.5">
           <svg className="mt-0.5 h-4 w-4 shrink-0 text-warning-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -285,7 +285,7 @@ export function ScheduledPaymentDetail() {
 
       {/* ── Insufficient funds banner ── */}
       {schedule.balance_insufficient && schedule.status === 'active' && (
-        <div className="flex items-start gap-3 rounded-xl border border-danger/30 bg-danger/8 px-4 py-3.5">
+        <div className="flex items-start gap-3 rounded-xl border border-danger-fg/30 bg-danger-fg/8 px-4 py-3.5">
           <svg className="mt-0.5 h-4 w-4 shrink-0 text-danger-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
           </svg>

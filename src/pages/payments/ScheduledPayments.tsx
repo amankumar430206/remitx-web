@@ -63,7 +63,7 @@ function ScheduledPaymentsInner() {
         return (
           <div className="flex items-center gap-2">
             {row.balance_insufficient && row.status === 'active' && (
-              <span title="Insufficient balance" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-danger/15 text-danger-fg">
+              <span title="Insufficient balance" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-danger-fg/15 text-danger-fg">
                 <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                 </svg>
@@ -151,7 +151,7 @@ function ScheduledPaymentsInner() {
           {row.status === 'active' && (
             <button
               onClick={e => { e.stopPropagation(); setCancelId(row.id) }}
-              className="rounded px-2 py-1 text-xs text-danger-fg hover:bg-danger/10 transition-colors"
+              className="rounded px-2 py-1 text-xs text-danger-fg hover:bg-danger-fg/10 transition-colors"
             >
               Cancel
             </button>

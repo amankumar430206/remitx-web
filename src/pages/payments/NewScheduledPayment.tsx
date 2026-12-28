@@ -269,7 +269,7 @@ export function NewScheduledPayment() {
           </div>
 
           {createMutation.isError && (
-            <p className="rounded-xl border border-danger/30 bg-danger/8 px-4 py-3 text-sm text-danger-fg">
+            <p className="rounded-xl border border-danger-fg/30 bg-danger-fg/8 px-4 py-3 text-sm text-danger-fg">
               {getApiError(createMutation.error, 'Could not schedule this payment.')}
             </p>
           )}

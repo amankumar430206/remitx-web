@@ -389,8 +389,8 @@ export function TenantList() {
 
             {invite ? (
               <div className="flex flex-col gap-5 p-6">
-                <div className="flex items-start gap-3 rounded-xl border border-success/30 bg-success/10 p-4">
-                  <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success/20">
+                <div className="flex items-start gap-3 rounded-xl border border-success-fg/30 bg-success-fg/10 p-4">
+                  <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-success-fg/20">
                     <svg className="h-4 w-4 text-success-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                     </svg>
@@ -418,7 +418,7 @@ export function TenantList() {
                 </FormField>
 
                 {createMutation.isError && (
-                  <div className="flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 px-3.5 py-3 text-sm text-danger-fg">
+                  <div className="flex items-start gap-2 rounded-lg border border-danger-fg/30 bg-danger-fg/10 px-3.5 py-3 text-sm text-danger-fg">
                     <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>

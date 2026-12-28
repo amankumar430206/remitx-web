@@ -62,7 +62,7 @@ function ToolChip({ tool }: { tool: ToolCallState }) {
       'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium border transition-all duration-300',
       tool.status === 'running'
         ? 'bg-surface-overlay border-border text-muted-fg'
-        : 'bg-success/10 border-success/20 text-success-fg',
+        : 'bg-success-fg/10 border-success-fg/20 text-success-fg',
     )}>
       {tool.status === 'running' ? (
         <span className="h-2.5 w-2.5 rounded-full border-2 border-current border-t-transparent animate-spin" />

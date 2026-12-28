@@ -356,7 +356,7 @@ export function GlobalFeeRules() {
         description="Platform-wide defaults applied to every tenant that has no custom override for a given category."
       />
 
-      <div className="rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning-fg">
+      <div className="rounded-lg border border-warning-fg/40 bg-warning-fg/10 px-4 py-3 text-sm text-warning-fg">
         <strong>Heads up:</strong> Changes here affect every tenant that hasn't set a custom rule for that category or corridor. Tenants with their own rules are unaffected.
       </div>
 

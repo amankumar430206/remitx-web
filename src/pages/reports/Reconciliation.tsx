@@ -109,7 +109,7 @@ export function Reconciliation() {
                   return (
                     <tr
                       key={row.report_date}
-                      className={`border-b border-border last:border-0 ${exceptionCount > 0 ? 'bg-warning/5' : ''}`}
+                      className={`border-b border-border last:border-0 ${exceptionCount > 0 ? 'bg-warning-fg/5' : ''}`}
                     >
                       <td className="px-4 py-3 text-foreground font-medium">
                         {new Date(row.report_date).toLocaleDateString()}

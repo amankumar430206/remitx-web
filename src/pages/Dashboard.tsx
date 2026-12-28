@@ -30,9 +30,9 @@ function InsufficientFundsAlert({ schedule }: { schedule: ScheduledPayment }) {
   const daysDisplay = daysLeft <= 0 ? 'today' : `in ${daysLeft} day${daysLeft !== 1 ? 's' : ''}`
 
   return (
-    <div className="flex items-start gap-4 rounded-xl border border-danger/40 bg-danger/8 px-4 py-3">
+    <div className="flex items-start gap-4 rounded-xl border border-danger-fg/40 bg-danger-fg/8 px-4 py-3">
       {/* Icon */}
-      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-danger/15">
+      <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-danger-fg/15">
         <svg className="h-4 w-4 text-danger-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
         </svg>
@@ -54,7 +54,7 @@ function InsufficientFundsAlert({ schedule }: { schedule: ScheduledPayment }) {
       {/* Actions */}
       <div className="flex shrink-0 items-center gap-2">
         <Link to={`/payments/scheduled/${schedule.id}`}>
-          <Button size="sm" variant="ghost" className="text-danger-fg hover:bg-danger/10">
+          <Button size="sm" variant="ghost" className="text-danger-fg hover:bg-danger-fg/10">
             View details
           </Button>
         </Link>
@@ -62,7 +62,7 @@ function InsufficientFundsAlert({ schedule }: { schedule: ScheduledPayment }) {
           size="sm"
           variant="outline"
           onClick={() => navigate(`/accounts/${schedule.account_id}`)}
-          className="border-danger/40 text-danger-fg hover:bg-danger/10"
+          className="border-danger-fg/40 text-danger-fg hover:bg-danger-fg/10"
         >
           Fund account
         </Button>
@@ -71,7 +71,7 @@ function InsufficientFundsAlert({ schedule }: { schedule: ScheduledPayment }) {
           variant="ghost"
           loading={cancelMut.isPending}
           onClick={() => cancelMut.mutate(schedule.id)}
-          className="text-danger-fg hover:bg-danger/10"
+          className="text-danger-fg hover:bg-danger-fg/10"
         >
           Cancel
         </Button>
@@ -252,7 +252,7 @@ export function Dashboard() {
 
       {/* ── Due today / overdue scheduled payments ── */}
       {dueToday.length > 0 && (
-        <div className="rounded-xl border border-warning-fg/30 bg-warning/10 overflow-hidden">
+        <div className="rounded-xl border border-warning-fg/30 bg-warning-fg/10 overflow-hidden">
           <div className="flex items-center gap-2 border-b border-warning-fg/20 px-4 py-3">
             <svg className="h-4 w-4 text-warning-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -268,10 +268,10 @@ export function Dashboard() {
                 <Link
                   key={s.id}
                   to={`/payments/scheduled/${s.id}`}
-                  className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-warning/15 transition-colors group"
+                  className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-warning-fg/15 transition-colors group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warning/20 text-warning-fg">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warning-fg/20 text-warning-fg">
                       <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 9v7.5" />
                       </svg>

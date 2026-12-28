@@ -300,9 +300,9 @@ export function PaymentList() {
                         'h-7 px-3 rounded-full text-xs font-semibold border transition-all',
                         direction === chip.value
                           ? chip.value === 'debit'
-                            ? 'bg-danger/10 border-danger/30 text-danger-fg'
+                            ? 'bg-danger-fg/10 border-danger-fg/30 text-danger-fg'
                             : chip.value === 'credit'
-                            ? 'bg-success/10 border-success/30 text-success-fg'
+                            ? 'bg-success-fg/10 border-success-fg/30 text-success-fg'
                             : 'bg-primary text-primary-fg border-primary'
                           : 'bg-transparent border-border text-muted-fg hover:border-border-strong hover:text-foreground',
                       ].join(' ')}

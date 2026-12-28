@@ -35,9 +35,9 @@ export function ReportBrandHeader({
   const accentClass: Record<NonNullable<Stat['accent']>, string> = {
     default: 'bg-surface border-border text-foreground',
     primary: 'bg-primary/8 border-primary/20 text-primary',
-    success: 'bg-success/8 border-success/20 text-success-fg',
-    warning: 'bg-warning/8 border-warning/20 text-warning-fg',
-    danger:  'bg-danger/8  border-danger/20  text-danger-fg',
+    success: 'bg-success-fg/8 border-success-fg/20 text-success-fg',
+    warning: 'bg-warning-fg/8 border-warning-fg/20 text-warning-fg',
+    danger:  'bg-danger-fg/8  border-danger-fg/20  text-danger-fg',
   }
 
   return (

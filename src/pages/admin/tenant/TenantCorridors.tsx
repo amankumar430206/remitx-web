@@ -196,7 +196,7 @@ export function TenantCorridors({ tenantId }: Props) {
           <span className="text-muted-fg/50">→</span>
           <span className={cn('rounded-full px-2 py-0.5 font-medium',
             defaultProvider
-              ? 'bg-success/10 text-success-fg'
+              ? 'bg-success-fg/10 text-success-fg'
               : 'bg-surface border border-border text-muted-fg'
           )}>
             2. This default {defaultProvider ? `(${defaultProvider})` : '(not set)'}
@@ -395,7 +395,7 @@ export function TenantCorridors({ tenantId }: Props) {
                       <span className={cn(
                         'rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide',
                         badge === 'tenant'   && 'bg-primary/10 text-primary',
-                        badge === 'global'   && 'bg-warning/10 text-warning-fg',
+                        badge === 'global'   && 'bg-warning-fg/10 text-warning-fg',
                         badge === 'fallback' && 'bg-surface border border-border text-muted-fg',
                       )}>
                         {badge}

@@ -10,8 +10,8 @@ export function OfflineOverlay() {
       <div className="flex flex-col items-center gap-6 max-w-sm text-center px-6">
         {/* Animated icon */}
         <div className="relative flex items-center justify-center w-20 h-20">
-          <span className="absolute inline-flex h-full w-full rounded-full bg-warning/20 animate-ping" />
-          <span className="relative flex items-center justify-center w-16 h-16 rounded-full bg-warning/10 border border-warning/30">
+          <span className="absolute inline-flex h-full w-full rounded-full bg-warning-fg/20 animate-ping" />
+          <span className="relative flex items-center justify-center w-16 h-16 rounded-full bg-warning-fg/10 border border-warning-fg/30">
             <svg
               xmlns="http://www.w3.org/2000/svg"
               viewBox="0 0 24 24"

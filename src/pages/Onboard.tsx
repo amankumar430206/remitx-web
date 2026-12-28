@@ -586,7 +586,7 @@ function StepPassword({
 
       {/* Save-it banner — shown only when a password was generated */}
       {generatedPwd && (
-        <div className="rounded-xl border border-warning-fg/40 bg-warning/20 p-4">
+        <div className="rounded-xl border border-warning-fg/40 bg-warning-fg/20 p-4">
           <div className="flex items-start gap-2.5 mb-3">
             <svg className="w-4 h-4 text-warning-fg mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -902,14 +902,14 @@ function DocZone({
           state.status === "done"
             ? "border-success-fg/40 bg-success-fg/5"
             : state.status === "error"
-              ? "border-danger-fg/40 bg-danger/5"
+              ? "border-danger-fg/40 bg-danger-fg/5"
               : "border-border bg-surface-raised",
         )}
       >
         <div
           className={cn(
             "w-9 h-9 rounded-lg flex items-center justify-center shrink-0",
-            state.status === "done" ? "bg-success-fg/15" : state.status === "error" ? "bg-danger/20" : "bg-primary/10",
+            state.status === "done" ? "bg-success-fg/15" : state.status === "error" ? "bg-danger-fg/20" : "bg-primary/10",
           )}
         >
           {state.status === "done" ? (

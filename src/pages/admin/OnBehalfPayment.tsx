@@ -458,7 +458,7 @@ function Step3({
       {accountsLoading ? (
         <LoadingState message="Loading accounts…" />
       ) : (accounts?.length ?? 0) === 0 ? (
-        <div className="flex items-start gap-3 rounded-xl border border-warning-fg/40 bg-warning/20 px-4 py-3.5 text-sm text-warning-fg">
+        <div className="flex items-start gap-3 rounded-xl border border-warning-fg/40 bg-warning-fg/20 px-4 py-3.5 text-sm text-warning-fg">
           <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
@@ -608,7 +608,7 @@ function Step3({
       )}
 
       {quoteError && (
-        <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger-fg">
+        <div className="flex items-start gap-2 rounded-xl border border-danger-fg/30 bg-danger-fg/10 px-4 py-3 text-sm text-danger-fg">
           <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
@@ -761,7 +761,7 @@ function Step4({
       </div>
 
       {/* Admin notice */}
-      <div className="flex items-start gap-3 rounded-xl border border-warning-fg/40 bg-warning/20 px-4 py-3.5">
+      <div className="flex items-start gap-3 rounded-xl border border-warning-fg/40 bg-warning-fg/20 px-4 py-3.5">
         <svg className="mt-0.5 h-4 w-4 shrink-0 text-warning-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
         </svg>
@@ -771,7 +771,7 @@ function Step4({
       </div>
 
       {mutation.isError && (
-        <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger-fg">
+        <div className="flex items-start gap-2 rounded-xl border border-danger-fg/30 bg-danger-fg/10 px-4 py-3 text-sm text-danger-fg">
           <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>

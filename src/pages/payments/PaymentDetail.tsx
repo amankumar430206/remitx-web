@@ -65,7 +65,7 @@ function InfoRow({
             className={cn(
               'shrink-0 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold transition-all',
               copied
-                ? 'border-success/40 bg-success/10 text-success-fg'
+                ? 'border-success-fg/40 bg-success-fg/10 text-success-fg'
                 : 'border-border bg-surface text-muted-fg hover:border-primary/40 hover:bg-primary/5 hover:text-primary',
             )}
           >
@@ -417,7 +417,7 @@ export function PaymentDetail() {
                   variant="outline" size="sm"
                   onClick={() => { setProcessNotes(''); setShowFailDialog(true) }}
                   disabled={anyMutationPending}
-                  className="border-danger/40 text-danger-fg hover:bg-danger/5"
+                  className="border-danger-fg/40 text-danger-fg hover:bg-danger-fg/5"
                 >
                   <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -667,7 +667,7 @@ export function PaymentDetail() {
         <div className="relative mt-5 pt-4 border-t border-border flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-3">
             {/* Debit / Credit pill */}
-            <span className="inline-flex items-center gap-1 rounded-full border border-danger/25 bg-danger/10 px-2.5 py-0.5 text-xs font-semibold text-danger-fg">
+            <span className="inline-flex items-center gap-1 rounded-full border border-danger-fg/25 bg-danger-fg/10 px-2.5 py-0.5 text-xs font-semibold text-danger-fg">
               <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
@@ -726,7 +726,7 @@ export function PaymentDetail() {
           <InfoRow
             label="Type"
             value={
-              <span className="inline-flex items-center gap-1 rounded-full border border-danger/25 bg-danger/10 px-2.5 py-0.5 text-xs font-semibold text-danger-fg">
+              <span className="inline-flex items-center gap-1 rounded-full border border-danger-fg/25 bg-danger-fg/10 px-2.5 py-0.5 text-xs font-semibold text-danger-fg">
                 <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
@@ -895,7 +895,7 @@ export function PaymentDetail() {
       {/* ── Mutation errors ───────────────────────────────────────────────── */}
       {(approveMutation.isError || rejectMutation.isError || completeMutation.isError ||
         failMutation.isError || cancelMutation.isError) && (
-        <div className="print:hidden flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger-fg">
+        <div className="print:hidden flex items-start gap-2 rounded-lg border border-danger-fg/30 bg-danger-fg/10 px-4 py-3 text-sm text-danger-fg">
           <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>

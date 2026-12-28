@@ -7,21 +7,21 @@ import type { Notification } from '@/api/notifications'
 
 const EVENT_ICONS: Record<string, React.ReactNode> = {
   payment_completed: (
-    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-success/15 shrink-0">
+    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-success-fg/15 shrink-0">
       <svg className="h-4 w-4 text-success-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
       </svg>
     </div>
   ),
   payment_failed: (
-    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-danger/15 shrink-0">
+    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-danger-fg/15 shrink-0">
       <svg className="h-4 w-4 text-danger-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
       </svg>
     </div>
   ),
   payment_pending_approval: (
-    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-warning/15 shrink-0">
+    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-warning-fg/15 shrink-0">
       <svg className="h-4 w-4 text-warning-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>

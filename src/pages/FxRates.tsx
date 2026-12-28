@@ -214,7 +214,7 @@ export function FxRates() {
             )}
           </div>
           {provider === 'zoqq' ? (
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-success-fg bg-success/10 border border-success/20 rounded-full px-2.5 py-0.5">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-success-fg bg-success-fg/10 border border-success-fg/20 rounded-full px-2.5 py-0.5">
               <span className="h-1.5 w-1.5 rounded-full bg-success-fg animate-pulse" />
               Live via Zoqq
             </span>

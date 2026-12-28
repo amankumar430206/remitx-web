@@ -100,8 +100,8 @@ function RateLockPill({ expiresAt, onExpire }: { expiresAt: string; onExpire: ()
   return (
     <span className={cn(
       'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tabular-nums transition-colors',
-      expired  ? 'bg-danger/10 border-danger/30 text-danger-fg' :
-      urgent   ? 'bg-warning/20 border-warning-fg/30 text-warning-fg' :
+      expired  ? 'bg-danger-fg/10 border-danger-fg/30 text-danger-fg' :
+      urgent   ? 'bg-warning-fg/20 border-warning-fg/30 text-warning-fg' :
                  'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-400',
     )}>
       <svg className="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -477,7 +477,7 @@ function Step2({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
                   </button>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 rounded-full border border-warning/40 bg-warning/5 px-2.5 py-1 text-xs">
+                <div className="flex items-center gap-2 rounded-full border border-warning-fg/40 bg-warning-fg/5 px-2.5 py-1 text-xs">
                   <svg className="h-3 w-3 text-warning-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
                   </svg>
@@ -489,7 +489,7 @@ function Step2({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
               )}
 
               {exceedsBalance && balanceVisible && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-danger/30 bg-danger/10 px-2.5 py-1 text-[11px] font-semibold text-danger-fg">
+                <span className="inline-flex items-center gap-1 rounded-full border border-danger-fg/30 bg-danger-fg/10 px-2.5 py-1 text-[11px] font-semibold text-danger-fg">
                   <svg className="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
                   </svg>
@@ -669,7 +669,7 @@ function Step2({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
       )}
 
       {quoteError && (
-        <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger-fg">
+        <div className="flex items-start gap-2 rounded-xl border border-danger-fg/30 bg-danger-fg/10 px-4 py-3 text-sm text-danger-fg">
           <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
@@ -678,7 +678,7 @@ function Step2({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
       )}
 
       {balanceBlocked && (
-        <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger-fg">
+        <div className="flex items-start gap-2 rounded-xl border border-danger-fg/30 bg-danger-fg/10 px-4 py-3 text-sm text-danger-fg">
           <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
@@ -989,8 +989,8 @@ function Step4({ onBack }: { onBack: () => void }) {
 
       {/* KYC warning */}
       {kycPending && (
-        <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/5 px-4 py-3.5">
-          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-warning/15">
+        <div className="flex items-start gap-3 rounded-xl border border-warning-fg/40 bg-warning-fg/5 px-4 py-3.5">
+          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-warning-fg/15">
             <svg className="h-4 w-4 text-warning-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
@@ -1022,7 +1022,7 @@ function Step4({ onBack }: { onBack: () => void }) {
 
       {/* Error */}
       {isError && (
-        <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-4 py-3 text-sm text-danger-fg">
+        <div className="flex items-start gap-2 rounded-xl border border-danger-fg/30 bg-danger-fg/10 px-4 py-3 text-sm text-danger-fg">
           <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
@@ -1058,7 +1058,7 @@ interface PreflightItem {
 function PreflightBanner({ items }: { items: PreflightItem[] }) {
   if (items.length === 0) return null
   return (
-    <div className="rounded-xl border border-warning/40 bg-warning/5 p-4">
+    <div className="rounded-xl border border-warning-fg/40 bg-warning-fg/5 p-4">
       <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-warning-fg">
         <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
@@ -1068,7 +1068,7 @@ function PreflightBanner({ items }: { items: PreflightItem[] }) {
       <div className="flex flex-col gap-3">
         {items.map(item => (
           <div key={item.key} className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-warning/15 text-warning-fg">
+            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-warning-fg/15 text-warning-fg">
               {item.icon}
             </div>
             <div className="flex-1 min-w-0">

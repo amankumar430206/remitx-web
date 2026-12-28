@@ -102,7 +102,7 @@ export function Permissions() {
               <Button
                 size="sm"
                 variant="ghost"
-                className="text-danger-fg hover:bg-danger/10"
+                className="text-danger-fg hover:bg-danger-fg/10"
                 onClick={() => { setDeleteErr(null); setToDelete(r) }}
               >
                 Delete
@@ -152,7 +152,7 @@ export function Permissions() {
         onConfirm={confirmDelete}
       >
         {deleteErr && (
-          <div className="rounded-lg border border-danger-fg/30 bg-danger/10 px-3 py-2 text-sm text-danger-fg">
+          <div className="rounded-lg border border-danger-fg/30 bg-danger-fg/10 px-3 py-2 text-sm text-danger-fg">
             {deleteErr}
           </div>
         )}

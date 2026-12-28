@@ -98,7 +98,7 @@ export function FeatureFlags() {
       />
 
       {!canManageFlags && (
-        <div className="rounded-xl bg-warning/10 border border-warning-fg/20 px-4 py-3 text-sm text-warning-fg">
+        <div className="rounded-xl bg-warning-fg/10 border border-warning-fg/20 px-4 py-3 text-sm text-warning-fg">
           You have read-only access. Contact an admin to change feature flags.
         </div>
       )}
@@ -124,7 +124,7 @@ export function FeatureFlags() {
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium text-foreground">{flag.label}</span>
                         {!isDefault && (
-                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded border bg-warning/10 text-warning-fg border-warning-fg/20">
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded border bg-warning-fg/10 text-warning-fg border-warning-fg/20">
                             Modified
                           </span>
                         )}

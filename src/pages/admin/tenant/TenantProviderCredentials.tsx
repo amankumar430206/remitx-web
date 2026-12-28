@@ -455,8 +455,8 @@ export function TenantProviderCredentials({ tenantId }: Props) {
             <div className={cn(
               'rounded-md border px-3 py-2.5 text-xs',
               testResult.success
-                ? 'border-success/30 bg-success/5 text-success-fg'
-                : 'border-danger-fg/30 bg-danger/5 text-danger-fg',
+                ? 'border-success-fg/30 bg-success-fg/5 text-success-fg'
+                : 'border-danger-fg/30 bg-danger-fg/5 text-danger-fg',
             )}>
               <span className="font-medium mr-1">{testResult.success ? '✓' : '✕'}</span>
               {testResult.message}

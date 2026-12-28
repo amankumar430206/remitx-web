@@ -45,10 +45,10 @@ type DevUser = typeof DEV_GROUPS[number]['users'][number]
 
 const CHIP_COLORS: Record<string, { border: string; activeBg: string; activeText: string; subText: string }> = {
   primary: { border: 'border-primary',        activeBg: 'bg-primary/15',  activeText: 'text-primary',    subText: 'text-primary/70'    },
-  success: { border: 'border-success-fg/50',  activeBg: 'bg-success/15',  activeText: 'text-success-fg', subText: 'text-success-fg/70' },
-  warning: { border: 'border-warning-fg/50',  activeBg: 'bg-warning/20',  activeText: 'text-warning-fg', subText: 'text-warning-fg/70' },
-  info:    { border: 'border-info-fg/50',     activeBg: 'bg-info/15',     activeText: 'text-info-fg',    subText: 'text-info-fg/70'    },
-  danger:  { border: 'border-danger-fg/50',   activeBg: 'bg-danger/15',   activeText: 'text-danger-fg',  subText: 'text-danger-fg/70'  },
+  success: { border: 'border-success-fg/50',  activeBg: 'bg-success-fg/15',  activeText: 'text-success-fg', subText: 'text-success-fg/70' },
+  warning: { border: 'border-warning-fg/50',  activeBg: 'bg-warning-fg/20',  activeText: 'text-warning-fg', subText: 'text-warning-fg/70' },
+  info:    { border: 'border-info-fg/50',     activeBg: 'bg-info-fg/15',     activeText: 'text-info-fg',    subText: 'text-info-fg/70'    },
+  danger:  { border: 'border-danger-fg/50',   activeBg: 'bg-danger-fg/15',   activeText: 'text-danger-fg',  subText: 'text-danger-fg/70'  },
 }
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -317,7 +317,7 @@ export function Login() {
 
           {/* ── Dev quick-login panel ── */}
           {import.meta.env.DEV && (
-            <div className="mt-6 rounded-xl border border-dashed border-warning-fg/40 bg-warning/10 p-4 space-y-4">
+            <div className="mt-6 rounded-xl border border-dashed border-warning-fg/40 bg-warning-fg/10 p-4 space-y-4">
               {/* Header */}
               <div className="flex items-center gap-2">
                 <span className="rounded px-1.5 py-0.5 text-[10px] font-bold tracking-widest bg-warning-fg text-white uppercase">
