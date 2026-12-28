@@ -161,6 +161,13 @@
     scrollbar-gutter: stable;
   }
 
+  /* Radix hides the page scrollbar while a menu or dialog is open and adds a margin to replace it.
+     The gutter is already reserved, so that shifts the page. Wheel and touch stay locked by Radix. */
+  html body[data-scroll-locked] {
+    overflow: visible !important;
+    margin-right: 0 !important;
+  }
+
   * { box-sizing: border-box; }
 
   body {
