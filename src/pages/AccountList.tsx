@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/atoms/Select'
 import { Input } from '@/components/ui/atoms/Input'
 import { SmartFilterBar, type ActiveFilterChip } from '@/components/ui/organisms/SmartFilterBar'
 import { DateRangePickerButton } from '@/components/ui/molecules/DateRangePicker'
+import { AccountActionsMenu, ExportStatementDialog, RecentTransactionsDrawer } from '@/components/ui/organisms/AccountActions'
 import { useAccounts } from '@/hooks/useAccounts'
 import { cn, toLocalDateStr } from '@/lib/utils'
 import { CURRENCIES, cardColor, maskNumber } from '@/lib/wallet'
@@ -49,6 +50,8 @@ function AccountsTable({ accounts }: { accounts: Account[] }) {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [recentFor, setRecentFor] = useState<Account | null>(null)
+  const [exportFor, setExportFor] = useState<Account | null>(null)
   const set = (patch: Partial<typeof EMPTY_FILTERS>) => setFilters(f => ({ ...f, ...patch }))
   const clearAll = () => { setSearch(''); setFilters(EMPTY_FILTERS) }
 
@@ -122,7 +125,7 @@ function AccountsTable({ accounts }: { accounts: Account[] }) {
         className="bg-surface"
         columns={[
           {
-            key: 'account', header: 'Account',
+            key: 'account', header: 'Account', className: 'max-md:px-2', headerClassName: 'max-md:px-2',
             render: a => (
               <div className="flex items-center gap-3">
                 <span className={cn('flex h-9 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-xs font-bold text-white', cardColor(a.currency))}>
@@ -146,13 +149,24 @@ function AccountsTable({ accounts }: { accounts: Account[] }) {
             },
           },
           {
-            key: 'balance', header: 'Balance', className: 'whitespace-nowrap text-right', headerClassName: 'text-right',
+            key: 'balance', header: 'Balance', className: 'whitespace-nowrap text-right max-md:px-2', headerClassName: 'text-right max-md:px-2',
             render: a => <AmountDisplay amount={a.balance} currency={a.currency} size="sm" />,
           },
           { key: 'status', header: 'Status', className: 'max-md:hidden', headerClassName: 'max-md:hidden', render: a => <StatusBadge status={a.status} /> },
           {
             key: 'opened', header: 'Opened', className: 'max-md:hidden', headerClassName: 'max-md:hidden',
             render: a => <span className="whitespace-nowrap text-muted-fg">{formatDate(new Date(a.created_at))}</span>,
+          },
+          {
+            key: 'actions', header: '', className: 'w-10 pl-0 pr-2', headerClassName: 'pl-0 pr-2',
+            render: a => (
+              <AccountActionsMenu
+                account={a}
+                onView={() => navigate(`/accounts/${a.id}`)}
+                onRecent={() => setRecentFor(a)}
+                onExport={() => setExportFor(a)}
+              />
+            ),
           },
         ]}
         data={rows}
@@ -161,6 +175,9 @@ function AccountsTable({ accounts }: { accounts: Account[] }) {
         emptyTitle="No matching accounts"
         emptyDescription="Try changing or clearing the filters."
       />
+
+      <RecentTransactionsDrawer account={recentFor} onClose={() => setRecentFor(null)} />
+      {exportFor && <ExportStatementDialog account={exportFor} onClose={() => setExportFor(null)} />}
     </div>
   )
 }

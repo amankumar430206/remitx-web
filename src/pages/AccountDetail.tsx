@@ -8,7 +8,6 @@ import { Select } from '@/components/ui/atoms/Select'
 import { Pagination } from '@/components/ui/atoms/Pagination'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useAccount, useAccountLedger, useAdjustBalance } from '@/hooks/useAccounts'
-import accountsApi from '@/api/accounts'
 import { useAuthStore } from '@/stores/authStore'
 import { getApiError } from '@/lib/apiError'
 import { Input } from '@/components/ui/atoms/Input'
@@ -16,12 +15,7 @@ import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
 import { FormField } from '@/components/ui/molecules/FormField'
 import type { DateRange } from '@/components/ui/molecules/DateRangePicker'
 import { format } from 'date-fns'
-
-const FORMAT_OPTIONS = [
-  { value: 'csv', label: 'CSV' },
-  { value: 'pdf', label: 'PDF' },
-  { value: 'mt940', label: 'MT940' },
-]
+import { STATEMENT_FORMATS, downloadStatementFile, type StatementFormat } from '@/lib/statement'
 
 const ADMIN_ROLES = new Set(['super_admin', 'client_admin'])
 
@@ -81,17 +75,12 @@ export function AccountDetail() {
     if (!id || !dateRange.startDate || !dateRange.endDate) return
     setExporting(true)
     try {
-      const res = await accountsApi.downloadStatement(id, {
-        from: format(dateRange.startDate, 'yyyy-MM-dd'),
-        to: format(dateRange.endDate, 'yyyy-MM-dd'),
-        format: exportFormat as 'csv' | 'pdf' | 'mt940',
-      })
-      const url = URL.createObjectURL(new Blob([res.data]))
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `statement-${id}.${exportFormat}`
-      a.click()
-      URL.revokeObjectURL(url)
+      await downloadStatementFile(
+        id,
+        format(dateRange.startDate, 'yyyy-MM-dd'),
+        format(dateRange.endDate, 'yyyy-MM-dd'),
+        exportFormat as StatementFormat,
+      )
     } finally {
       setExporting(false)
     }
@@ -261,7 +250,7 @@ export function AccountDetail() {
           <div className="flex flex-col gap-3">
             <div>
               <p className="mb-1.5 text-xs font-medium text-muted-fg">Format</p>
-              <Select options={FORMAT_OPTIONS} value={exportFormat} onValueChange={setExportFormat} />
+              <Select options={STATEMENT_FORMATS} value={exportFormat} onValueChange={setExportFormat} />
             </div>
             <div>
               <p className="mb-1.5 text-xs font-medium text-muted-fg">Date range</p>
