@@ -35,7 +35,7 @@ const SECTION_META: Record<FeeCategory, { description: string }> = {
   transaction_send:    { description: 'Fee applied to outbound payments, per source → destination corridor.' },
   transaction_receive: { description: 'Fee applied to inbound payments, per source → destination corridor.' },
   monthly_maintenance: { description: 'Recurring monthly charge per currency account.' },
-  amc:                 { description: 'Annual maintenance charge — applies at the tenant level, no currency required.' },
+  amc:                 { description: 'Annual maintenance charge — applies at the client level, no currency required.' },
 }
 
 const SECTION_ORDER: FeeCategory[] = [
@@ -87,7 +87,7 @@ function minMaxCell(row: GlobalFeeConfig) {
 
 function buildColumns(category: FeeCategory, onDelete: (id: string) => void, deleting: boolean): Column<GlobalFeeConfig>[] {
   const applyCol: Column<GlobalFeeConfig> = NO_CURRENCY_CATEGORIES.includes(category)
-    ? { key: 'source_currency', header: 'Scope', render: () => <span className="text-xs text-muted-fg italic">Tenant-wide</span> }
+    ? { key: 'source_currency', header: 'Scope', render: () => <span className="text-xs text-muted-fg italic">Client-wide</span> }
     : SINGLE_CURRENCY_CATEGORIES.includes(category)
     ? {
         key: 'source_currency', header: 'Currency',
@@ -230,7 +230,7 @@ function CategorySection({ category, rules, isLoading }: SectionProps) {
             <div className="flex flex-wrap items-start gap-3">
               {/* Currency fields — context-aware */}
               {isNone && (
-                <p className="text-xs text-muted-fg italic self-center">No currency needed — applies tenant-wide.</p>
+                <p className="text-xs text-muted-fg italic self-center">No currency needed — applies client-wide.</p>
               )}
               {isSingle && (
                 <FormField label="Currency" htmlFor={`${category}-src`}>
@@ -319,7 +319,7 @@ function CategorySection({ category, rules, isLoading }: SectionProps) {
           <LoadingState message="Loading…" />
         ) : rules.length === 0 && !adding ? (
           <p className="px-5 py-6 text-sm text-muted-fg italic">
-            No rules configured — tenants inherit zero fee for this category.
+            No rules configured — clients inherit zero fee for this category.
           </p>
         ) : (
           <DataTable columns={columns} data={rules} getRowId={r => r.id} emptyTitle="No rules" />
@@ -330,7 +330,7 @@ function CategorySection({ category, rules, isLoading }: SectionProps) {
         open={!!deleteDialog}
         onOpenChange={open => { if (!open) setDeleteDialog(null) }}
         title="Delete rule"
-        description="This global rule will be removed. Tenants inheriting it will fall back to zero fee for this category."
+        description="This global rule will be removed. Clients inheriting it will fall back to zero fee for this category."
         confirmLabel="Delete"
         variant="danger"
         onConfirm={confirmDelete}
@@ -353,11 +353,11 @@ export function GlobalFeeRules() {
       <PageHeader
         title="Global fee rules"
         breadcrumbs={[{ label: 'Admin', href: '/admin/kyc-queue' }, { label: 'Global fees' }]}
-        description="Platform-wide defaults applied to every tenant that has no custom override for a given category."
+        description="Platform-wide defaults applied to every client that has no custom override for a given category."
       />
 
       <div className="rounded-lg border border-warning-fg/40 bg-warning-fg/10 px-4 py-3 text-sm text-warning-fg">
-        <strong>Heads up:</strong> Changes here affect every tenant that hasn't set a custom rule for that category or corridor. Tenants with their own rules are unaffected.
+        <strong>Heads up:</strong> Changes here affect every client that hasn't set a custom rule for that category or corridor. Clients with their own rules are unaffected.
       </div>
 
       {SECTION_ORDER.map(category => (

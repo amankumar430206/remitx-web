@@ -339,24 +339,24 @@ export function TenantCorridors({ tenantId }: Props) {
                 {
                   step: 1,
                   label: 'Exact corridor match',
-                  desc: 'A corridor rule for this tenant with the exact source AND destination currency (e.g. USD → GBP).',
+                  desc: 'A corridor rule for this client with the exact source AND destination currency (e.g. USD → GBP).',
                   badge: 'tenant',
                 },
                 {
                   step: 2,
                   label: 'Wildcard destination',
-                  desc: 'A corridor rule for this tenant matching the source currency but with destination left blank — meaning "any destination from this source" (e.g. USD → Any).',
+                  desc: 'A corridor rule for this client matching the source currency but with destination left blank — meaning "any destination from this source" (e.g. USD → Any).',
                   badge: 'tenant',
                 },
                 {
                   step: 3,
                   label: 'Any-to-any corridor',
-                  desc: 'A corridor rule for this tenant where both source and destination are blank. Acts as a catch-all for all currency pairs.',
+                  desc: 'A corridor rule for this client where both source and destination are blank. Acts as a catch-all for all currency pairs.',
                   badge: 'tenant',
                 },
                 {
                   step: 4,
-                  label: 'Tenant default provider',
+                  label: 'Client default provider',
                   desc: 'The default provider set on this client (the selector above). Applied when no corridor rule matches.',
                   badge: 'tenant',
                 },
@@ -398,7 +398,7 @@ export function TenantCorridors({ tenantId }: Props) {
                         badge === 'global'   && 'bg-warning-fg/10 text-warning-fg',
                         badge === 'fallback' && 'bg-surface border border-border text-muted-fg',
                       )}>
-                        {badge}
+                        {badge === 'tenant' ? 'client' : badge}
                       </span>
                     </div>
                     <p className="text-xs text-muted-fg mt-0.5 leading-relaxed">{desc}</p>

@@ -142,7 +142,7 @@ export const FEATURE_FLAGS: FeatureFlagDef[] = [
   {
     key: 'sub_clients',
     label: 'Sub-clients',
-    description: 'Enable a sub-client hierarchy so tenant admins can manage downstream client accounts',
+    description: 'Enable a sub-client hierarchy so client admins can manage downstream client accounts',
     group: 'User & Access',
     defaultEnabled: false,
   },
@@ -185,15 +185,15 @@ export const FEATURE_FLAGS: FeatureFlagDef[] = [
   {
     key: 'amc_fee',
     label: 'Annual Maintenance Charge (AMC)',
-    description: 'Apply an annual maintenance charge at the tenant level',
+    description: 'Apply an annual maintenance charge at the client level',
     group: 'Fees & Billing',
     defaultEnabled: false,
   },
   // ── Admin ─────────────────────────────────────────────────────────────────
   {
     key: 'tenants',
-    label: 'Tenant Management',
-    description: 'List, create, and configure client tenants from the super-admin Tenants page',
+    label: 'Client Management',
+    description: 'List, create, and configure clients from the super-admin Clients page',
     group: 'Admin',
     defaultEnabled: true,
   },
@@ -214,21 +214,21 @@ export const FEATURE_FLAGS: FeatureFlagDef[] = [
   {
     key: 'admin_provider_config',
     label: 'Provider Configuration',
-    description: 'Configure payment provider credentials and routing rules per tenant',
+    description: 'Configure payment provider credentials and routing rules per client',
     group: 'Admin',
     defaultEnabled: true,
   },
   {
     key: 'admin_global_fees',
     label: 'Global Fee Rules',
-    description: 'Manage platform-wide default fee rules that tenants inherit',
+    description: 'Manage platform-wide default fee rules that clients inherit',
     group: 'Admin',
     defaultEnabled: true,
   },
   {
     key: 'on_behalf_payments',
     label: 'On-Behalf Payments',
-    description: 'Allow super admins to initiate payments on behalf of a tenant',
+    description: 'Allow super admins to initiate payments on behalf of a client',
     group: 'Admin',
     defaultEnabled: true,
   },
@@ -286,7 +286,7 @@ export const FEATURE_FLAGS: FeatureFlagDef[] = [
   {
     key: 'client_branding',
     label: 'Client Branding',
-    description: 'Show tenant logo and name in the sidebar/nav header instead of the default RemitX branding',
+    description: 'Show client logo and name in the sidebar/nav header instead of the default RemitX branding',
     group: 'UX',
     defaultEnabled: true,
   },

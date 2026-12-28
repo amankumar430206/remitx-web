@@ -47,7 +47,7 @@ export function AllPayments() {
 
   const activeChips = [
     status     && { key: 'status',   label: `Status: ${status.replace(/_/g, ' ')}`, onRemove: () => { setStatus('');     setPage(1) } },
-    tenantId   && { key: 'tenant',   label: `Tenant: ${tenantsData?.find(t => t.id === tenantId)?.name ?? tenantId}`, onRemove: () => { setTenantId('');   setPage(1) } },
+    tenantId   && { key: 'tenant',   label: `Client: ${tenantsData?.find(t => t.id === tenantId)?.name ?? tenantId}`, onRemove: () => { setTenantId('');   setPage(1) } },
     providerName && { key: 'provider', label: `Provider: ${providerName}`,           onRemove: () => { setProviderName(''); setPage(1) } },
   ].filter(Boolean) as { key: string; label: string; onRemove: () => void }[]
 

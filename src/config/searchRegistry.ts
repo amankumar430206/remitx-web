@@ -235,7 +235,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
   {
     id: 'feature-flags',
     title: 'Feature flags',
-    subtitle: 'Enable or disable platform features per tenant',
+    subtitle: 'Enable or disable platform features per client',
     path: '/settings/features',
     category: 'setting',
     keywords: ['feature', 'flag', 'toggle', 'enable', 'disable', 'beta'],
@@ -245,7 +245,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
   // ── Admin ───────────────────────────────────────────────────────────────────
   {
     id: 'tenants',
-    title: 'Tenants',
+    title: 'Clients',
     subtitle: 'All client organisations on the platform',
     path: '/admin/tenants',
     category: 'admin',
@@ -273,7 +273,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
   {
     id: 'all-payments',
     title: 'All payments (admin)',
-    subtitle: 'Platform-wide payment ledger across all tenants',
+    subtitle: 'Platform-wide payment ledger across all clients',
     path: '/admin/payments',
     category: 'admin',
     keywords: ['all', 'payments', 'platform', 'global', 'admin'],

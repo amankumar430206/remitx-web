@@ -190,8 +190,8 @@ export function TenantDetail() {
     setStatusMutation.mutate({ id, status: next }, { onSuccess: () => setStatusDialog(false) })
   }
 
-  if (isLoading) return <LoadingState message="Loading tenant…" />
-  if (isError || !tenant) return <ErrorState title="Tenant not found" onRetry={refetch} />
+  if (isLoading) return <LoadingState message="Loading client…" />
+  if (isError || !tenant) return <ErrorState title="Client not found" onRetry={refetch} />
 
   return (
     <div className="flex flex-col gap-0">
@@ -202,7 +202,7 @@ export function TenantDetail() {
         description="Workspace details, users, fees, providers and branding."
         breadcrumbs={[
           { label: 'Admin', href: '/admin/kyc-queue' },
-          { label: 'Tenants', href: '/admin/tenants' },
+          { label: 'Clients', href: '/admin/tenants' },
           { label: tenant.name },
         ]}
         badge={
@@ -285,7 +285,7 @@ export function TenantDetail() {
       <ConfirmDialog
         open={statusDialog}
         onOpenChange={setStatusDialog}
-        title={tenant.status === 'active' ? 'Suspend tenant' : 'Activate tenant'}
+        title={tenant.status === 'active' ? 'Suspend client' : 'Activate client'}
         description={
           tenant.status === 'active'
             ? `Suspend "${tenant.name}"? All users will lose access immediately.`

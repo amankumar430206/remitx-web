@@ -38,7 +38,7 @@ const SECTION_META: Record<FeeCategory, { description: string }> = {
   transaction_send:    { description: 'Fee applied to outbound payments, per source → destination corridor.' },
   transaction_receive: { description: 'Fee applied to inbound payments, per source → destination corridor.' },
   monthly_maintenance: { description: 'Recurring monthly charge per currency account.' },
-  amc:                 { description: 'Annual maintenance charge — applies at the tenant level, no currency required.' },
+  amc:                 { description: 'Annual maintenance charge — applies at the client level, no currency required.' },
 }
 
 const SECTION_ORDER: FeeCategory[] = [
@@ -101,7 +101,7 @@ function buildColumns(
   customizing: boolean,
 ): Column<FeeConfig>[] {
   const applyCol: Column<FeeConfig> = NO_CURRENCY_CATEGORIES.includes(category)
-    ? { key: 'source_currency', header: 'Scope', render: () => <span className="text-xs text-muted-fg italic">Tenant-wide</span> }
+    ? { key: 'source_currency', header: 'Scope', render: () => <span className="text-xs text-muted-fg italic">Client-wide</span> }
     : SINGLE_CURRENCY_CATEGORIES.includes(category)
     ? {
         key: 'source_currency', header: 'Currency',
@@ -314,7 +314,7 @@ function CategorySection({ category, tenantId, rules, globalConfigs, isLoading }
             {!inheritGlobal && (
               <div className="flex flex-wrap items-start gap-3">
                 {isNone && (
-                  <p className="text-xs text-muted-fg italic self-center">No currency needed — applies tenant-wide.</p>
+                  <p className="text-xs text-muted-fg italic self-center">No currency needed — applies client-wide.</p>
                 )}
                 {isSingle && (
                   <FormField label="Currency" htmlFor={`${category}-src`}>
@@ -477,7 +477,7 @@ export function TenantFeeRules({ tenantId, tenantName }: Props) {
       {/* Sub-header */}
       <div className="flex items-center justify-between">
         <p className="text-xs text-muted-fg">
-          Rules for <span className="font-medium text-foreground">{tenantName ?? 'this tenant'}</span>.
+          Rules for <span className="font-medium text-foreground">{tenantName ?? 'this client'}</span>.
           No custom rule = falls back to{' '}
           <Link to="/admin/global-fees" className="text-primary underline-offset-2 hover:underline">
             global fee

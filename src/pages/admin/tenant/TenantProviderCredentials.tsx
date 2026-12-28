@@ -54,7 +54,7 @@ const PROVIDER_DEFS: ProviderDef[] = [
         key: 'user_id',
         label: 'User ID',
         placeholder: 'client_xxxxxxxx',
-        hint: 'Per-tenant account identifier assigned by Cloud Currency.',
+        hint: 'Per-client account identifier assigned by Cloud Currency.',
         sensitive: true,
       },
     ],
@@ -312,7 +312,7 @@ export function TenantProviderCredentials({ tenantId }: Props) {
             <div>
               <h3 className="text-sm font-semibold text-foreground">Provider credentials</h3>
               <p className="text-xs text-muted-fg mt-0.5 max-w-md">
-                Per-tenant account identifier for the payment provider. Platform-level credentials
+                Per-client account identifier for the payment provider. Platform-level credentials
                 (API keys, secrets) are managed in server environment variables.
               </p>
             </div>

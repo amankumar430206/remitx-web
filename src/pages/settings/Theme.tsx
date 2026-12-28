@@ -190,9 +190,9 @@ export function Theme() {
                 </svg>
                 <p className="text-[11px] text-muted-fg leading-relaxed">
                   This is the <span className="font-semibold text-foreground">platform-wide default</span> theme.
-                  Client tenants with no custom branding will automatically inherit these settings.
+                  Clients with no custom branding will automatically inherit these settings.
                   To customise branding for a specific client, go to{' '}
-                  <span className="font-semibold text-foreground">Tenants → [client] → Branding</span>.
+                  <span className="font-semibold text-foreground">Clients → [client] → Branding</span>.
                 </p>
               </div>
             </div>

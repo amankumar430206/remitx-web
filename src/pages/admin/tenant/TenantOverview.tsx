@@ -87,7 +87,7 @@ export function TenantOverview({ tenant, editing, onEdit, onCancelEdit }: Props)
         <ContentCard>
           <form onSubmit={handleSubmit(onSave)}>
             <div className="flex flex-col gap-4">
-              <h3 className="text-sm font-semibold text-foreground">Edit tenant</h3>
+              <h3 className="text-sm font-semibold text-foreground">Edit client</h3>
               <FormField label="Name" error={errors.name?.message} required htmlFor="t-name">
                 <Input id="t-name" {...register('name')} error={!!errors.name} />
               </FormField>

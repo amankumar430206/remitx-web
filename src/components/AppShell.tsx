@@ -118,7 +118,7 @@ export function AppShell() {
 
   const navItems = [
     { label: 'Dashboard', href: '/dashboard', icon: NAV_ICONS.dashboard },
-    ...(has('admin:config') ? [{ label: 'Tenants', href: '/admin/tenants', icon: NAV_ICONS.tenants }] : []),
+    ...(has('admin:config') ? [{ label: 'Clients', href: '/admin/tenants', icon: NAV_ICONS.tenants }] : []),
     ...(flagPayments && canSeePayments ? [{ label: 'Payments', href: '/payments', icon: NAV_ICONS.payments, badge: pendingApprovals }] : []),
     ...(flagAccounts && has('accounts:view') ? [{ label: 'Accounts', href: '/accounts', icon: NAV_ICONS.accounts }] : []),
     ...(flagBeneficiaries && has('beneficiaries:view') ? [{ label: 'Beneficiaries', href: '/beneficiaries', icon: NAV_ICONS.beneficiaries }] : []),

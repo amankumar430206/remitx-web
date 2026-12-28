@@ -291,9 +291,9 @@ export function TenantList() {
 
       {/* ── Header ─────────────────────────────────────────────────────── */}
       <PageHeader
-        title="Tenants"
+        title="Clients"
         description="Manage client workspaces, configurations, and onboarding."
-        breadcrumbs={[{ label: 'Admin', href: '/admin/kyc-queue' }, { label: 'Tenants' }]}
+        breadcrumbs={[{ label: 'Admin', href: '/admin/kyc-queue' }, { label: 'Clients' }]}
         actions={
           <div className="flex items-center gap-2">
             <Button size="sm" variant="outline" onClick={() => navigate('/admin/kyc-queue')}>
@@ -309,7 +309,7 @@ export function TenantList() {
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
               </svg>
-              Add tenant
+              Add client
             </Button>
           </div>
         }
@@ -346,11 +346,11 @@ export function TenantList() {
             loading={isLoading}
             getRowId={(row) => row.id}
             onRowClick={(row) => navigate(`/admin/tenants/${row.id}`)}
-            emptyTitle={search || status ? 'No matching tenants' : 'No tenants yet'}
+            emptyTitle={search || status ? 'No matching clients' : 'No clients yet'}
             emptyDescription={
               search || status
                 ? 'Try adjusting your search or filter.'
-                : 'Create your first tenant workspace to get started.'
+                : 'Create your first client workspace to get started.'
             }
           />
         </>
@@ -374,7 +374,7 @@ export function TenantList() {
                   </svg>
                 </div>
                 <h2 className="text-sm font-semibold text-foreground">
-                  {invite ? 'Tenant created' : 'Create new tenant'}
+                  {invite ? 'Client created' : 'Create new client'}
                 </h2>
               </div>
               <button
@@ -396,7 +396,7 @@ export function TenantList() {
                     </svg>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-foreground">Tenant created successfully</p>
+                    <p className="text-sm font-semibold text-foreground">Client created successfully</p>
                     <p className="mt-0.5 text-xs text-muted-fg">Send the invite link to the client admin.</p>
                   </div>
                 </div>
@@ -405,7 +405,7 @@ export function TenantList() {
               </div>
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 p-6">
-                <FormField label="Tenant name" error={errors.name?.message} required htmlFor="ct-name">
+                <FormField label="Client name" error={errors.name?.message} required htmlFor="ct-name">
                   <Input id="ct-name" placeholder="Acme Corp" {...register('name')} error={!!errors.name} />
                 </FormField>
                 <FormField label="Slug" error={errors.slug?.message} required htmlFor="ct-slug">
@@ -422,13 +422,13 @@ export function TenantList() {
                     <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
-                    {getApiError(createMutation.error, 'Could not create tenant. Please try again.')}
+                    {getApiError(createMutation.error, 'Could not create client. Please try again.')}
                   </div>
                 )}
 
                 <div className="flex gap-3 pt-1">
                   <Button type="button" variant="outline" className="flex-1" onClick={closeCreate}>Cancel</Button>
-                  <Button type="submit" className="flex-1" loading={createMutation.isPending}>Create tenant</Button>
+                  <Button type="submit" className="flex-1" loading={createMutation.isPending}>Create client</Button>
                 </div>
               </form>
             )}

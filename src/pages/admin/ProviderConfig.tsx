@@ -140,13 +140,13 @@ export function ProviderConfig() {
           <div className="flex-shrink-0 flex flex-col gap-2">
             <RouteStep
               label="Payment submitted"
-              sub="Tenant corridor config checked first"
+              sub="Client corridor config checked first"
               icon="arrow-right"
               highlight
             />
             <RouteStep
               label="Global defaults"
-              sub="Applied if no tenant rule matches (configured here)"
+              sub="Applied if no client rule matches (configured here)"
               icon="globe"
               highlight
             />
@@ -162,7 +162,7 @@ export function ProviderConfig() {
               When a payment is submitted, RemitX resolves the provider using a three-level priority chain:
             </p>
             <ol className="flex flex-col gap-1.5 text-xs text-muted-fg list-decimal list-inside">
-              <li><span className="font-medium text-foreground">Client-specific corridors</span> — configured on each Tenant's Providers tab. Highest priority.</li>
+              <li><span className="font-medium text-foreground">Client-specific corridors</span> — configured on each Client's Providers tab. Highest priority.</li>
               <li><span className="font-medium text-foreground">Global defaults</span> — configured on this page. Applied when the client has no matching rule.</li>
               <li><span className="font-medium text-foreground">DEFAULT_PROVIDER env var</span> — platform-wide fallback, defaults to <code className="bg-surface px-1 rounded text-[10px]">manual</code>.</li>
             </ol>
@@ -197,7 +197,7 @@ export function ProviderConfig() {
             <div>
               <p className="text-sm font-medium text-foreground">No global corridors set</p>
               <p className="text-xs text-muted-fg mt-0.5">
-                All tenants without custom corridors will fall back to <code className="bg-surface px-1 rounded text-[10px]">DEFAULT_PROVIDER</code>.
+                All clients without custom corridors will fall back to <code className="bg-surface px-1 rounded text-[10px]">DEFAULT_PROVIDER</code>.
               </p>
             </div>
             <Button size="sm" variant="outline" onClick={() => setAddOpen(true)}>
@@ -221,7 +221,7 @@ export function ProviderConfig() {
           </svg>
           <p className="text-xs text-muted-fg leading-relaxed">
             To configure provider routing for a <span className="font-semibold text-foreground">specific client</span>, go to{' '}
-            <span className="font-semibold text-foreground">Tenants → [Client] → Providers</span>.
+            <span className="font-semibold text-foreground">Clients → [Client] → Providers</span>.
             Client-specific corridors always override the global defaults configured here.
           </p>
         </div>

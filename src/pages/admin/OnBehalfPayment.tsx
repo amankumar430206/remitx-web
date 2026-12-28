@@ -124,7 +124,7 @@ function Step1({
   const { data: users, isLoading: usersLoading } = useTenantUsers(tenantId)
 
   const tenantOptions = [
-    { value: '', label: 'Select tenant…' },
+    { value: '', label: 'Select client…' },
     ...(tenants ?? []).map(t => ({ value: t.id, label: `${t.name} (${t.slug})` })),
   ]
 
@@ -142,11 +142,11 @@ function Step1({
     <div className="flex flex-col gap-5">
       <div>
         <h3 className="text-base font-semibold text-foreground">Who are you paying on behalf of?</h3>
-        <p className="text-sm text-muted-fg mt-0.5">Select the tenant and user whose account will be debited.</p>
+        <p className="text-sm text-muted-fg mt-0.5">Select the client and user whose account will be debited.</p>
       </div>
 
       {/* Tenant selector */}
-      <FormField label="Tenant">
+      <FormField label="Client">
         <Select
           value={tenantId}
           onValueChange={(v) => { setTenantId(v); setSelectedUserId('') }}
@@ -296,7 +296,7 @@ function Step2({
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border py-12 text-center">
           <p className="text-sm font-semibold text-foreground">No beneficiaries found</p>
-          <p className="text-xs text-muted-fg">This tenant has no active beneficiaries.</p>
+          <p className="text-xs text-muted-fg">This client has no active beneficiaries.</p>
         </div>
       ) : (
         <div className="flex flex-col gap-2">
@@ -462,7 +462,7 @@ function Step3({
           <svg className="mt-0.5 h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
-          <span>No active accounts for this tenant. Provision one first.</span>
+          <span>No active accounts for this client. Provision one first.</span>
         </div>
       ) : (
         <FormField label="Debit account">
@@ -720,7 +720,7 @@ function Step4({
       {/* Summary */}
       <div className="rounded-2xl border border-border bg-surface px-5">
         <SummaryRow label="Paying on behalf of" value={<span className="text-primary">{userName}</span>} />
-        <SummaryRow label="Tenant" value={tenantName} />
+        <SummaryRow label="Client" value={tenantName} />
         <SummaryRow label="Recipient" value={beneficiary.name} />
         <SummaryRow label="Debit account" value={`${account.currency}${account.account_number ? ' · ' + account.account_number : ''}`} />
         <SummaryRow label="Transfer amount" value={`${parseFloat(amount).toLocaleString(undefined, { minimumFractionDigits: 2 })} ${sourceCurrency}`} />
