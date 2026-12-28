@@ -8,6 +8,7 @@ import { FormField } from '@/components/ui/molecules/FormField'
 import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
 import { Select } from '@/components/ui/atoms/Select'
+import { LogoUploader } from '@/components/ui/organisms/LogoUploader'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useThemeStore } from '@/stores/themeStore'
 import { ThemeToggle } from '@/components/ui/atoms/ThemeToggle'
@@ -20,7 +21,6 @@ const schema = z.object({
   secondaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Must be a valid hex color'),
   fontFamily:     z.string().min(1, 'Font family is required'),
   tenantName:     z.string().min(1, 'Name is required'),
-  logoUrl:        z.string().url('Must be a valid URL').or(z.literal('')).optional(),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -71,7 +71,6 @@ export function Theme() {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [saveError, setSaveError] = useState('')
-  const [logoPreview, setLogoPreview] = useState<string | null>(null)
 
   const { register, handleSubmit, watch, setValue, reset, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -80,7 +79,6 @@ export function Theme() {
       secondaryColor: '#7c3aed',
       fontFamily:     'Inter',
       tenantName:     '',
-      logoUrl:        '',
     },
   })
 
@@ -92,21 +90,12 @@ export function Theme() {
         secondaryColor: theme.secondaryColor ?? '#7c3aed',
         fontFamily:     theme.fontFamily     ?? 'Inter',
         tenantName:     theme.tenantName     ?? '',
-        logoUrl:        theme.logoUrl        ?? '',
-      })
-      setLogoPreview(theme.logoUrl || null)
+      }, { keepDirtyValues: true }) // a logo change updates the theme: keep unsaved edits
     }
   }, [theme, reset])
 
   const primaryColor   = watch('primaryColor')
   const secondaryColor = watch('secondaryColor')
-  const logoUrl        = watch('logoUrl')
-
-  // Update preview as user types a URL
-  useEffect(() => {
-    if (logoUrl && logoUrl.startsWith('http')) setLogoPreview(logoUrl)
-    else if (!logoUrl) setLogoPreview(null)
-  }, [logoUrl])
 
   const handlePreview = () => {
     const values = {
@@ -114,7 +103,8 @@ export function Theme() {
       secondaryColor,
       fontFamily: watch('fontFamily'),
       tenantName: watch('tenantName'),
-      logoUrl:    logoUrl || null,
+      logoUrl:    theme?.logoUrl,
+      hasOwnLogo: theme?.hasOwnLogo,
     }
     applyTheme(values)
   }
@@ -129,7 +119,6 @@ export function Theme() {
         secondaryColor: values.secondaryColor,
         fontFamily:     values.fontFamily,
         companyName:    values.tenantName,
-        logoUrl:        values.logoUrl || null,
       }
       const res = await tenantsApi.updateTheme(payload)
       applyTheme(res.data.data)
@@ -212,31 +201,12 @@ export function Theme() {
               <Input id="tenantName" placeholder="Acme Corp" {...register('tenantName')} />
             </FormField>
 
-            {/* Logo URL */}
-            <div className="flex flex-col gap-2">
-              <FormField label="Logo URL" error={errors.logoUrl?.message} htmlFor="logoUrl"
-                description="Direct image link (HTTPS). Displayed at 28 px height in the navigation bar.">
-                <Input
-                  id="logoUrl"
-                  placeholder="https://cdn.example.com/logo.png"
-                  {...register('logoUrl')}
-                  error={!!errors.logoUrl}
-                />
-              </FormField>
-              {logoPreview && (
-                <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-surface-raised">
-                  <div className="h-10 w-32 flex items-center justify-start overflow-hidden shrink-0">
-                    <img
-                      src={logoPreview}
-                      alt="Logo preview"
-                      className="h-7 w-auto max-w-[120px] object-contain"
-                      onError={() => setLogoPreview(null)}
-                    />
-                  </div>
-                  <p className="text-xs text-muted-fg">Logo preview at navigation size</p>
-                </div>
-              )}
-            </div>
+            <LogoUploader
+              logoUrl={theme?.logoUrl}
+              hasOwnLogo={theme?.hasOwnLogo ?? false}
+              onUpload={file => tenantsApi.uploadLogo(file).then(r => applyTheme(r.data.data))}
+              onRemove={() => tenantsApi.removeLogo().then(r => applyTheme(r.data.data))}
+            />
 
             <FormField label="Font family" error={errors.fontFamily?.message} required>
               <Select

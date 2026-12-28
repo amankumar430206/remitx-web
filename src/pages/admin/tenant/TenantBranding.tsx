@@ -10,6 +10,7 @@ import { Select } from '@/components/ui/atoms/Select'
 import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
 import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { ErrorState } from '@/components/ui/molecules/ErrorState'
+import { LogoUploader } from '@/components/ui/organisms/LogoUploader'
 import { cn } from '@/lib/utils'
 import adminApi from '@/api/admin'
 import type { TenantTheme } from '@/api/tenants'
@@ -19,7 +20,6 @@ const schema = z.object({
   secondaryColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Must be a valid hex color'),
   fontFamily:     z.string().min(1, 'Required'),
   companyName:    z.string().min(1, 'Required'),
-  logoUrl:        z.string().url('Must be a valid URL').or(z.literal('')).optional(),
 })
 type FormValues = z.infer<typeof schema>
 
@@ -44,7 +44,7 @@ function ThemePreview({ theme, label }: { theme: TenantTheme; label?: string }) 
           style={{ backgroundColor: theme.primaryColor }}
         >
           {theme.logoUrl ? (
-            <img src={theme.logoUrl} alt="" className="h-5 w-auto max-w-[60px] object-contain" />
+            <img src={theme.logoUrl} alt="" className="h-5 w-auto max-w-[60px] rounded-sm bg-white px-0.5 object-contain" />
           ) : (
             <span className="text-[11px] font-bold text-white truncate max-w-[70px]">
               {theme.tenantName}
@@ -83,7 +83,6 @@ interface TenantBrandingProps {
 
 export function TenantBranding({ tenantId }: TenantBrandingProps) {
   const qc = useQueryClient()
-  const [logoPreview, setLogoPreview] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [resetOpen, setResetOpen] = useState(false)
 
@@ -112,7 +111,6 @@ export function TenantBranding({ tenantId }: TenantBrandingProps) {
       secondaryColor: '#7e3af2',
       fontFamily:     'Inter',
       companyName:    '',
-      logoUrl:        '',
     },
   })
 
@@ -125,33 +123,26 @@ export function TenantBranding({ tenantId }: TenantBrandingProps) {
       secondaryColor: source.secondaryColor ?? '#7e3af2',
       fontFamily:     source.fontFamily     ?? 'Inter',
       companyName:    source.tenantName     ?? '',
-      logoUrl:        source.logoUrl        ?? '',
-    })
-    setLogoPreview(source.logoUrl || null)
+    }, { keepDirtyValues: true }) // a logo change refetches: keep unsaved edits
   }, [tenantTheme, reset])
 
-  const logoUrl        = watch('logoUrl')
   const primaryColor   = watch('primaryColor')
   const secondaryColor = watch('secondaryColor')
   const companyName    = watch('companyName')
   const fontFamily     = watch('fontFamily')
 
-  useEffect(() => {
-    if (logoUrl && logoUrl.startsWith('http')) setLogoPreview(logoUrl)
-    else if (!logoUrl) setLogoPreview(null)
-  }, [logoUrl])
-
   // Apply global values to form (without saving — user reviews before Save)
   const applyGlobalToForm = () => {
     if (!globalTheme) return
-    reset({
+    const values: FormValues = {
       primaryColor:   globalTheme.primaryColor,
       secondaryColor: globalTheme.secondaryColor,
       fontFamily:     globalTheme.fontFamily,
       companyName:    globalTheme.tenantName,
-      logoUrl:        globalTheme.logoUrl ?? '',
-    })
-    setLogoPreview(globalTheme.logoUrl || null)
+    }
+    for (const key of Object.keys(values) as (keyof FormValues)[]) {
+      setValue(key, values[key], { shouldDirty: true })
+    }
   }
 
   const saveMutation = useMutation({
@@ -161,7 +152,6 @@ export function TenantBranding({ tenantId }: TenantBrandingProps) {
         secondaryColor: values.secondaryColor,
         fontFamily:     values.fontFamily,
         companyName:    values.companyName,
-        logoUrl:        values.logoUrl || null,
       }).then(r => r.data.data),
     onSuccess: (updated) => {
       qc.setQueryData(['admin-tenant-branding', tenantId], updated)
@@ -174,10 +164,17 @@ export function TenantBranding({ tenantId }: TenantBrandingProps) {
     mutationFn: () =>
       adminApi.tenants.resetBranding(tenantId).then(r => r.data.data),
     onSuccess: (updated) => {
+      reset() // drop unsaved edits so the inherited values show
       qc.setQueryData(['admin-tenant-branding', tenantId], updated)
       setResetOpen(false)
     },
   })
+
+  const onLogoChange = (updated: TenantTheme) => {
+    qc.setQueryData(['admin-tenant-branding', tenantId], updated)
+    qc.invalidateQueries({ queryKey: ['admin-global-theme'] }) // this may be the platform tenant
+    qc.invalidateQueries({ queryKey: ['tenant-theme'] })       // or the one signed in
+  }
 
   if (loadingTenant || loadingGlobal) return <LoadingState message="Loading branding settings…" />
   if (errorTenant || errorGlobal) return (
@@ -190,7 +187,7 @@ export function TenantBranding({ tenantId }: TenantBrandingProps) {
     secondaryColor,
     fontFamily,
     tenantName: companyName,
-    logoUrl: logoPreview,
+    logoUrl: tenantTheme?.logoUrl,
   }
 
   return (
@@ -265,48 +262,12 @@ export function TenantBranding({ tenantId }: TenantBrandingProps) {
           </FormField>
 
           {/* Logo */}
-          <div className="flex flex-col gap-2">
-            <FormField label="Logo URL" error={errors.logoUrl?.message} htmlFor="logoUrl"
-              description="HTTPS image URL (PNG, SVG, or JPEG). Displayed at 28 px height in the client's navigation bar.">
-              <Input
-                id="logoUrl"
-                placeholder="https://cdn.acme.com/logo.png"
-                {...register('logoUrl')}
-                error={!!errors.logoUrl}
-              />
-            </FormField>
-
-            {logoPreview ? (
-              <div className="flex items-center gap-4 p-3 rounded-lg border border-border bg-surface-raised">
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#0f172a] shrink-0">
-                  <img
-                    src={logoPreview}
-                    alt="Logo preview"
-                    className="h-7 w-auto max-w-[120px] object-contain"
-                    onError={() => setLogoPreview(null)}
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-foreground">Navigation preview</p>
-                  <p className="text-[11px] text-muted-fg mt-0.5">28 px height · max 120 px width</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => { setValue('logoUrl', ''); setLogoPreview(null) }}
-                  className="text-xs text-danger-fg hover:underline shrink-0"
-                >
-                  Remove
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-3 p-3 rounded-lg border border-dashed border-border bg-surface-raised text-xs text-muted-fg">
-                <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3 21l6.75-6.75" />
-                </svg>
-                No logo — client will show their brand name as text in the nav
-              </div>
-            )}
-          </div>
+          <LogoUploader
+            logoUrl={tenantTheme?.logoUrl}
+            hasOwnLogo={tenantTheme?.hasOwnLogo ?? false}
+            onUpload={file => adminApi.tenants.uploadLogo(tenantId, file).then(r => onLogoChange(r.data.data))}
+            onRemove={() => adminApi.tenants.removeLogo(tenantId).then(r => onLogoChange(r.data.data))}
+          />
 
           {/* Font */}
           <FormField label="Font family" error={errors.fontFamily?.message} required>

@@ -1,5 +1,6 @@
 import { apiClient } from './client'
 import type { TenantTheme, UpdateThemePayload } from './tenants'
+import { logoForm } from './tenants'
 
 export interface AdminTenant {
   id: string
@@ -227,6 +228,13 @@ const admin = {
 
     updateBranding: (id: string, payload: UpdateThemePayload) =>
       apiClient.put<{ success: boolean; data: TenantTheme }>(`/admin/tenants/${id}/branding`, payload),
+
+    uploadLogo: (id: string, file: File) =>
+      apiClient.post<{ success: boolean; data: TenantTheme }>(`/admin/tenants/${id}/branding/logo`, logoForm(file),
+        { headers: { 'Content-Type': 'multipart/form-data' } }),
+
+    removeLogo: (id: string) =>
+      apiClient.delete<{ success: boolean; data: TenantTheme }>(`/admin/tenants/${id}/branding/logo`),
 
     resetBranding: (id: string) =>
       apiClient.delete<{ success: boolean; data: TenantTheme }>(`/admin/tenants/${id}/branding`),

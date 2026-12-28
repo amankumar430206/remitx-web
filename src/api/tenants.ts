@@ -9,6 +9,8 @@ export interface TenantTheme {
   tenantName: string
   /** true = tenant has their own saved branding; false = inheriting global platform theme */
   hasCustomTheme?: boolean
+  /** true = the logo was uploaded by this tenant, not inherited from the platform */
+  hasOwnLogo?: boolean
 }
 
 export interface UpdateThemePayload {
@@ -17,6 +19,13 @@ export interface UpdateThemePayload {
   fontFamily?: string
   companyName?: string
   logoUrl?: string | null
+}
+
+/** multipart/form-data body shared by both logo upload endpoints */
+export function logoForm(file: File) {
+  const form = new FormData()
+  form.append('logo', file)
+  return form
 }
 
 export interface Role {
@@ -66,6 +75,10 @@ const tenants = {
   theme: () => apiClient.get<{ success: boolean; data: TenantTheme }>('/tenants/theme'),
   updateTheme: (payload: UpdateThemePayload) =>
     apiClient.put<{ success: boolean; data: TenantTheme }>('/tenants/theme', payload),
+  uploadLogo: (file: File) =>
+    apiClient.post<{ success: boolean; data: TenantTheme }>('/tenants/theme/logo', logoForm(file),
+      { headers: { 'Content-Type': 'multipart/form-data' } }),
+  removeLogo: () => apiClient.delete<{ success: boolean; data: TenantTheme }>('/tenants/theme/logo'),
   config: () => apiClient.get<{ success: boolean; data: { name: string; slug: string } }>('/tenants/config'),
   getFeatureFlags: () =>
     apiClient.get<{ success: boolean; data: Record<string, boolean> }>('/tenants/feature-flags'),
