@@ -59,15 +59,15 @@ export function PageHeader({ title, description, breadcrumbs, badge, actions, ta
         </nav>
       )}
 
-      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
-        <div className="min-w-0">
+      <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-end md:justify-between md:gap-x-8">
+        <div className="min-w-0 md:min-w-72 md:flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
             {badge}
           </div>
           <p className="mt-1 max-w-2xl text-sm text-muted-fg">{description}</p>
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2 md:shrink-0">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
 
       {tabs && <div className="mt-5">{tabs}</div>}
