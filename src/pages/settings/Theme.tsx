@@ -38,10 +38,11 @@ const LAYOUT_OPTIONS: { value: LayoutMode; label: string; description: string; p
   {
     value: 'topnav',
     label: 'Top navigation',
-    description: 'Classic horizontal bar across the top',
+    description: 'Top bar with a navigation row beneath it',
     preview: (
       <div className="w-full h-16 rounded-lg border border-border overflow-hidden bg-surface-raised flex flex-col gap-1 p-1.5">
-        <div className="h-3 w-full rounded bg-muted-fg/20" />
+        <div className="h-2.5 w-full rounded bg-border-strong" />
+        <div className="h-1.5 w-full rounded bg-border" />
         <div className="flex gap-1 flex-1">
           <div className="flex-1 rounded bg-muted" />
         </div>
@@ -54,7 +55,7 @@ const LAYOUT_OPTIONS: { value: LayoutMode; label: string; description: string; p
     description: 'Vertical sidebar pinned to the left',
     preview: (
       <div className="w-full h-16 rounded-lg border border-border overflow-hidden bg-surface-raised flex gap-1 p-1.5">
-        <div className="w-5 h-full rounded bg-muted-fg/20" />
+        <div className="w-5 h-full rounded bg-border-strong" />
         <div className="flex-1 rounded bg-muted" />
       </div>
     ),

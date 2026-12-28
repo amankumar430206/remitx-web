@@ -149,7 +149,7 @@ export function NotificationBell({ className }: { className?: string }) {
       {open && createPortal(
         <div
           ref={panelRef}
-          className="fixed z-[9999] w-80 rounded-2xl border border-border bg-surface card-shadow-md overflow-hidden"
+          className="fixed z-[9999] w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface card-shadow-md overflow-hidden"
           style={{ top: dropdownPos.top, right: dropdownPos.right }}
         >
           {/* Header */}
