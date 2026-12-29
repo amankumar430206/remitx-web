@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
+import Big from 'big.js'
 import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
 import { useForm } from 'react-hook-form'
@@ -11,11 +12,12 @@ import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
 import { Select } from '@/components/ui/atoms/Select'
 import { Spinner } from '@/components/ui/atoms/Spinner'
+import { Badge } from '@/components/ui/atoms/Badge'
 import { FormField } from '@/components/ui/molecules/FormField'
 import { AmountDisplay } from '@/components/ui/molecules/AmountDisplay'
 import { SearchInput } from '@/components/ui/molecules/SearchInput'
 import { ContentCard } from '@/layouts/ContentCard'
-import { useBeneficiaries } from '@/hooks/useBeneficiaries'
+import { useBeneficiaries, useBeneficiary } from '@/hooks/useBeneficiaries'
 import { useAccounts } from '@/hooks/useAccounts'
 import { useDebounce } from '@/hooks/useDebounce'
 import { usePaymentStore } from '@/stores/paymentStore'
@@ -25,6 +27,7 @@ import paymentsApi from '@/api/payments'
 import accountsApi from '@/api/accounts'
 import { cn } from '@/lib/utils'
 import { getApiError } from '@/lib/apiError'
+import { maskNumber } from '@/lib/wallet'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -102,7 +105,7 @@ function RateLockPill({ expiresAt, onExpire }: { expiresAt: string; onExpire: ()
       'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tabular-nums transition-colors',
       expired  ? 'bg-danger-fg/10 border-danger-fg/30 text-danger-fg' :
       urgent   ? 'bg-warning-fg/20 border-warning-fg/30 text-warning-fg' :
-                 'bg-emerald-500/10 border-emerald-500/25 text-emerald-600 dark:text-emerald-400',
+                 'bg-success border-success-fg/25 text-success-fg',
     )}>
       <svg className="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
@@ -798,6 +801,22 @@ function Step3({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
 
 // ─── Step 4 — Confirm ────────────────────────────────────────────────────────
 
+const SCREENING_BADGE: Record<string, { variant: 'success' | 'warning' | 'danger'; label: string }> = {
+  cleared: { variant: 'success', label: 'Screening cleared' },
+  pending: { variant: 'warning', label: 'Screening pending' },
+  flagged: { variant: 'danger',  label: 'Flagged' },
+  blocked: { variant: 'danger',  label: 'Blocked' },
+}
+
+function SummaryRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4">
+      <dt className="text-sm text-muted-fg">{label}</dt>
+      <dd className="text-right text-sm font-semibold text-foreground tabular-nums">{value}</dd>
+    </div>
+  )
+}
+
 function Step4({ onBack }: { onBack: () => void }) {
   const navigate = useNavigate()
   const qc = useQueryClient()
@@ -805,12 +824,21 @@ function Step4({ onBack }: { onBack: () => void }) {
   const { data: stored, reset } = usePaymentStore()
   const idempotencyKey = useRef(stored.idempotencyKey || crypto.randomUUID())
   const q = stored.quote
-  const feeAmount = stored.feeAmount ? parseFloat(stored.feeAmount) : 0
-  const feeConfigured = stored.feeConfigured ?? false
-  const hasFee = feeConfigured && feeAmount > 0
-  const totalDebit = q ? parseFloat(q.fromAmount) + feeAmount : 0
+  const feeKnown = stored.feeConfigured != null
+  const feeAmount = stored.feeConfigured && stored.feeAmount ? stored.feeAmount : '0'
   const kycPending = user?.kyc_status !== 'approved'
   const beneInitials = (stored.beneficiaryName ?? '?').slice(0, 2).toUpperCase()
+
+  const { data: beneficiary } = useBeneficiary(stored.beneficiaryId ?? '')
+  const { data: accounts } = useAccounts()
+  const account = accounts?.find(a => a.id === stored.accountId)
+  const screening = beneficiary ? SCREENING_BADGE[beneficiary.screening_status] : undefined
+  const recipientBank = [
+    beneficiary?.bank_name,
+    beneficiary?.account_number ?? beneficiary?.iban,
+    stored.beneficiaryCountry,
+  ].filter(Boolean).join(' · ')
+  const purpose = PURPOSE_OPTIONS.find(o => o.value === stored.purposeCode)?.label ?? stored.purposeCode
 
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: () => {
@@ -835,8 +863,8 @@ function Step4({ onBack }: { onBack: () => void }) {
     },
   })
 
-  const fmt = (n: string | number, decimals = 2) =>
-    parseFloat(String(n)).toLocaleString(undefined, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+  const fmt = (n: string | number, maxDecimals = 2) =>
+    parseFloat(String(n)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: maxDecimals })
 
   return (
     <div className="flex flex-col gap-4">
@@ -853,149 +881,122 @@ function Step4({ onBack }: { onBack: () => void }) {
         )}
       </div>
 
-      {/* Transfer direction hero */}
       {q && (
-        <div className="overflow-hidden rounded-2xl bg-[#0d1117] border border-white/[0.07]">
-          <div className="grid grid-cols-[1fr_auto_1fr]">
-            {/* You send */}
-            <div className="flex flex-col items-center gap-1.5 p-5 text-center">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-white/35">You send</p>
-              <p className="text-3xl font-bold text-white tabular-nums leading-none">
-                {fmt(q.fromAmount)}
-              </p>
-              <span className="inline-flex items-center rounded-full bg-white/8 border border-white/10 px-2.5 py-0.5 text-[11px] font-bold text-white/50">
-                {q.from}
-              </span>
+        <div className="[container-type:inline-size]">
+          <div className="grid items-start gap-4 [@container(min-width:56rem)]:grid-cols-[minmax(0,1fr)_20rem]">
+            <div className="flex min-w-0 flex-col gap-4">
+              {/* Money and who it moves between */}
+              <div className="[container-type:inline-size]">
+                <div className="grid overflow-hidden rounded-2xl border border-border [@container(min-width:32rem)]:grid-cols-2">
+                  <div className="flex min-w-0 flex-col gap-5 bg-surface p-5">
+                    <div className="[container-type:inline-size]">
+                      <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-fg">You send</p>
+                      <p className="mt-2 flex flex-wrap items-baseline gap-x-2 font-bold leading-tight text-foreground tabular-nums">
+                        <span className="whitespace-nowrap text-[clamp(1.5rem,11cqw,2.25rem)]">{fmt(q.fromAmount)}</span>
+                        <span className="text-base font-semibold text-muted-fg">{q.from}</span>
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 border-t border-border pt-4">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-raised text-muted-fg">
+                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z" />
+                        </svg>
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          From {account?.label || `${account?.currency ?? q.from} account`}
+                        </p>
+                        <p className="mt-0.5 text-xs text-muted-fg tabular-nums">
+                          {account?.account_number ? maskNumber(account.account_number) : ''}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="relative flex min-w-0 flex-col gap-5 border-t border-border bg-primary-subtle p-5 [@container(min-width:32rem)]:border-l [@container(min-width:32rem)]:border-t-0">
+                    <span className="absolute left-1/2 top-0 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface text-primary shadow-sm [@container(min-width:32rem)]:left-0 [@container(min-width:32rem)]:top-1/2">
+                      <svg className="h-4 w-4 rotate-90 [@container(min-width:32rem)]:rotate-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                      </svg>
+                    </span>
+                    <div className="[container-type:inline-size]">
+                      <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-fg">They receive</p>
+                      <p className="mt-2 flex flex-wrap items-baseline gap-x-2 font-bold leading-tight text-foreground tabular-nums">
+                        <span className="whitespace-nowrap text-[clamp(1.5rem,11cqw,2.25rem)]">{fmt(q.toAmount)}</span>
+                        <span className="text-base font-semibold text-muted-fg">{q.to}</span>
+                      </p>
+                    </div>
+                    <div className="flex items-start gap-3 border-t border-primary/20 pt-4">
+                      <span className="flex h-10 w-10 shrink-0 select-none items-center justify-center rounded-xl bg-primary text-sm font-bold text-white">
+                        {beneInitials}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-sm font-semibold text-foreground">{stored.beneficiaryName ?? '—'}</p>
+                        <p className="mt-0.5 break-words text-xs text-muted-fg">{recipientBank}</p>
+                        {screening && (
+                          <Badge variant={screening.variant} className="mt-2 whitespace-nowrap">{screening.label}</Badge>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Purpose and note */}
+              <dl className="grid gap-4 rounded-2xl border border-border bg-surface p-5 md:grid-cols-2">
+                <div>
+                  <dt className="text-xs text-muted-fg">Purpose</dt>
+                  <dd className="mt-1 text-sm font-semibold text-foreground">{purpose || '—'}</dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-xs text-muted-fg">Note to recipient</dt>
+                  <dd className={cn('mt-1 break-words text-sm', stored.note ? 'font-semibold text-foreground' : 'text-muted-fg')}>
+                    {stored.note || 'None'}
+                  </dd>
+                </div>
+              </dl>
             </div>
 
-            {/* Center arrow + rate */}
-            <div className="flex flex-col items-center justify-center gap-2 px-2 py-5 border-x border-white/[0.07]">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/20 border border-primary/30">
-                <svg className="h-4 w-4 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            {/* Cost summary */}
+            <div className="rounded-2xl border border-border bg-surface-raised p-5">
+              <h4 className="text-sm font-semibold text-foreground">Payment summary</h4>
+              <dl className="mt-4 flex flex-col gap-3">
+                <SummaryRow label="Amount" value={`${fmt(q.fromAmount)} ${q.from}`} />
+                {feeKnown && <SummaryRow label="Transfer fee" value={`${fmt(feeAmount, 8)} ${q.from}`} />}
+                <SummaryRow label="Exchange rate" value={`1 ${q.from} = ${parseFloat(q.rate).toFixed(4)} ${q.to}`} />
+                {feeKnown && (
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-border-strong pt-4">
+                    <dt className="text-sm font-semibold text-foreground">Total debit</dt>
+                    <dd className="text-2xl font-bold text-foreground tabular-nums">
+                      {fmt(new Big(q.fromAmount).plus(feeAmount).toString(), 8)}
+                      <span className="ml-1.5 text-sm font-semibold text-muted-fg">{q.from}</span>
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              <div className="mt-4 flex items-start gap-2 border-t border-border pt-4">
+                <svg className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                 </svg>
+                <p className="text-xs leading-relaxed text-muted-fg">
+                  By confirming, you authorise this payment. It will be reviewed before processing and{' '}
+                  <strong className="font-medium text-foreground">cannot be reversed</strong> once approved.
+                </p>
               </div>
-              <div className="rounded-full bg-white/[0.04] border border-white/[0.07] px-2 py-1 text-center">
-                <span className="block text-[10px] font-mono text-white/30 leading-snug whitespace-nowrap">
-                  1 {q.from} = {parseFloat(q.rate).toFixed(4)} {q.to}
-                </span>
-              </div>
-            </div>
-
-            {/* They receive */}
-            <div className="flex flex-col items-center gap-1.5 p-5 text-center">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-emerald-400/50">They receive</p>
-              <p className="text-3xl font-bold text-emerald-400 tabular-nums leading-none">
-                {fmt(q.toAmount)}
-              </p>
-              <span className="inline-flex items-center rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-400/70">
-                {q.to}
-              </span>
             </div>
           </div>
-
-          {/* Total debit footer — only shown when there's a fee */}
-          {hasFee && (
-            <div className="flex items-center justify-between border-t border-white/[0.07] bg-white/[0.02] px-5 py-3">
-              <span className="text-xs text-white/30">Total debit (incl. fee)</span>
-              <span className="text-sm font-bold text-white tabular-nums">
-                {fmt(totalDebit)} {q.from}
-              </span>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Recipient card */}
-      <div className="rounded-2xl border border-border bg-surface p-4">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-fg mb-3">Recipient</p>
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary select-none">
-            {beneInitials}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-semibold text-foreground truncate">{stored.beneficiaryName ?? '—'}</p>
-            <p className="text-xs text-muted-fg mt-0.5">{stored.beneficiaryCountry ?? ''}</p>
-          </div>
-          <div className="flex items-center gap-1 text-[11px] font-semibold text-success-fg shrink-0">
-            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            Verified
-          </div>
-        </div>
-      </div>
-
-      {/* Transfer details with icon rows */}
-      {q && (
-        <div className="rounded-2xl border border-border bg-surface overflow-hidden divide-y divide-border">
-          {/* Fee */}
-          {stored.feeConfigured != null && (
-            <div className="flex items-center gap-3 px-4 py-3.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-muted-fg">
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <span className="flex-1 text-sm text-muted-fg">Transfer fee</span>
-              {!feeConfigured || feeAmount === 0 ? (
-                <span className="text-sm font-semibold text-foreground tabular-nums">0.00 {q.from}</span>
-              ) : (
-                <span className="text-sm font-semibold text-foreground tabular-nums">
-                  {fmt(feeAmount, 8).replace(/\.?0+$/, '')} {q.from}
-                </span>
-              )}
-            </div>
-          )}
-
-          {/* Exchange rate */}
-          <div className="flex items-center gap-3 px-4 py-3.5">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-muted-fg">
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
-              </svg>
-            </div>
-            <span className="flex-1 text-sm text-muted-fg">Exchange rate</span>
-            <span className="font-mono text-xs text-foreground font-semibold tabular-nums">
-              1 {q.from} = {parseFloat(q.rate).toFixed(4)} {q.to}
-            </span>
-          </div>
-
-          {/* Purpose */}
-          <div className="flex items-center gap-3 px-4 py-3.5">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-muted-fg">
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0M12 12.75h.008v.008H12v-.008z" />
-              </svg>
-            </div>
-            <span className="flex-1 text-sm text-muted-fg">Purpose</span>
-            <span className="text-sm font-semibold text-foreground">{stored.purposeCode ?? '—'}</span>
-          </div>
-
-          {/* Note */}
-          {stored.note && (
-            <div className="flex items-start gap-3 px-4 py-3.5">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-muted-fg mt-0.5">
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-                </svg>
-              </div>
-              <span className="flex-1 text-sm text-muted-fg pt-0.5">Note</span>
-              <span className="text-sm font-semibold text-foreground text-right max-w-[55%] leading-snug">{stored.note}</span>
-            </div>
-          )}
         </div>
       )}
 
       {/* KYC warning */}
       {kycPending && (
-        <div className="flex items-start gap-3 rounded-xl border border-warning-fg/40 bg-warning-fg/5 px-4 py-3.5">
+        <div className="flex flex-wrap items-start gap-3 rounded-xl border border-warning-fg/40 bg-warning-fg/5 px-4 py-3.5">
           <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-warning-fg/15">
             <svg className="h-4 w-4 text-warning-fg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
             </svg>
           </div>
-          <div className="flex-1 min-w-0">
+          <div className="min-w-[12rem] flex-1">
             <p className="text-sm font-semibold text-foreground">Complete identity verification</p>
             <p className="text-xs text-muted-fg mt-0.5 leading-relaxed">
               Your KYC documents must be verified before this payment can be processed.
@@ -1006,19 +1007,6 @@ function Step4({ onBack }: { onBack: () => void }) {
           </Link>
         </div>
       )}
-
-      {/* Authorization disclaimer */}
-      <div className="flex items-start gap-3 rounded-xl border border-border bg-surface-raised px-4 py-3.5">
-        <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-          <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-          </svg>
-        </div>
-        <p className="text-xs text-muted-fg leading-relaxed">
-          By confirming, you authorise this payment. It will be reviewed before processing and{' '}
-          <strong className="text-foreground font-medium">cannot be reversed</strong> once approved.
-        </p>
-      </div>
 
       {/* Error */}
       {isError && (
@@ -1031,9 +1019,9 @@ function Step4({ onBack }: { onBack: () => void }) {
       )}
 
       {/* Actions */}
-      <div className="flex items-center gap-3 pt-1">
+      <div className="flex items-center justify-between gap-3 pt-1">
         <Button type="button" variant="outline" onClick={onBack} disabled={isPending}>Back</Button>
-        <Button onClick={() => mutate()} loading={isPending} variant="gradient" className="flex-1 gap-2">
+        <Button onClick={() => mutate()} loading={isPending} variant="gradient" className="gap-2 px-8">
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
           </svg>
