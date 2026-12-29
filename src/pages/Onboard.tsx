@@ -7,6 +7,7 @@ import { Button, Input, FormField } from "@/components/ui/index";
 import { useAuthStore } from "@/stores/authStore";
 import authApi from "@/api/auth";
 import kycApi from "@/api/kyc";
+import { useSignupStatus } from "@/hooks/useSignupStatus";
 import { getApiError } from "@/lib/apiError";
 import { cn, toSlug } from "@/lib/utils";
 
@@ -1151,6 +1152,8 @@ export function Onboard() {
   // Invite mode: pre-fetch the invited user's email to display it
   const [inviteeEmail] = useState<string>("");
 
+  const { data: signup } = useSignupStatus();
+
   // Accumulated wizard data
   const [wizardData, setWizardData] = useState<Partial<WizardData>>({});
   const [step, setStep] = useState(0);
@@ -1228,6 +1231,20 @@ export function Onboard() {
 
   const handleDocumentsDone = () => setStep((s) => s + 1);
   const handleDocumentsSkip = () => setStep((s) => s + 1);
+
+  if (mode === "public" && signup?.enabled === false) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-surface p-8">
+        <div className="max-w-[400px] text-center">
+          <h2 className="text-2xl font-bold text-foreground">Signup is closed</h2>
+          <p className="mt-2 text-sm text-muted-fg">Ask your administrator for an invite link.</p>
+          <Link to="/login" className="mt-6 inline-block text-sm font-medium text-primary hover:underline">
+            Sign in
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex">

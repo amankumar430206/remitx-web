@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useNavigate } from 'react-router-dom'
+import { useSignupStatus } from '@/hooks/useSignupStatus'
 import { Button, Input, FormField } from '@/components/ui/index'
 import { useAuth } from '@/hooks/useAuth'
 
@@ -86,6 +87,7 @@ const STATS = [
 ]
 
 export function Login() {
+  const { data: signup } = useSignupStatus()
   const navigate = useNavigate()
   const { login } = useAuth()
   const [serverError, setServerError] = useState('')
@@ -307,6 +309,15 @@ export function Login() {
                   Forgot your password?
                 </Link>
               </p>
+
+              {signup?.enabled && (
+                <p className="text-center text-sm text-muted-fg">
+                  New here?{' '}
+                  <Link to="/onboard" className="text-primary hover:underline font-medium">
+                    Create a workspace
+                  </Link>
+                </p>
+              )}
             </form>
             </>
           )}

@@ -45,6 +45,9 @@ const auth = {
   inviteAccept: (token: string, password: string, firstName: string, lastName: string, phone?: string) =>
     apiClient.post<{ success: boolean; data: LoginResponse & { user: AuthUser } }>('/auth/invite/accept', { token, password, firstName, lastName, phone }),
 
+  signupStatus: () =>
+    apiClient.get<{ success: boolean; data: { enabled: boolean } }>('/auth/signup-status'),
+
   register: (payload: {
     slug: string; companyName: string; email: string; password: string
     firstName: string; lastName: string; phone?: string
