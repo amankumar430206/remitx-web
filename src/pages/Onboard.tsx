@@ -13,7 +13,7 @@ import { cn, toSlug } from "@/lib/utils";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type Mode = "invite" | "public";
+type Mode = "invite" | "public" | "verify";
 
 interface WizardData {
   companyName: string;
@@ -196,6 +196,25 @@ const HERO_CONTENT = {
       "Everything else can be updated in Settings",
     ],
   },
+  email: {
+    icon: (
+      <svg className="w-8 h-8 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth={1.5}
+          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+        />
+      </svg>
+    ),
+    title: "Confirm your email",
+    subtitle: "This makes sure the address is really yours.",
+    items: [
+      "The link works for 24 hours",
+      "Check your spam folder if it is missing",
+      "Your workspace is created once you confirm",
+    ],
+  },
   complete: {
     icon: (
       <svg className="w-8 h-8 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -373,6 +392,9 @@ const personalSchema = z.object({
   phone: z.string().optional(),
 });
 
+// Public signup sends the confirmation link here, so the address is required
+const publicPersonalSchema = personalSchema.extend({ email: z.string().email("Enter your work email") });
+
 function StepPersonal({
   mode,
   defaultEmail,
@@ -391,7 +413,7 @@ function StepPersonal({
     handleSubmit,
     formState: { errors },
   } = useForm<z.infer<typeof personalSchema>>({
-    resolver: zodResolver(personalSchema),
+    resolver: zodResolver(mode === "public" ? publicPersonalSchema : personalSchema),
     defaultValues: {
       firstName: defaults?.firstName ?? "",
       lastName:  defaults?.lastName  ?? "",
@@ -847,7 +869,9 @@ function StepReview({
         loading={loading}
         onClick={onConfirm}
       >
-        {loading ? "Creating your account…" : "Confirm & create account"}
+        {mode === "public"
+          ? loading ? "Sending…" : "Send confirmation email"
+          : loading ? "Creating your account…" : "Confirm & create account"}
       </Button>
     </div>
   );
@@ -1082,6 +1106,45 @@ function StepDocuments({ onNext, onSkip }: { onNext: () => void; onSkip: () => v
   );
 }
 
+// ─── Step: Confirm email (public and verify modes) ───────────────────────────
+
+function StepEmail({
+  email,
+  onConfirm,
+  loading,
+  error,
+}: {
+  email?: string;
+  onConfirm?: () => void;
+  loading: boolean;
+  error: string;
+}) {
+  if (!onConfirm) {
+    return (
+      <p className="text-sm text-muted-fg">
+        We sent a confirmation link to <span className="font-medium text-foreground break-all">{email}</span>. Open it
+        to finish creating your workspace.
+      </p>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {error && (
+        <div className="rounded-lg bg-danger border border-danger-border px-3.5 py-3">
+          <p className="text-sm text-danger-fg">{error}</p>
+          <Link to="/onboard" reloadDocument className="text-sm font-medium text-primary hover:underline">
+            Start again
+          </Link>
+        </div>
+      )}
+      <Button variant="gradient" className="w-full h-11 font-semibold" loading={loading} onClick={onConfirm}>
+        Confirm email and create workspace
+      </Button>
+    </div>
+  );
+}
+
 // ─── Step: Complete ───────────────────────────────────────────────────────────
 
 function StepComplete({ name }: { name: string }) {
@@ -1147,7 +1210,8 @@ export function Onboard() {
 
   const inviteToken = searchParams.get("token") ?? "";
   const inviteTenant = searchParams.get("tenant") ?? "";
-  const mode: Mode = inviteToken ? "invite" : "public";
+  const verifyToken = searchParams.get("verify") ?? "";
+  const mode: Mode = inviteToken ? "invite" : verifyToken ? "verify" : "public";
 
   // Invite mode: pre-fetch the invited user's email to display it
   const [inviteeEmail] = useState<string>("");
@@ -1170,13 +1234,18 @@ export function Onboard() {
           { key: "documents", label: "Identity" },
           { key: "complete", label: "Done" },
         ]
+      : mode === "verify"
+      ? [
+          { key: "email", label: "Confirm" },
+          { key: "documents", label: "Identity" },
+          { key: "complete", label: "Done" },
+        ]
       : [
           { key: "company", label: "Workspace" },
           { key: "personal", label: "Your info" },
           { key: "password", label: "Password" },
           { key: "review", label: "Review" },
-          { key: "documents", label: "Identity" },
-          { key: "complete", label: "Done" },
+          { key: "email", label: "Email" },
         ];
 
   const currentKey = STEPS[step].key;
@@ -1210,7 +1279,7 @@ export function Onboard() {
         );
         setAuth(res.data.user, res.data.accessToken, res.data.refreshToken, inviteTenant);
       } else {
-        const { data: res } = await authApi.register({
+        await authApi.register({
           slug: wizardData.slug!,
           companyName: wizardData.companyName!,
           email: wizardData.email!,
@@ -1219,8 +1288,23 @@ export function Onboard() {
           lastName: wizardData.lastName!,
           phone: wizardData.phone,
         });
-        setAuth(res.data.user, res.data.accessToken, res.data.refreshToken, res.data.tenant.slug);
       }
+      setStep((s) => s + 1);
+    } catch (err) {
+      setSubmitError(getApiError(err, "Something went wrong. Please try again."));
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // A click, not on page load: mail scanners open links, and must not use this one up
+  const handleVerify = async () => {
+    setSubmitError("");
+    setSubmitting(true);
+    try {
+      const { data: res } = await authApi.registerVerify(verifyToken);
+      setAuth(res.data.user, res.data.accessToken, res.data.refreshToken, res.data.tenant.slug);
+      setWizardData({ firstName: res.data.user.first_name ?? undefined });
       setStep((s) => s + 1);
     } catch (err) {
       setSubmitError(getApiError(err, "Something went wrong. Please try again."));
@@ -1232,7 +1316,7 @@ export function Onboard() {
   const handleDocumentsDone = () => setStep((s) => s + 1);
   const handleDocumentsSkip = () => setStep((s) => s + 1);
 
-  if (mode === "public" && signup?.enabled === false) {
+  if (mode !== "invite" && signup?.enabled === false) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-surface p-8">
         <div className="max-w-[400px] text-center">
@@ -1281,6 +1365,7 @@ export function Onboard() {
                 {currentKey === "password" && "Set your password"}
                 {currentKey === "review" && "Review your details"}
                 {currentKey === "documents" && "Verify your identity"}
+                {currentKey === "email" && (mode === "verify" ? "Confirm your email" : "Check your email")}
               </h2>
               <p className="mt-1 text-sm text-muted-fg">
                 {currentKey === "company" && "Choose a name and URL for your team."}
@@ -1323,6 +1408,14 @@ export function Onboard() {
                 const idx = STEPS.findIndex((s) => s.key === key);
                 if (idx >= 0) setStep(idx);
               }}
+              loading={submitting}
+              error={submitError}
+            />
+          )}
+          {currentKey === "email" && (
+            <StepEmail
+              email={wizardData.email}
+              onConfirm={mode === "verify" ? handleVerify : undefined}
               loading={submitting}
               error={submitError}
             />

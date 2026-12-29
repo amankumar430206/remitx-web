@@ -52,7 +52,10 @@ const auth = {
     slug: string; companyName: string; email: string; password: string
     firstName: string; lastName: string; phone?: string
   }) =>
-    apiClient.post<{ success: boolean; data: LoginResponse & { user: AuthUser; tenant: { id: string; slug: string; name: string } } }>('/auth/register', payload),
+    apiClient.post<{ success: boolean; data: { email: string; expiresInHours: number } }>('/auth/register', payload),
+
+  registerVerify: (token: string) =>
+    apiClient.post<{ success: boolean; data: LoginResponse & { user: AuthUser; tenant: { id: string; slug: string; name: string } } }>('/auth/register/verify', { token }),
 }
 
 export default auth

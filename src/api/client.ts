@@ -10,7 +10,7 @@ export const apiClient = axios.create({
 })
 
 // Signed-out calls: they must not carry a saved session, and a 401 means bad credentials, not an expired token
-const SIGNED_OUT_PATHS = ['/auth/login', '/auth/mfa/challenge', '/auth/password/reset-request', '/auth/register', '/auth/signup-status']
+const SIGNED_OUT_PATHS = ['/auth/login', '/auth/mfa/challenge', '/auth/password/reset-request', '/auth/register', '/auth/signup-status', '/auth/register/verify']
 const isSignedOutCall = (url?: string) => SIGNED_OUT_PATHS.includes(url ?? '')
 
 // Attach auth + tenant headers on every other request
