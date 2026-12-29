@@ -87,7 +87,7 @@ export function SubClients() {
         <EmptyState
           title="No sub-clients"
           description="Sub-clients allow you to manage separate payment flows under one account."
-          action={<Button size="sm" onClick={() => setShowForm(true)}>Add sub-client</Button>}
+          action={{ label: 'Add sub-client', onClick: () => setShowForm(true) }}
         />
       ) : (
         <ContentCard padding="none">
