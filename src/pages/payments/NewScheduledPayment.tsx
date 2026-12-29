@@ -68,11 +68,11 @@ export function NewScheduledPayment() {
   const beneficiaries = beneficiariesData?.data ?? []
   const beneficiaryOptions = beneficiaries.map(b => ({
     value: b.id,
-    label: `${b.name} (${b.currency ?? b.dest_country_code ?? ''})`,
+    label: `${b.name} (${b.currency ?? b.country_code ?? ''})`,
   }))
   const accountOptions = (accounts ?? []).map(a => ({
     value: a.id,
-    label: `${a.currency} — ${a.account_number_ref ?? a.id.slice(0, 8)}`,
+    label: `${a.currency} — ${a.account_number ?? a.id.slice(0, 8)}`,
   }))
 
   const [defaults] = useState(() => ({
