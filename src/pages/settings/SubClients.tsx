@@ -13,7 +13,7 @@ import { ContentCard } from '@/layouts/ContentCard'
 
 const schema = z.object({
   name: z.string().min(2, 'Name is required'),
-  slug: z.string().min(2, 'Slug is required').regex(/^[a-z0-9-]+$/, 'Lowercase letters, numbers, hyphens only'),
+  slug: z.string().min(2, 'Workspace ID is required').regex(/^[a-z0-9-]+$/, 'Lowercase letters, numbers, hyphens only'),
   contactEmail: z.string().email('Valid email required'),
 })
 
@@ -67,7 +67,7 @@ export function SubClients() {
                 <FormField label="Name" error={errors.name?.message} required htmlFor="sc-name">
                   <Input id="sc-name" {...register('name')} error={!!errors.name} />
                 </FormField>
-                <FormField label="Slug" error={errors.slug?.message} required htmlFor="sc-slug">
+                <FormField label="Workspace ID" error={errors.slug?.message} required htmlFor="sc-slug">
                   <Input id="sc-slug" {...register('slug')} placeholder="e.g. acme-corp" error={!!errors.slug} />
                 </FormField>
                 <FormField label="Contact email" error={errors.contactEmail?.message} required htmlFor="sc-email">

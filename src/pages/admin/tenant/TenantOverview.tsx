@@ -67,7 +67,7 @@ export function TenantOverview({ tenant, editing, onEdit, onCancelEdit }: Props)
             <p className="font-medium mt-0.5 text-foreground">{tenant.name}</p>
           </div>
           <div>
-            <span className="text-xs text-muted-fg">Slug</span>
+            <span className="text-xs text-muted-fg">Workspace ID</span>
             <p className="font-mono text-xs mt-0.5 text-foreground">{tenant.slug}</p>
           </div>
           <div>

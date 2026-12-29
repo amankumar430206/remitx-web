@@ -307,7 +307,7 @@ const companySchema = z.object({
   slug: z
     .string()
     .min(3, "Minimum 3 characters")
-    .max(64)
+    .max(64, "Maximum 64 characters")
     .regex(/^[a-z0-9-]+$/, "Only lowercase letters, numbers and hyphens"),
 });
 
@@ -330,7 +330,6 @@ function StepCompany({
   });
 
   const companyName = watch("companyName", "");
-  const slug = watch("slug", "");
 
   // Auto-generate slug from company name only when slug hasn't been saved yet
   useEffect(() => {
@@ -350,19 +349,14 @@ function StepCompany({
       </FormField>
 
       <FormField
-        label="Workspace slug"
+        label="Workspace ID"
         error={errors.slug?.message}
         htmlFor="slug"
-        hint="This becomes your workspace URL and cannot be changed later"
+        hint="A short, unique name for your workspace. It cannot be changed later."
       >
         <div className="relative">
           <Input id="slug" placeholder="acme-corp" {...register("slug")} error={!!errors.slug} className="pr-0" />
         </div>
-        {slug && !errors.slug && (
-          <p className="mt-1.5 text-xs text-muted-fg font-mono">
-            app.remitx.io/<span className="text-primary font-semibold">{slug}</span>
-          </p>
-        )}
       </FormField>
 
       <Button type="submit" variant="gradient" className="w-full h-11 mt-2 font-semibold">
@@ -811,7 +805,7 @@ function StepReview({
           onEdit={() => onEdit("company")}
           rows={[
             { label: "Company name", value: wizardData.companyName || "—" },
-            { label: "Workspace URL", value: wizardData.slug ? `app.remitx.io/${wizardData.slug}` : "—" },
+            { label: "Workspace ID", value: wizardData.slug || "—" },
           ]}
         />
       )}

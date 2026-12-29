@@ -34,7 +34,7 @@ const STATUS_CHIPS: StatusChipOption[] = [
 
 const schema = z.object({
   name:       z.string().min(2, 'Name must be at least 2 characters'),
-  slug:       z.string().min(2).regex(/^[a-z0-9-]+$/, 'Lowercase letters, numbers, hyphens only'),
+  slug:       z.string().min(2, 'Workspace ID must be at least 2 characters').regex(/^[a-z0-9-]+$/, 'Lowercase letters, numbers, hyphens only'),
   adminEmail: z.string().email('Valid email required'),
 })
 type FormValues = z.infer<typeof schema>
@@ -331,7 +331,7 @@ export function TenantList() {
           <SmartFilterBar
             search={search}
             onSearchChange={setSearch}
-            searchPlaceholder="Search by name or slug…"
+            searchPlaceholder="Search by name or workspace ID…"
             statusChips={STATUS_CHIPS}
             activeStatus={status}
             onStatusChange={setStatus}
@@ -408,9 +408,9 @@ export function TenantList() {
                 <FormField label="Client name" error={errors.name?.message} required htmlFor="ct-name">
                   <Input id="ct-name" placeholder="Acme Corp" {...register('name')} error={!!errors.name} />
                 </FormField>
-                <FormField label="Slug" error={errors.slug?.message} required htmlFor="ct-slug">
+                <FormField label="Workspace ID" error={errors.slug?.message} required htmlFor="ct-slug">
                   <Input id="ct-slug" placeholder="acme-corp" {...register('slug')} error={!!errors.slug} />
-                  <p className="mt-1 text-xs text-muted-fg">Lowercase letters, numbers, hyphens. Used in URLs and API identifiers.</p>
+                  <p className="mt-1 text-xs text-muted-fg">A short, unique name. Lowercase letters, numbers and hyphens.</p>
                 </FormField>
                 <FormField label="Admin email" error={errors.adminEmail?.message} required htmlFor="ct-email">
                   <Input id="ct-email" type="email" placeholder="admin@acmecorp.com" {...register('adminEmail')} error={!!errors.adminEmail} />
