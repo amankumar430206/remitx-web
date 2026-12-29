@@ -8,7 +8,7 @@ import { useAuthStore } from "@/stores/authStore";
 import authApi from "@/api/auth";
 import kycApi from "@/api/kyc";
 import { getApiError } from "@/lib/apiError";
-import { cn } from "@/lib/utils";
+import { cn, toSlug } from "@/lib/utils";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -24,12 +24,6 @@ interface WizardData {
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-const toSlug = (name: string) =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 
 const getPasswordStrength = (pwd: string): number => {
   let score = 0;

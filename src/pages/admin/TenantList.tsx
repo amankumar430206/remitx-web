@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import { InviteLinkPanel, type Invite } from '@/components/ui/organisms/InviteLink'
 import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/atoms/Input'
 import { FormField } from '@/components/ui/molecules/FormField'
 import { useAdminTenants, useCreateTenant } from '@/hooks/useAdmin'
 import { getApiError } from '@/lib/apiError'
+import { toSlug } from '@/lib/utils'
 import type { AdminTenant } from '@/api/admin'
 import type { Column } from '@/components/ui/organisms/DataTable'
 
@@ -241,9 +242,12 @@ export function TenantList() {
   const { data, isLoading, isError, refetch } = useAdminTenants()
   const createMutation = useCreateTenant()
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<FormValues>({
+  const { register, handleSubmit, reset, setValue, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(schema),
   })
+  // The Workspace ID follows the client name until it is typed by hand; clearing it resumes that
+  const slugEdited = useRef(false)
+  const resetForm = () => { slugEdited.current = false; reset() }
 
   const columns = makeColumns(navigate)
 
@@ -275,7 +279,7 @@ export function TenantList() {
   // ── Handlers ────────────────────────────────────────────────────────────────
   const onSubmit = (values: FormValues) => {
     createMutation.mutate(values, {
-      onSuccess: (result) => { setInvite({ inviteToken: result.inviteToken, tenantSlug: values.slug, email: values.adminEmail }); reset() },
+      onSuccess: (result) => { setInvite({ inviteToken: result.inviteToken, tenantSlug: values.slug, email: values.adminEmail }); resetForm() },
     })
   }
 
@@ -283,7 +287,7 @@ export function TenantList() {
     setShowCreate(false)
     setInvite(null)
     createMutation.reset()
-    reset()
+    resetForm()
   }
 
   return (
@@ -406,10 +410,10 @@ export function TenantList() {
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4 p-6">
                 <FormField label="Client name" error={errors.name?.message} required htmlFor="ct-name">
-                  <Input id="ct-name" placeholder="Acme Corp" {...register('name')} error={!!errors.name} />
+                  <Input id="ct-name" placeholder="Acme Corp" {...register('name', { onChange: e => { if (!slugEdited.current) setValue('slug', toSlug(e.target.value), { shouldValidate: !!errors.slug }) } })} error={!!errors.name} />
                 </FormField>
                 <FormField label="Workspace ID" error={errors.slug?.message} required htmlFor="ct-slug">
-                  <Input id="ct-slug" placeholder="acme-corp" {...register('slug')} error={!!errors.slug} />
+                  <Input id="ct-slug" placeholder="acme-corp" {...register('slug', { onChange: e => { slugEdited.current = e.target.value !== '' } })} error={!!errors.slug} />
                   <p className="mt-1 text-xs text-muted-fg">A short, unique name. Lowercase letters, numbers and hyphens.</p>
                 </FormField>
                 <FormField label="Admin email" error={errors.adminEmail?.message} required htmlFor="ct-email">
