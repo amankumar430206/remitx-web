@@ -38,6 +38,7 @@ export interface CreateScheduledPaymentPayload {
   frequency:      ScheduleFrequency
   scheduledFor:   string
   endDate?:       string | null
+  draftId?:       string
 }
 
 export interface UpdateScheduledPaymentPayload {

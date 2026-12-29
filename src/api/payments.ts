@@ -66,8 +66,10 @@ export interface SubmitPaymentPayload {
   note?: string
 }
 
+export type PaymentDraftKind = 'send' | 'on_behalf' | 'scheduled'
+
 export interface PaymentDraftData {
-  beneficiaryId: string
+  beneficiaryId?: string
   beneficiaryName?: string
   beneficiaryCountry?: string
   accountId?: string
@@ -79,10 +81,20 @@ export interface PaymentDraftData {
   quoteType?: string
   lockPeriod?: string
   conversionSchedule?: string
+  // Pay on behalf
+  targetTenantId?: string
+  targetUserId?: string
+  tenantName?: string
+  userName?: string
+  // Scheduled payments
+  frequency?: 'once' | 'weekly' | 'monthly'
+  scheduledFor?: string
+  endDate?: string
 }
 
 export interface PaymentDraft {
   id: string
+  kind: PaymentDraftKind
   step: number
   data: PaymentDraftData
   created_at: string
@@ -90,6 +102,7 @@ export interface PaymentDraft {
 }
 
 export interface SaveDraftPayload {
+  kind: PaymentDraftKind
   step: number
   data: PaymentDraftData
 }

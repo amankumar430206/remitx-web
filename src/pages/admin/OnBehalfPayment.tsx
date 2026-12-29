@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/atoms/Input'
 import { FormField } from '@/components/ui/molecules/FormField'
 import { SearchInput } from '@/components/ui/molecules/SearchInput'
 import { LoadingState } from '@/components/ui/molecules/LoadingState'
+import { DraftActions } from '@/components/ui/organisms/DraftActions'
 import {
   useAdminTenants,
   useTenantUsers,
@@ -18,7 +19,9 @@ import {
 } from '@/hooks/useAdmin'
 import type { TenantUser, TenantBeneficiary, TenantAccount } from '@/api/admin'
 import fxApi, { type FxQuote } from '@/api/fx'
-import paymentsApi from '@/api/payments'
+import paymentsApi, { type PaymentDraftData } from '@/api/payments'
+import { useDraftSaver } from '@/hooks/usePaymentDrafts'
+import { toast } from '@/stores/toastStore'
 import { getApiError } from '@/lib/apiError'
 import { cn } from '@/lib/utils'
 
@@ -26,7 +29,7 @@ import { cn } from '@/lib/utils'
 
 const STEPS = ['Payee', 'Beneficiary', 'Amount', 'Confirm'] as const
 
-const CURRENCIES = ['USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD', 'INR', 'NGN', 'KES']
+const CURRENCIES = ['USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD', 'INR', 'NGN', 'KES', 'PKR']
 
 const PURPOSE_OPTIONS = [
   { value: '',           label: 'Select purpose…' },
@@ -249,17 +252,21 @@ function Step2({
   tenantId,
   tenantName,
   user,
+  initialId,
+  onSelect,
   onNext,
   onBack,
 }: {
   tenantId: string
   tenantName: string
   user: TenantUser
-  onNext: (beneficiary: TenantBeneficiary) => void
+  initialId?: string
+  onSelect: (beneficiary: TenantBeneficiary) => void
+  onNext: () => void
   onBack: () => void
 }) {
   const [search, setSearch] = useState('')
-  const [selectedId, setSelectedId] = useState('')
+  const [selectedId, setSelectedId] = useState(initialId ?? '')
   const { data: beneficiaries, isLoading } = useAdminTenantBeneficiaries(tenantId)
 
   const filtered = (beneficiaries ?? []).filter(b => {
@@ -307,7 +314,7 @@ function Step2({
             return (
               <button
                 key={b.id}
-                onClick={() => setSelectedId(b.id)}
+                onClick={() => { setSelectedId(b.id); onSelect(b) }}
                 className={cn(
                   'flex items-center gap-3.5 rounded-2xl border p-4 text-left transition-all duration-150',
                   isSelected
@@ -349,7 +356,7 @@ function Step2({
       <div className="flex justify-between pt-1">
         <Button variant="outline" onClick={onBack}>Back</Button>
         <Button
-          onClick={() => selected && onNext(selected)}
+          onClick={onNext}
           disabled={!selected}
           className="px-8"
         >
@@ -367,6 +374,8 @@ function Step3({
   tenantName,
   user,
   beneficiary,
+  initial,
+  onChange,
   onNext,
   onBack,
 }: {
@@ -374,13 +383,15 @@ function Step3({
   tenantName: string
   user: TenantUser
   beneficiary: TenantBeneficiary
+  initial: PaymentDraftData
+  onChange: (changes: PaymentDraftData) => void
   onNext: (account: TenantAccount, sourceCurrency: string, destCurrency: string, amount: string, quote: FxQuote, feeAmount: string, feeConfigured: boolean) => void
   onBack: () => void
 }) {
-  const [sourceCurrency, setSourceCurrency] = useState(beneficiary.currency ?? 'USD')
-  const [destCurrency, setDestCurrency] = useState(beneficiary.currency ?? 'GBP')
-  const [amount, setAmount] = useState('')
-  const [selectedAccountId, setSelectedAccountId] = useState('')
+  const [sourceCurrency, setSourceCurrency] = useState(initial.sourceCurrency ?? 'USD')
+  const [destCurrency, setDestCurrency] = useState(initial.destinationCurrency ?? beneficiary.currency ?? 'GBP')
+  const [amount, setAmount] = useState(initial.sourceAmount ?? '')
+  const [selectedAccountId, setSelectedAccountId] = useState(initial.accountId ?? '')
   const [quote, setQuote] = useState<FxQuote | null>(null)
   const [quoteLoading, setQuoteLoading] = useState(false)
   const [quoteError, setQuoteError] = useState('')
@@ -390,12 +401,25 @@ function Step3({
 
   const { data: accounts, isLoading: accountsLoading } = useAdminTenantAccounts(tenantId)
 
-  // Auto-select first account matching currency
+  // The send currency is always the debit account's. Keep the chosen account while it matches.
   useEffect(() => {
-    if (!accounts) return
-    const match = accounts.find(a => a.currency === sourceCurrency) ?? accounts[0]
-    if (match) setSelectedAccountId(match.id)
-  }, [accounts, sourceCurrency])
+    if (!accounts?.length) return
+    const match =
+      accounts.find(a => a.id === selectedAccountId && a.currency === sourceCurrency) ??
+      accounts.find(a => a.currency === sourceCurrency) ??
+      accounts[0]
+    setSelectedAccountId(match.id)
+    setSourceCurrency(match.currency)
+  }, [accounts, sourceCurrency]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    onChange({
+      accountId: selectedAccountId || undefined,
+      sourceAmount: amount,
+      sourceCurrency,
+      destinationCurrency: destCurrency,
+    })
+  }, [selectedAccountId, amount, sourceCurrency, destCurrency, onChange])
 
   const fetchQuote = useCallback(async (amt: string, from: string, to: string) => {
     if (!amt || parseFloat(amt) <= 0 || from === to) { setQuote(null); return }
@@ -646,6 +670,11 @@ function Step4({
   quote,
   feeAmount,
   feeConfigured,
+  initial,
+  onChange,
+  draftId,
+  beforeSubmit,
+  onSent,
   onBack,
 }: {
   tenantName: string
@@ -658,11 +687,18 @@ function Step4({
   quote: FxQuote
   feeAmount: string
   feeConfigured: boolean
+  initial: PaymentDraftData
+  onChange: (changes: PaymentDraftData) => void
+  draftId?: string
+  /** Saves what is still pending, so no save can arrive after the payment */
+  beforeSubmit: () => Promise<void>
+  onSent: () => void
   onBack: () => void
 }) {
   const navigate = useNavigate()
-  const [purposeCode, setPurposeCode] = useState('')
-  const [note, setNote] = useState('')
+  const [purposeCode, setPurposeCode] = useState(initial.purposeCode ?? '')
+  const [note, setNote] = useState(initial.note ?? '')
+  const [saving, setSaving] = useState(false)
   const [purposeError, setPurposeError] = useState('')
   const mutation = useCreateOnBehalfPayment()
 
@@ -670,9 +706,12 @@ function Step4({
   const fee = parseFloat(feeAmount)
   const totalDebit = parseFloat(amount) + fee
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!purposeCode) { setPurposeError('Required'); return }
     setPurposeError('')
+    setSaving(true)
+    await beforeSubmit()
+    setSaving(false)
     mutation.mutate(
       {
         targetUserId: user.id,
@@ -683,9 +722,11 @@ function Step4({
         amount: parseFloat(amount),
         purposeCode,
         note: note || null,
+        draftId,
       },
       {
         onSuccess: (data) => {
+          onSent()
           navigate(`/payments/${data.payment.id}`)
         },
       },
@@ -746,14 +787,14 @@ function Step4({
         <FormField label="Purpose of payment" error={purposeError} required>
           <Select
             value={purposeCode}
-            onValueChange={v => { setPurposeCode(v); if (v) setPurposeError('') }}
+            onValueChange={v => { setPurposeCode(v); onChange({ purposeCode: v }); if (v) setPurposeError('') }}
             options={PURPOSE_OPTIONS}
           />
         </FormField>
         <FormField label="Internal note (optional)">
           <Input
             value={note}
-            onChange={e => setNote(e.target.value)}
+            onChange={e => { setNote(e.target.value); onChange({ note: e.target.value }) }}
             placeholder="Reference, incident ID, or note for this override…"
             maxLength={1024}
           />
@@ -780,8 +821,8 @@ function Step4({
       )}
 
       <div className="flex justify-between pt-1">
-        <Button variant="outline" onClick={onBack} disabled={mutation.isPending}>Back</Button>
-        <Button onClick={handleSubmit} loading={mutation.isPending} variant="gradient" className="px-8">
+        <Button variant="outline" onClick={onBack} disabled={saving || mutation.isPending}>Back</Button>
+        <Button onClick={handleSubmit} loading={saving || mutation.isPending} variant="gradient" className="px-8">
           Submit on behalf
         </Button>
       </div>
@@ -791,25 +832,80 @@ function Step4({
 
 // ─── Main page ────────────────────────────────────────────────────────────────
 
+/** The account and rate accepted on the amount step; not saved, because rates expire */
+interface Confirmed {
+  account: TenantAccount
+  quote: FxQuote
+  feeAmount: string
+  feeConfigured: boolean
+}
+
 export function OnBehalfPayment() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const initialTenantId = searchParams.get('tenantId') ?? undefined
   const initialUserId   = searchParams.get('userId')   ?? undefined
-  const [step, setStep] = useState(1)
+  const draftParam      = searchParams.get('draft')
 
-  // Selections accumulated across steps
-  const [tenantId, setTenantId]       = useState('')
-  const [tenantName, setTenantName]   = useState('')
-  const [user, setUser]               = useState<TenantUser | null>(null)
-  const [beneficiary, setBeneficiary] = useState<TenantBeneficiary | null>(null)
-  const [account, setAccount]         = useState<TenantAccount | null>(null)
-  const [sourceCurrency, setSourceCurrency] = useState('USD')
-  const [destCurrency, setDestCurrency]     = useState('GBP')
-  const [amount, setAmount]           = useState('')
-  const [quote, setQuote]             = useState<FxQuote | null>(null)
-  const [feeAmount, setFeeAmount]     = useState('0')
-  const [feeConfigured, setFeeConfigured] = useState(false)
+  const [step, setStep] = useState(1)
+  // Everything picked or typed so far: this is what the draft holds
+  const [form, setForm] = useState<PaymentDraftData>({})
+  const patch = useCallback((changes: PaymentDraftData) => setForm(f => ({ ...f, ...changes })), [])
+  const [confirmed, setConfirmed] = useState<Confirmed | null>(null)
+  const [draftId, setDraftId] = useState<string>()
+  const [resuming, setResuming] = useState(!!draftParam)
+  const { status: draftStatus, update, flush, finish, discard } = useDraftSaver()
+
+  const tenantId = form.targetTenantId ?? ''
+  const { data: tenants } = useAdminTenants()
+  const { data: users, isLoading: usersLoading } = useTenantUsers(tenantId)
+  const { data: beneficiaries, isLoading: beneficiariesLoading } = useAdminTenantBeneficiaries(tenantId)
+  const user = users?.find(u => u.id === form.targetUserId)
+  const beneficiary = beneficiaries?.find(b => b.id === form.beneficiaryId)
+  const tenantName = tenants?.find(t => t.id === tenantId)?.name ?? form.tenantName ?? ''
+
+  const loading = resuming || (step > 1 && (usersLoading || (step > 2 && beneficiariesLoading)))
+  // A restored user or beneficiary may be gone since: go back to the step that picks it
+  const shownStep = step > 1 && !user ? 1
+    : step > 2 && !beneficiary ? 2
+    : step > 3 && !confirmed ? 3
+    : step
+
+  const pending = draftId && !resuming && form.targetTenantId && form.targetUserId
+    ? { id: draftId, payload: { kind: 'on_behalf' as const, step, data: form } }
+    : null
+  const snapshot = JSON.stringify(pending)
+  useEffect(() => { update(pending) }, [snapshot, update]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!draftParam) return
+    let cancelled = false
+    setResuming(true)
+    // Switching drafts: keep the last keystrokes of the one that is open
+    void flush()
+    const load = async () => {
+      try {
+        const draft = (await paymentsApi.drafts.get(draftParam)).data.data
+        if (cancelled) return
+        if (draft.kind !== 'on_behalf') throw new Error('Not a pay-on-behalf draft')
+        setForm(draft.data)
+        setDraftId(draft.id)
+        setConfirmed(null)
+        // Go no further than the amount step, which fetches a fresh rate
+        setStep(Math.min(draft.step, 3))
+        if (draft.step > 3) toast.info('Draft restored. Check the new rate, then continue.')
+      } catch (err) {
+        if (cancelled) return
+        toast.error(getApiError(err, 'Could not open that draft.'))
+        navigate('/admin/payments/on-behalf', { replace: true })
+      }
+      if (!cancelled) setResuming(false)
+    }
+    void load()
+    return () => { cancelled = true }
+  }, [draftParam]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const leave = () => navigate('/payments')
 
   return (
     <div className="flex flex-col gap-6">
@@ -822,70 +918,95 @@ export function OnBehalfPayment() {
           { label: 'On behalf' },
         ]}
         actions={
-          <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>Cancel</Button>
+          <DraftActions
+            draftId={draftId}
+            status={draftStatus}
+            onDiscard={() => { void discard(draftId); leave() }}
+            onClose={draftId ? leave : () => navigate(-1)}
+          />
         }
       />
 
-      <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
-        <StepBar current={step} />
+      {loading ? (
+        <LoadingState message="Opening your draft…" />
+      ) : (
+        <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+          <StepBar current={shownStep} />
 
-        {step === 1 && (
-          <Step1
-            initialTenantId={initialTenantId}
-            initialUserId={initialUserId}
-            onNext={(tid, tname, u) => {
-              setTenantId(tid); setTenantName(tname); setUser(u)
-              setStep(2)
-            }}
-          />
-        )}
+          {shownStep === 1 && (
+            <Step1
+              initialTenantId={form.targetTenantId ?? initialTenantId}
+              initialUserId={form.targetUserId ?? initialUserId}
+              onNext={(tid, tname, u) => {
+                // Beneficiaries and accounts belong to the client, so a new client clears them
+                if (tid !== form.targetTenantId) {
+                  patch({ beneficiaryId: undefined, beneficiaryName: undefined, accountId: undefined })
+                }
+                patch({
+                  targetTenantId: tid,
+                  tenantName: tname,
+                  targetUserId: u.id,
+                  userName: [u.first_name, u.last_name].filter(Boolean).join(' ') || u.email,
+                })
+                setDraftId(id => id ?? crypto.randomUUID())
+                setStep(2)
+              }}
+            />
+          )}
 
-        {step === 2 && user && (
-          <Step2
-            tenantId={tenantId}
-            tenantName={tenantName}
-            user={user}
-            onNext={(b) => { setBeneficiary(b); setDestCurrency(b.currency); setStep(3) }}
-            onBack={() => setStep(1)}
-          />
-        )}
+          {shownStep === 2 && user && (
+            <Step2
+              tenantId={tenantId}
+              tenantName={tenantName}
+              user={user}
+              initialId={form.beneficiaryId}
+              onSelect={(b) => {
+                if (b.id === form.beneficiaryId) return
+                patch({ beneficiaryId: b.id, beneficiaryName: b.name, destinationCurrency: b.currency })
+              }}
+              onNext={() => setStep(3)}
+              onBack={() => setStep(1)}
+            />
+          )}
 
-        {step === 3 && user && beneficiary && (
-          <Step3
-            tenantId={tenantId}
-            tenantName={tenantName}
-            user={user}
-            beneficiary={beneficiary}
-            onNext={(acc, from, to, amt, q, fee, feeConf) => {
-              setAccount(acc)
-              setSourceCurrency(from)
-              setDestCurrency(to)
-              setAmount(amt)
-              setQuote(q)
-              setFeeAmount(fee)
-              setFeeConfigured(feeConf)
-              setStep(4)
-            }}
-            onBack={() => setStep(2)}
-          />
-        )}
+          {shownStep === 3 && user && beneficiary && (
+            <Step3
+              tenantId={tenantId}
+              tenantName={tenantName}
+              user={user}
+              beneficiary={beneficiary}
+              initial={form}
+              onChange={patch}
+              onNext={(account, _from, _to, _amount, quote, feeAmount, feeConfigured) => {
+                setConfirmed({ account, quote, feeAmount, feeConfigured })
+                setStep(4)
+              }}
+              onBack={() => setStep(2)}
+            />
+          )}
 
-        {step === 4 && user && beneficiary && account && quote && (
-          <Step4
-            tenantName={tenantName}
-            user={user}
-            beneficiary={beneficiary}
-            account={account}
-            sourceCurrency={sourceCurrency}
-            destCurrency={destCurrency}
-            amount={amount}
-            quote={quote}
-            feeAmount={feeAmount}
-            feeConfigured={feeConfigured}
-            onBack={() => setStep(3)}
-          />
-        )}
-      </div>
+          {shownStep === 4 && user && beneficiary && confirmed && (
+            <Step4
+              tenantName={tenantName}
+              user={user}
+              beneficiary={beneficiary}
+              account={confirmed.account}
+              sourceCurrency={form.sourceCurrency ?? ''}
+              destCurrency={form.destinationCurrency ?? ''}
+              amount={form.sourceAmount ?? ''}
+              quote={confirmed.quote}
+              feeAmount={confirmed.feeAmount}
+              feeConfigured={confirmed.feeConfigured}
+              initial={form}
+              onChange={patch}
+              draftId={draftId}
+              beforeSubmit={flush}
+              onSent={finish}
+              onBack={() => setStep(3)}
+            />
+          )}
+        </div>
+      )}
     </div>
   )
 }

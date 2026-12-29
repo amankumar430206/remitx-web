@@ -1,12 +1,18 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { Badge } from '@/components/ui/atoms/Badge'
 import { Button } from '@/components/ui/atoms/Button'
 import { Spinner } from '@/components/ui/atoms/Spinner'
 import { Drawer } from '@/components/ui/molecules/Drawer'
 import { useDeletePaymentDraft, usePaymentDrafts } from '@/hooks/usePaymentDrafts'
-import type { PaymentDraft } from '@/api/payments'
+import type { PaymentDraft, PaymentDraftKind } from '@/api/payments'
 
-const STEP_NAMES = ['Recipient', 'Amount', 'Details', 'Confirm']
+/** Where each kind of draft is continued, and the names of its form's steps */
+const KINDS: Record<PaymentDraftKind, { label: string; path: string; steps: string[] }> = {
+  send:      { label: 'Send',      path: '/payments/new',             steps: ['Recipient', 'Amount', 'Details', 'Confirm'] },
+  on_behalf: { label: 'On behalf', path: '/admin/payments/on-behalf', steps: ['Payee', 'Beneficiary', 'Amount', 'Confirm'] },
+  scheduled: { label: 'Scheduled', path: '/payments/scheduled/new',   steps: [] },
+}
 
 const amountLine = ({ data }: PaymentDraft) => {
   const corridor = `${data.sourceCurrency ?? ''} → ${data.destinationCurrency ?? ''}`
@@ -59,12 +65,21 @@ export function PaymentDrafts({ currentId, hideWhenEmpty }: PaymentDraftsProps) 
         <ul className="flex flex-col gap-3">
           {drafts.map(draft => (
             <li key={draft.id} className="rounded-xl border border-border bg-surface p-4">
-              <p className="break-words text-sm font-semibold text-foreground">
-                {draft.data.beneficiaryName || 'Recipient'}
-              </p>
+              <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 break-words text-sm font-semibold text-foreground">
+                  {draft.data.beneficiaryName || 'No recipient yet'}
+                </p>
+                <Badge variant="default" className="shrink-0">{KINDS[draft.kind].label}</Badge>
+              </div>
+              {draft.data.userName && (
+                <p className="break-words text-xs text-muted-fg">
+                  For {draft.data.userName}{draft.data.tenantName && ` · ${draft.data.tenantName}`}
+                </p>
+              )}
               <p className="mt-0.5 text-sm text-foreground tabular-nums">{amountLine(draft)}</p>
               <p className="mt-1 text-xs text-muted-fg">
-                Saved {savedAt(draft.updated_at)} · at {STEP_NAMES[draft.step - 1]}
+                Saved {savedAt(draft.updated_at)}
+                {KINDS[draft.kind].steps.length > 0 && ` · at ${KINDS[draft.kind].steps[draft.step - 1]}`}
               </p>
               <div className="mt-3 flex items-center justify-between gap-2">
                 {confirmId === draft.id ? (
@@ -80,7 +95,7 @@ export function PaymentDrafts({ currentId, hideWhenEmpty }: PaymentDraftsProps) 
                 ) : (
                   <Button size="sm" variant="ghost" onClick={() => setConfirmId(draft.id)}>Delete</Button>
                 )}
-                <Button size="sm" onClick={() => { close(); navigate(`/payments/new?draft=${draft.id}`) }}>
+                <Button size="sm" onClick={() => { close(); navigate(`${KINDS[draft.kind].path}?draft=${draft.id}`) }}>
                   Continue
                 </Button>
               </div>

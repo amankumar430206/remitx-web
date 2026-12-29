@@ -417,6 +417,7 @@ const admin = {
       amount: number
       purposeCode: string
       note?: string | null
+      draftId?: string
     }) =>
       apiClient.post<{ success: boolean; data: { payment: import('./payments').Payment; createdFor: { id: string; email: string } } }>(
         '/admin/payments/on-behalf',

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { format, parseISO, differenceInDays } from 'date-fns'
 import { PageHeader } from '@/components/ui/organisms/PageHeader'
+import { PaymentDrafts } from '@/components/ui/organisms/PaymentDrafts'
 import { DataTable } from '@/components/ui/organisms/DataTable'
 import { Button } from '@/components/ui/atoms/Button'
 import { Badge } from '@/components/ui/atoms/Badge'
@@ -174,14 +175,17 @@ function ScheduledPaymentsInner() {
           { label: 'Scheduled payments' },
         ]}
         actions={
-          <Link to="/payments/scheduled/new">
-            <Button size="sm">
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
-              </svg>
-              Schedule payment
-            </Button>
-          </Link>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <PaymentDrafts hideWhenEmpty />
+            <Link to="/payments/scheduled/new">
+              <Button size="sm">
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Schedule payment
+              </Button>
+            </Link>
+          </div>
         }
       />
 

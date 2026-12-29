@@ -8,8 +8,6 @@ import { z } from 'zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { PageHeader } from '@/components/ui/organisms/PageHeader'
-import { PaymentDrafts } from '@/components/ui/organisms/PaymentDrafts'
-import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
 import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
@@ -24,6 +22,7 @@ import { useBeneficiaries, useBeneficiary } from '@/hooks/useBeneficiaries'
 import { useAccounts } from '@/hooks/useAccounts'
 import { useDebounce } from '@/hooks/useDebounce'
 import { restoreDraft, useDraftAutosave } from '@/hooks/usePaymentDrafts'
+import { DraftActions } from '@/components/ui/organisms/DraftActions'
 import { usePaymentStore } from '@/stores/paymentStore'
 import fxApi, { type FxQuote, type ZoqqQuoteType, type ZoqqLockPeriod, type ZoqqConversionSchedule } from '@/api/fx'
 import { useFxRatesList } from '@/hooks/useFxRates'
@@ -1097,10 +1096,8 @@ export function NewPayment() {
   const { step, setStep, reset, setData, data: form } = usePaymentStore()
   const draftParam = searchParams.get('draft')
   const [resuming, setResuming] = useState(!!draftParam)
-  const [discardOpen, setDiscardOpen] = useState(false)
   // Declared before the effect below so that it sees every change to the form
-  const { status: draftStatus, discard } = useDraftAutosave()
-  const hasDraft = !!form.beneficiaryId
+  const { status: draftStatus, flush, discard } = useDraftAutosave()
   const user = useAuthStore(s => s.user)
   const isSuperAdmin = user?.role === 'super_admin'
   const { data: prefetchAccounts } = useAccounts()
@@ -1111,11 +1108,14 @@ export function NewPayment() {
     if (draftParam) {
       let cancelled = false
       setResuming(true)
+      // Switching drafts: keep the last keystrokes of the one that is open
+      void flush()
       reset()
       const load = async () => {
         try {
           const draft = (await paymentsApi.drafts.get(draftParam)).data.data
           if (cancelled) return
+          if (draft.kind !== 'send') throw new Error('Not a send-payment draft')
           restoreDraft(draft)
           if (draft.step > 2) toast.info('Draft restored. Check the new rate, then continue.')
         } catch (err) {
@@ -1150,7 +1150,6 @@ export function NewPayment() {
   // Leaving keeps the draft: it is saved as the page closes
   const close = () => navigate('/payments')
   const confirmDiscard = async () => {
-    setDiscardOpen(false)
     await discard()
     navigate('/payments')
   }
@@ -1207,11 +1206,12 @@ export function NewPayment() {
         description="Choose a recipient, enter an amount and review before you send."
         breadcrumbs={[{ label: 'Payments', href: '/payments' }, { label: 'New payment' }]}
         actions={
-          <div className="flex flex-wrap items-center justify-end gap-2">
-            {hasDraft && draftStatus === 'saved' && (
-              <span className="text-xs text-muted-fg" role="status">Draft saved</span>
-            )}
-            <PaymentDrafts currentId={form.draftId} hideWhenEmpty />
+          <DraftActions
+            draftId={form.beneficiaryId ? form.draftId : undefined}
+            status={draftStatus}
+            onDiscard={() => void confirmDiscard()}
+            onClose={close}
+          >
             {isSuperAdmin && (
               <Link to="/admin/payments/on-behalf">
                 <Button variant="outline" size="sm">
@@ -1219,15 +1219,7 @@ export function NewPayment() {
                 </Button>
               </Link>
             )}
-            {hasDraft ? (
-              <>
-                <Button variant="ghost" size="sm" onClick={() => setDiscardOpen(true)}>Discard</Button>
-                <Button variant="ghost" size="sm" onClick={close}>Save & close</Button>
-              </>
-            ) : (
-              <Button variant="ghost" size="sm" onClick={close}>Cancel</Button>
-            )}
-          </div>
+          </DraftActions>
         }
       />
 
@@ -1244,16 +1236,6 @@ export function NewPayment() {
           {step === 4 && <Step4 onBack={back} />}
         </div>
       )}
-
-      <ConfirmDialog
-        open={discardOpen}
-        onOpenChange={setDiscardOpen}
-        title="Discard this payment?"
-        description="The draft is deleted. Nothing has been sent."
-        confirmLabel="Discard"
-        variant="danger"
-        onConfirm={() => void confirmDiscard()}
-      />
     </div>
   )
 }
