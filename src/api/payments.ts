@@ -1,4 +1,5 @@
 import { apiClient } from './client'
+import { useAuthStore } from '@/stores/authStore'
 
 export interface Payment {
   id: string
@@ -65,6 +66,34 @@ export interface SubmitPaymentPayload {
   note?: string
 }
 
+export interface PaymentDraftData {
+  beneficiaryId: string
+  beneficiaryName?: string
+  beneficiaryCountry?: string
+  accountId?: string
+  sourceAmount?: string
+  sourceCurrency?: string
+  destinationCurrency?: string
+  purposeCode?: string
+  note?: string
+  quoteType?: string
+  lockPeriod?: string
+  conversionSchedule?: string
+}
+
+export interface PaymentDraft {
+  id: string
+  step: number
+  data: PaymentDraftData
+  created_at: string
+  updated_at: string
+}
+
+export interface SaveDraftPayload {
+  step: number
+  data: PaymentDraftData
+}
+
 export interface FeePreview {
   feeAmount: string
   configured: boolean
@@ -81,6 +110,31 @@ const payments = {
     apiClient.post<{ success: boolean; data: Payment }>('/payments', payload, {
       headers: { 'Idempotency-Key': idempotencyKey },
     }),
+
+  drafts: {
+    list: () =>
+      apiClient.get<{ success: boolean; data: PaymentDraft[] }>('/payments/drafts'),
+    get: (id: string) =>
+      apiClient.get<{ success: boolean; data: PaymentDraft }>(`/payments/drafts/${id}`),
+    save: (id: string, payload: SaveDraftPayload) =>
+      apiClient.put<{ success: boolean; data: PaymentDraft }>(`/payments/drafts/${id}`, payload),
+    remove: (id: string) =>
+      apiClient.delete<{ success: boolean; data: { id: string } }>(`/payments/drafts/${id}`),
+    /** For a closing tab: `keepalive` lets the request finish after the page is gone. */
+    saveOnExit: (id: string, payload: SaveDraftPayload) => {
+      const { accessToken, tenantSlug } = useAuthStore.getState()
+      void fetch(apiClient.getUri({ url: `/payments/drafts/${id}` }), {
+        method: 'PUT',
+        keepalive: true,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+          'X-Tenant-Slug': tenantSlug ?? '',
+        },
+        body: JSON.stringify(payload),
+      })
+    },
+  },
 
   approve: (id: string, note?: string) =>
     apiClient.put<{ success: boolean; data: Payment }>(`/payments/${id}/approve`, { note }),

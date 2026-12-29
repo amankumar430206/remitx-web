@@ -8,6 +8,9 @@ import { z } from 'zod'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { PageHeader } from '@/components/ui/organisms/PageHeader'
+import { PaymentDrafts } from '@/components/ui/organisms/PaymentDrafts'
+import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
+import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
 import { Select } from '@/components/ui/atoms/Select'
@@ -20,6 +23,7 @@ import { ContentCard } from '@/layouts/ContentCard'
 import { useBeneficiaries, useBeneficiary } from '@/hooks/useBeneficiaries'
 import { useAccounts } from '@/hooks/useAccounts'
 import { useDebounce } from '@/hooks/useDebounce'
+import { restoreDraft, useDraftAutosave } from '@/hooks/usePaymentDrafts'
 import { usePaymentStore } from '@/stores/paymentStore'
 import fxApi, { type FxQuote, type ZoqqQuoteType, type ZoqqLockPeriod, type ZoqqConversionSchedule } from '@/api/fx'
 import { useFxRatesList } from '@/hooks/useFxRates'
@@ -28,6 +32,7 @@ import accountsApi from '@/api/accounts'
 import { cn } from '@/lib/utils'
 import { getApiError } from '@/lib/apiError'
 import { maskNumber } from '@/lib/wallet'
+import { toast } from '@/stores/toastStore'
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -312,9 +317,9 @@ function Step2({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
   const [lockMins, setLockMins] = useState(5)
   const lockMinsRef = useRef(5)
   // Zoqq-specific options — pre-fill from existing quote if coming from FX page
-  const [zoqqQuoteType,          setZoqqQuoteType]          = useState<ZoqqQuoteType>(stored.quote?.quoteType ?? 'payout')
-  const [zoqqLockPeriod,         setZoqqLockPeriod]         = useState<ZoqqLockPeriod>(stored.quote?.lockPeriod ?? '15_mins')
-  const [zoqqConversionSchedule, setZoqqConversionSchedule] = useState<ZoqqConversionSchedule>(stored.quote?.conversionSchedule ?? 'immediate')
+  const [zoqqQuoteType,          setZoqqQuoteType]          = useState<ZoqqQuoteType>(stored.quoteType ?? stored.quote?.quoteType ?? 'payout')
+  const [zoqqLockPeriod,         setZoqqLockPeriod]         = useState<ZoqqLockPeriod>(stored.lockPeriod ?? stored.quote?.lockPeriod ?? '15_mins')
+  const [zoqqConversionSchedule, setZoqqConversionSchedule] = useState<ZoqqConversionSchedule>(stored.conversionSchedule ?? stored.quote?.conversionSchedule ?? 'immediate')
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const { data: accountsData } = useQuery({
@@ -334,6 +339,15 @@ function Step2({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
   const sourceAmount = watch('sourceAmount')
   const sourceCurrency = watch('sourceCurrency')
   const destinationCurrency = watch('destinationCurrency')
+
+  useEffect(() => {
+    setData({
+      sourceAmount: sourceAmount ?? '',
+      sourceCurrency,
+      destinationCurrency,
+      ...(isZoqq && { quoteType: zoqqQuoteType, lockPeriod: zoqqLockPeriod, conversionSchedule: zoqqConversionSchedule }),
+    })
+  }, [setData, sourceAmount, sourceCurrency, destinationCurrency, isZoqq, zoqqQuoteType, zoqqLockPeriod, zoqqConversionSchedule])
 
   const accountsLoaded = accountsData !== undefined
   const matchingAccount = accountsData?.find(a => a.currency === sourceCurrency && a.status === 'active')
@@ -777,14 +791,14 @@ function Step3({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
         <FormField label="Purpose of payment" error={errors.purposeCode?.message} required>
           <Select
             value={purposeCode}
-            onValueChange={v => setValue('purposeCode', v, { shouldValidate: true })}
+            onValueChange={v => { setValue('purposeCode', v, { shouldValidate: true }); setData({ purposeCode: v }) }}
             options={PURPOSE_OPTIONS}
           />
         </FormField>
         <FormField label="Note to recipient (optional)">
           <Input
             value={note}
-            onChange={e => { setNote(e.target.value); setValue('note', e.target.value) }}
+            onChange={e => { setNote(e.target.value); setValue('note', e.target.value); setData({ note: e.target.value }) }}
             placeholder="Invoice #, order reference, or message…"
             maxLength={1024}
           />
@@ -822,7 +836,8 @@ function Step4({ onBack }: { onBack: () => void }) {
   const qc = useQueryClient()
   const user = useAuthStore(s => s.user)
   const { data: stored, reset } = usePaymentStore()
-  const idempotencyKey = useRef(stored.idempotencyKey || crypto.randomUUID())
+  // The server deletes the draft with this id in the same transaction as the payment
+  const idempotencyKey = useRef(stored.draftId ?? crypto.randomUUID())
   const q = stored.quote
   const feeKnown = stored.feeConfigured != null
   const feeAmount = stored.feeConfigured && stored.feeAmount ? stored.feeAmount : '0'
@@ -858,6 +873,7 @@ function Step4({ onBack }: { onBack: () => void }) {
     },
     onSuccess: (res) => {
       qc.invalidateQueries({ queryKey: ['payments'] })
+      qc.invalidateQueries({ queryKey: ['payment-drafts'] })
       reset()
       navigate(`/payments/${res.data.data.id}`)
     },
@@ -1078,7 +1094,13 @@ function PreflightBanner({ items }: { items: PreflightItem[] }) {
 export function NewPayment() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const { step, setStep, reset, setData } = usePaymentStore()
+  const { step, setStep, reset, setData, data: form } = usePaymentStore()
+  const draftParam = searchParams.get('draft')
+  const [resuming, setResuming] = useState(!!draftParam)
+  const [discardOpen, setDiscardOpen] = useState(false)
+  // Declared before the effect below so that it sees every change to the form
+  const { status: draftStatus, discard } = useDraftAutosave()
+  const hasDraft = !!form.beneficiaryId
   const user = useAuthStore(s => s.user)
   const isSuperAdmin = user?.role === 'super_admin'
   const { data: prefetchAccounts } = useAccounts()
@@ -1086,22 +1108,52 @@ export function NewPayment() {
 
   useEffect(() => {
     const quoteId = searchParams.get('quoteId')
+    if (draftParam) {
+      let cancelled = false
+      setResuming(true)
+      reset()
+      const load = async () => {
+        try {
+          const draft = (await paymentsApi.drafts.get(draftParam)).data.data
+          if (cancelled) return
+          restoreDraft(draft)
+          if (draft.step > 2) toast.info('Draft restored. Check the new rate, then continue.')
+        } catch (err) {
+          if (cancelled) return
+          toast.error(getApiError(err, 'Could not open that draft.'))
+          navigate('/payments/new', { replace: true })
+        } finally {
+          if (!cancelled) setResuming(false)
+        }
+      }
+      void load()
+      return () => { cancelled = true }
+    }
+    setResuming(false)
     if (quoteId) {
       // Coming from FX rates page — pre-seed currencies/amount/quote but start at Step 1
       // so the user still picks a beneficiary before reaching the amount step.
       const from = searchParams.get('from')
       const to = searchParams.get('to')
       const amount = searchParams.get('amount')
-      if (from && to && amount) setData({ sourceCurrency: from, destinationCurrency: to, sourceAmount: amount })
-      setStep(1)
+      // A new payment: keep the rate from the FX page, not an earlier recipient or draft
+      const { quote } = usePaymentStore.getState().data
+      reset()
+      if (from && to && amount) setData({ sourceCurrency: from, destinationCurrency: to, sourceAmount: amount, quote })
     } else {
       reset()
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [draftParam]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const next = () => setStep(step + 1)
   const back = () => { if (step > 1) setStep(step - 1) }
-  const cancel = () => { reset(); navigate('/payments') }
+  // Leaving keeps the draft: it is saved as the page closes
+  const close = () => navigate('/payments')
+  const confirmDiscard = async () => {
+    setDiscardOpen(false)
+    await discard()
+    navigate('/payments')
+  }
 
   const kycOk = user?.kyc_status === 'approved' || user?.kyc_status === 'completed'
   const hasAccounts = (prefetchAccounts?.length ?? 0) > 0
@@ -1155,28 +1207,53 @@ export function NewPayment() {
         description="Choose a recipient, enter an amount and review before you send."
         breadcrumbs={[{ label: 'Payments', href: '/payments' }, { label: 'New payment' }]}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {hasDraft && draftStatus === 'saved' && (
+              <span className="text-xs text-muted-fg" role="status">Draft saved</span>
+            )}
+            <PaymentDrafts currentId={form.draftId} hideWhenEmpty />
             {isSuperAdmin && (
-              <Link to="/admin/payments/on-behalf" onClick={reset}>
+              <Link to="/admin/payments/on-behalf">
                 <Button variant="outline" size="sm">
                   Pay on behalf
                 </Button>
               </Link>
             )}
-            <Button variant="ghost" size="sm" onClick={cancel}>Cancel</Button>
+            {hasDraft ? (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => setDiscardOpen(true)}>Discard</Button>
+                <Button variant="ghost" size="sm" onClick={close}>Save & close</Button>
+              </>
+            ) : (
+              <Button variant="ghost" size="sm" onClick={close}>Cancel</Button>
+            )}
           </div>
         }
       />
 
       {step === 1 && <PreflightBanner items={preflightItems} />}
 
-      <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
-        <StepBar current={step} />
-        {step === 1 && <Step1 onNext={next} />}
-        {step === 2 && <Step2 onNext={next} onBack={back} />}
-        {step === 3 && <Step3 onNext={next} onBack={back} />}
-        {step === 4 && <Step4 onBack={back} />}
-      </div>
+      {resuming ? (
+        <LoadingState message="Opening your draft…" />
+      ) : (
+        <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
+          <StepBar current={step} />
+          {step === 1 && <Step1 onNext={next} />}
+          {step === 2 && <Step2 onNext={next} onBack={back} />}
+          {step === 3 && <Step3 onNext={next} onBack={back} />}
+          {step === 4 && <Step4 onBack={back} />}
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title="Discard this payment?"
+        description="The draft is deleted. Nothing has been sent."
+        confirmLabel="Discard"
+        variant="danger"
+        onConfirm={() => void confirmDiscard()}
+      />
     </div>
   )
 }

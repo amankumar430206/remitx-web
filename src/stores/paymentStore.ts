@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { FxQuote } from '@/api/fx'
+import type { FxQuote, ZoqqQuoteType, ZoqqLockPeriod, ZoqqConversionSchedule } from '@/api/fx'
 
 export interface PaymentStepState {
   // Step 1
@@ -17,8 +17,12 @@ export interface PaymentStepState {
   // Step 3 / meta
   purposeCode: string
   note: string
-  // Step 4
-  idempotencyKey: string
+  // Zoqq quote options
+  quoteType: ZoqqQuoteType
+  lockPeriod: ZoqqLockPeriod
+  conversionSchedule: ZoqqConversionSchedule
+  // Saved draft — the id doubles as the Idempotency-Key when the payment is sent
+  draftId: string
 }
 
 interface PaymentStore {
@@ -35,6 +39,11 @@ export const usePaymentStore = create<PaymentStore>()((set) => ({
   step: 1,
   data: INITIAL,
   setStep: (step) => set({ step }),
-  setData: (data) => set((s) => ({ data: { ...s.data, ...data } })),
+  // Choosing a recipient is what starts a draft
+  setData: (data) => set((s) => {
+    const next = { ...s.data, ...data }
+    if (next.beneficiaryId && !next.draftId) next.draftId = crypto.randomUUID()
+    return { data: next }
+  }),
   reset: () => set({ step: 1, data: INITIAL }),
 }))

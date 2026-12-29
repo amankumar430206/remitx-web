@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/stores/authStore'
 import { PageHeader } from '@/components/ui/organisms/PageHeader'
+import { PaymentDrafts } from '@/components/ui/organisms/PaymentDrafts'
 import { DataTable } from '@/components/ui/organisms/DataTable'
 import { SmartFilterBar } from '@/components/ui/organisms/SmartFilterBar'
 import type { StatusChipOption, ActiveFilterChip } from '@/components/ui/organisms/SmartFilterBar'
@@ -442,6 +443,7 @@ export function PaymentList() {
                 </Button>
               </Link>
             )}
+            <PaymentDrafts />
             {isSuperAdmin && (
               <Link to="/admin/payments/on-behalf">
                 <Button size="sm" variant="outline">
