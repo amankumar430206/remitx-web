@@ -27,7 +27,7 @@ export function usePermissions() {
   const has = useMemo(() => {
     const set = new Set(permissions)
     return (permission: string): boolean => {
-      if (set.has(permission)) return true
+      if (set.has('*:*') || set.has(permission)) return true
       const domain = permission.split(':')[0]
       return set.has(`${domain}:*`)
     }

@@ -7,6 +7,7 @@ type Status =
   | 'active' | 'inactive' | 'invited' | 'suspended'
   | 'approved' | 'submitted' | 'under_review' | 'expired'
   | 'clear' | 'blocked' | 'pending'
+  | 'awaiting_payment' | 'pending_review' | 'provisioning' | 'provision_failed'
 
 const STATUS_MAP: Record<Status, { label: string; variant: BadgeProps['variant'] }> = {
   pending_approval:           { label: 'Pending Approval',  variant: 'warning' },
@@ -28,6 +29,10 @@ const STATUS_MAP: Record<Status, { label: string; variant: BadgeProps['variant']
   clear:                      { label: 'Cleared',           variant: 'success' },
   blocked:                    { label: 'Blocked',           variant: 'danger' },
   pending:                    { label: 'Pending',           variant: 'warning' },
+  awaiting_payment:           { label: 'Awaiting Payment',  variant: 'warning' },
+  pending_review:             { label: 'Pending Review',    variant: 'warning' },
+  provisioning:               { label: 'Creating Account',  variant: 'primary' },
+  provision_failed:           { label: 'Setup Delayed',     variant: 'danger' },
 }
 
 export interface StatusBadgeProps {

@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { cn } from '@/lib/utils'
+import { usePermissions } from '@/hooks/usePermissions'
 
 const TABS = [
   { label: 'KYC queue',        href: '/admin/kyc-queue' },
@@ -7,14 +8,17 @@ const TABS = [
   { label: 'All payments',     href: '/admin/payments' },
   { label: 'Providers',        href: '/admin/providers' },
   { label: 'Global fees',      href: '/admin/global-fees' },
+  { label: 'Account requests', href: '/admin/account-requests', permission: 'account_requests:review' },
 ]
 
 export function AdminLayout() {
+  const { has } = usePermissions()
+
   return (
     <div className="flex flex-col gap-6">
       <div className="border-b border-border">
         <nav className="flex gap-1 overflow-x-auto px-0">
-          {TABS.map(tab => (
+          {TABS.filter(tab => !tab.permission || has(tab.permission)).map(tab => (
             <NavLink
               key={tab.href}
               to={tab.href}

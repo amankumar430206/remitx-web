@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import Big from 'big.js'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query'
-import { PageHeader, ConfirmDialog, FormField, StatStrip, DataTable, StatusBadge, AmountDisplay, Wallet } from '@/components/ui/index'
+import { PageHeader, ConfirmDialog, FormField, StatStrip, DataTable, StatusBadge, AmountDisplay, Wallet, AccountRequests } from '@/components/ui/index'
 import { Button } from '@/components/ui/atoms/Button'
 import { Select } from '@/components/ui/atoms/Select'
 import { Input } from '@/components/ui/atoms/Input'
@@ -10,6 +10,8 @@ import { SmartFilterBar, type ActiveFilterChip } from '@/components/ui/organisms
 import { DateRangePickerButton } from '@/components/ui/molecules/DateRangePicker'
 import { AccountActionsMenu, ExportStatementDialog, RecentTransactionsDrawer } from '@/components/ui/organisms/AccountActions'
 import { useAccounts } from '@/hooks/useAccounts'
+import { useAccountQuote, useCreateAccountRequest, useMyAccountRequests } from '@/hooks/useAccountRequests'
+import { getApiError } from '@/lib/apiError'
 import { cn, toLocalDateStr } from '@/lib/utils'
 import { CURRENCIES, cardColor, maskNumber } from '@/lib/wallet'
 import { usePermissions } from '@/hooks/usePermissions'
@@ -219,6 +221,9 @@ export function AccountList() {
   const [createOpen, setCreateOpen] = useState(false)
   const [currency, setCurrency] = useState('')
   const [label, setLabel]       = useState('')
+  const [payingId, setPayingId] = useState<string | null>(null)
+  const { data: requests } = useMyAccountRequests(canCreate)
+  const requestMutation = useCreateAccountRequest()
 
   // `?new` (optionally `?new=GBP`) opens the dialog, from the wallet here or on the dashboard
   useEffect(() => {
@@ -237,8 +242,15 @@ export function AccountList() {
 
   const defaultLabel = currency ? `My ${currency} Account` : ''
 
+  const openRequest = requests?.find(r => r.currency === currency && r.status !== 'approved') ?? null
+  const quoteQuery = useAccountQuote(currency, createOpen && canCreate && !duplicateAccount)
+  const quote = currency && !duplicateAccount ? quoteQuery.data : undefined
+  const needsPayment = !!quote?.paymentRequired
+  const feeText = (amount: string) => (Number(amount) === 0 ? 'Free' : `${Number(amount).toFixed(2)} ${currency}`)
+
   const closeCreate = () => {
     setCreateOpen(false); setCurrency(''); setLabel('')
+    createMutation.reset(); requestMutation.reset()
     if (requested !== null) setSearchParams({}, { replace: true })
   }
 
@@ -249,6 +261,17 @@ export function AccountList() {
       closeCreate()
     },
   })
+
+  // A free account opens at once; a paid one becomes a request with payment details
+  const submit = () => {
+    if (openRequest) { closeCreate(); setPayingId(openRequest.id); return }
+    if (!needsPayment) { createMutation.mutate(); return }
+    requestMutation.mutate(
+      { currency, label: label.trim() || null },
+      { onSuccess: request => { closeCreate(); setPayingId(request.id) } },
+    )
+  }
+  const submitError = createMutation.error ?? requestMutation.error
 
   return (
     <div className="flex flex-col gap-6">
@@ -288,6 +311,8 @@ export function AccountList() {
         showAll
       />
 
+      <AccountRequests requests={requests ?? []} payingId={payingId} onPay={setPayingId} />
+
       {accounts.length > 0 && <AccountsOverview accounts={accounts} />}
 
       <ConfirmDialog
@@ -295,10 +320,10 @@ export function AccountList() {
         onOpenChange={open => { if (!open) closeCreate(); else setCreateOpen(true) }}
         title="Open a new account"
         description="Provision a multi-currency ledger account. Funds are held in your RemitX wallet."
-        confirmLabel="Open account"
-        onConfirm={() => currency && createMutation.mutate()}
-        loading={createMutation.isPending}
-        disabled={!currency || !!duplicateAccount}
+        confirmLabel={openRequest ? 'View request' : needsPayment ? 'Continue to payment' : 'Open account'}
+        onConfirm={submit}
+        loading={createMutation.isPending || requestMutation.isPending}
+        disabled={!currency || !!duplicateAccount || (!openRequest && (!quote || (needsPayment && !quote.collectionConfigured)))}
       >
         <div className="flex flex-col gap-4">
           {/* Currency */}
@@ -360,13 +385,17 @@ export function AccountList() {
               {[
                 {
                   label: 'Account opening',
-                  value: feePreviewData
+                  value: quote
+                    ? feeText(quote.activationFee)
+                    : feePreviewData
                     ? formatFeeValue(feePreviewData.account_activation.feeAmount, feePreviewData.account_activation.configured)
                     : '—',
                 },
                 {
                   label: 'IBAN / wallet creation',
-                  value: feePreviewData
+                  value: quote
+                    ? feeText(quote.ibanFee)
+                    : feePreviewData
                     ? formatFeeValue(feePreviewData.iban_creation.feeAmount, feePreviewData.iban_creation.configured)
                     : '—',
                 },
@@ -384,6 +413,20 @@ export function AccountList() {
               ))}
             </div>
           </div>
+
+          {openRequest && (
+            <p className="text-sm text-muted-fg">You already have an open {currency} request ({openRequest.reference}).</p>
+          )}
+          {!openRequest && needsPayment && (
+            <p className={`text-sm ${quote.collectionConfigured ? 'text-foreground' : 'text-danger-fg'}`}>
+              {quote.collectionConfigured
+                ? `Due now: ${feeText(quote.totalFee)}. Your account opens after we confirm the payment.`
+                : `Payments in ${currency} are not set up yet. Contact support.`}
+            </p>
+          )}
+          {(submitError || quoteQuery.isError) && (
+            <p className="text-sm text-danger-fg">{getApiError(submitError ?? quoteQuery.error)}</p>
+          )}
         </div>
       </ConfirmDialog>
     </div>
