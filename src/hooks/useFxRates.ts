@@ -10,11 +10,13 @@ export function useFxRates() {
   })
 }
 
+const EMPTY_RATES: never[] = []
+
 export function useFxRatesList() {
   const q = useFxRates()
   return {
     ...q,
-    rates: q.data?.rates ?? [],
+    rates: q.data?.rates ?? EMPTY_RATES,
     provider: q.data?.provider ?? 'market',
   }
 }
