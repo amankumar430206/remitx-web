@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FormField } from '@/components/ui/molecules/FormField'
 import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
 import { Textarea } from '@/components/ui/atoms/Textarea'
-import { Checkbox } from '@/components/ui/atoms/Checkbox'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useSaveLinkSettings } from '@/hooks/useBranding'
 import type { AdminTenant } from '@/api/admin'
@@ -45,12 +44,11 @@ export function ClientLinks({ tenant }: { tenant: AdminTenant }) {
     resolver: zodResolver(linkSchema),
     values: {
       brandCode: tenant.brand_code ?? '',
-      allowLinkedSignup: tenant.allow_linked_signup ?? false,
       hosts: (tenant.brand_hosts ?? []).join('\n'),
     },
     resetOptions: { keepDirtyValues: true },
   })
-  const { register, control, handleSubmit, formState: { errors, isDirty } } = form
+  const { register, handleSubmit, formState: { errors, isDirty } } = form
 
   // Links use the saved code, never what is still being typed
   const saved = encodeURIComponent(tenant.brand_code ?? tenant.slug)
@@ -59,7 +57,6 @@ export function ClientLinks({ tenant }: { tenant: AdminTenant }) {
   const submit = handleSubmit(values => {
     save.mutate({
       brandCode: values.brandCode || null,
-      allowLinkedSignup: values.allowLinkedSignup,
       brandHosts: hostList(values.hosts),
     }, {
       onSuccess: () => form.reset({ ...values, hosts: hostList(values.hosts).join('\n') }, { keepDirtyValues: false }),
@@ -77,7 +74,6 @@ export function ClientLinks({ tenant }: { tenant: AdminTenant }) {
         </div>
         <CopyRow label="Login link" url={`${origin}/login?code=${saved}`} />
         <CopyRow label="Signup link" url={`${origin}/onboard?code=${saved}`} />
-        {!tenant.allow_linked_signup && <p className="text-xs text-muted-fg">Signup is off, so the signup link shows “Signup is closed”.</p>}
 
         <form onSubmit={submit} noValidate className="flex flex-col gap-4 border-t border-border pt-4">
           <FormField label="Client code" htmlFor="brandCode" error={errors.brandCode?.message}>
@@ -86,16 +82,6 @@ export function ClientLinks({ tenant }: { tenant: AdminTenant }) {
           <FormField label="Domains or IP addresses (one per line)" htmlFor="hosts" error={errors.hosts?.message}>
             <Textarea id="hosts" rows={2} placeholder="pay.example.com" error={!!errors.hosts} {...register('hosts')} />
           </FormField>
-          <div className="flex items-center gap-2">
-            <Controller
-              name="allowLinkedSignup"
-              control={control}
-              render={({ field }) => (
-                <Checkbox id="allowLinkedSignup" checked={field.value} onCheckedChange={v => field.onChange(v === true)} />
-              )}
-            />
-            <label htmlFor="allowLinkedSignup" className="text-sm text-foreground">Allow signup through this client’s link</label>
-          </div>
           {save.isError && <p role="alert" className="text-sm text-danger-fg">{apiMessage(save.error, 'Could not save the link settings')}</p>}
           {save.isSuccess && !isDirty && <p className="rounded-md bg-success px-4 py-2 text-sm text-success-fg">Link settings saved.</p>}
           <Button type="submit" loading={save.isPending} className="self-end">Save link settings</Button>

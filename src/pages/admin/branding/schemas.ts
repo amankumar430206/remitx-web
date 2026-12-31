@@ -30,7 +30,6 @@ export const highlightLines = lines
 export const linkSchema = z.object({
   brandCode: z.string().trim().toLowerCase()
     .refine(v => !v || /^[a-z0-9-]{2,64}$/.test(v), '2 to 64 letters, numbers or hyphens'),
-  allowLinkedSignup: z.boolean(),
   hosts: z.string()
     .refine(v => hostList(v).length <= 10, 'Up to 10 entries')
     .refine(v => new Set(hostList(v)).size === hostList(v).length, 'Remove the repeated entry')

@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { Link, useNavigate } from 'react-router-dom'
-import { useSignupStatus } from '@/hooks/useSignupStatus'
 import { Button, Input, FormField } from '@/components/ui/index'
 import { BrandMark } from '@/components/ui/organisms/BrandMark'
 import { BrandFooter, DEFAULT_HIGHLIGHTS } from '@/components/ui/organisms/BrandFooter'
@@ -80,7 +79,6 @@ export function Login() {
   const brandCode = useThemeStore(s => s.brandCode)
   const theme = useThemeStore(s => s.theme)
   const brandName = theme?.tenantName ?? 'RemitX'
-  const { data: signup } = useSignupStatus(brandCode ?? undefined)
   const navigate = useNavigate()
   const { login } = useAuth()
   const [serverError, setServerError] = useState('')
@@ -301,14 +299,12 @@ export function Login() {
                 </Link>
               </p>
 
-              {signup?.enabled && (
-                <p className="text-center text-sm text-muted-fg">
-                  New here?{' '}
-                  <Link to={brandCode ? `/onboard?code=${brandCode}` : '/onboard'} className="text-primary hover:underline font-medium">
-                    Sign up
-                  </Link>
-                </p>
-              )}
+              <p className="text-center text-sm text-muted-fg">
+                New here?{' '}
+                <Link to={brandCode ? `/onboard?code=${brandCode}` : '/onboard'} className="text-primary hover:underline font-medium">
+                  Sign up
+                </Link>
+              </p>
             </form>
             </>
           )}

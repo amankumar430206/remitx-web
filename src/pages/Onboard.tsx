@@ -7,7 +7,6 @@ import { Button, Input, FormField } from "@/components/ui/index";
 import { useAuthStore } from "@/stores/authStore";
 import authApi from "@/api/auth";
 import kycApi from "@/api/kyc";
-import { useSignupStatus } from "@/hooks/useSignupStatus";
 import { BrandMark } from "@/components/ui/organisms/BrandMark";
 import { BrandFooter } from "@/components/ui/organisms/BrandFooter";
 import { useThemeStore } from "@/stores/themeStore";
@@ -1217,10 +1216,9 @@ export function Onboard() {
   // Invite mode: pre-fetch the invited user's email to display it
   const [inviteeEmail] = useState<string>("");
 
-  // A code in the link wins, so that a wrong one reads as closed, not as ordinary signup
+  // A code in the link wins over the remembered one
   const rememberedCode = useThemeStore((s) => s.brandCode);
   const code = searchParams.get("code")?.trim().toLowerCase() ?? rememberedCode ?? undefined;
-  const { data: signup } = useSignupStatus(code || undefined);
 
   // Accumulated wizard data
   const [wizardData, setWizardData] = useState<Partial<WizardData>>({});
@@ -1320,21 +1318,6 @@ export function Onboard() {
 
   const handleDocumentsDone = () => setStep((s) => s + 1);
   const handleDocumentsSkip = () => setStep((s) => s + 1);
-
-  if (mode !== "invite" && signup?.enabled === false) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-surface p-8">
-        <div className="max-w-[400px] text-center">
-          <div className="mb-6"><BrandMark /></div>
-          <h2 className="text-2xl font-bold text-foreground">Signup is closed</h2>
-          <p className="mt-2 text-sm text-muted-fg">Ask your administrator for an invite link.</p>
-          <Link to="/login" className="mt-6 inline-block text-sm font-medium text-primary hover:underline">
-            Sign in
-          </Link>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen flex">

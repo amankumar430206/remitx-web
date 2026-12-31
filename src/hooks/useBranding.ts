@@ -6,7 +6,7 @@ export type BrandImage = 'logo' | 'favicon'
 
 export interface LinkSettings {
   brandCode: string | null
-  allowLinkedSignup: boolean
+  allowLinkedSignup?: boolean
   brandHosts: string[]
 }
 
