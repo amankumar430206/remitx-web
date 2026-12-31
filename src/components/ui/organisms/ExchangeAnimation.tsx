@@ -72,9 +72,8 @@ export function ExchangeAnimation() {
 
   return (
     <figure ref={root} data-ui className="mt-4 overflow-hidden rounded-2xl bg-surface p-6">
-      <figcaption className="text-sm text-muted-fg">Example payment</figcaption>
 
-      <div className="mt-3 flex items-end justify-between gap-4" data-fade>
+      <div className="flex items-end justify-between gap-4" data-fade>
         <p className="min-w-0">
           <span className="block text-xs text-muted-fg">You send <span data-from>{first.from}</span></span>
           <span data-send className="tabular block truncate text-2xl font-semibold tracking-tight text-foreground">{money(first.fromSymbol, first.send)}</span>
