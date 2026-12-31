@@ -11,6 +11,8 @@ export interface TenantTheme {
   hasCustomTheme?: boolean
   /** true = the logo was uploaded by this tenant, not inherited from the platform */
   hasOwnLogo?: boolean
+  /** Code of the client this branding belongs to, null for the platform */
+  brandCode?: string | null
 }
 
 export interface UpdateThemePayload {
@@ -72,6 +74,9 @@ export interface UpdateRolePayload {
 }
 
 const tenants = {
+  /** Public: branding for signed-out pages */
+  branding: (params: { code?: string; tenant?: string; host?: string }) =>
+    apiClient.get<{ success: boolean; data: TenantTheme }>('/tenants/branding', { params }),
   theme: () => apiClient.get<{ success: boolean; data: TenantTheme }>('/tenants/theme'),
   updateTheme: (payload: UpdateThemePayload) =>
     apiClient.put<{ success: boolean; data: TenantTheme }>('/tenants/theme', payload),

@@ -5,6 +5,8 @@ import { z } from 'zod'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSignupStatus } from '@/hooks/useSignupStatus'
 import { Button, Input, FormField } from '@/components/ui/index'
+import { BrandMark } from '@/components/ui/organisms/BrandMark'
+import { useThemeStore } from '@/stores/themeStore'
 import { useAuth } from '@/hooks/useAuth'
 
 // ─── Dev quick-login (only rendered in development) ──────────────────────────
@@ -61,14 +63,8 @@ type FormData = z.infer<typeof schema>
 
 interface Workspace { slug: string; name: string }
 
-const ArrowsIcon = () => (
-  <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-  </svg>
-)
-
 const CheckIcon = () => (
-  <svg className="h-3 w-3 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+  <svg className="h-3 w-3 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
   </svg>
 )
@@ -87,7 +83,9 @@ const STATS = [
 ]
 
 export function Login() {
-  const { data: signup } = useSignupStatus()
+  const brandCode = useThemeStore(s => s.brandCode)
+  const brandName = useThemeStore(s => s.theme?.tenantName) ?? 'RemitX'
+  const { data: signup } = useSignupStatus(brandCode ?? undefined)
   const navigate = useNavigate()
   const { login } = useAuth()
   const [serverError, setServerError] = useState('')
@@ -147,38 +145,35 @@ export function Login() {
         <div className="absolute inset-0 hero-grid pointer-events-none" />
 
         {/* Ambient glows */}
-        <div className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-blue-600/20 blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-[15%] -right-16 h-72 w-72 rounded-full bg-violet-600/20 blur-[80px] pointer-events-none" />
-        <div className="absolute top-1/2 left-1/3 h-48 w-48 rounded-full bg-indigo-500/10 blur-[60px] pointer-events-none" />
+        <div className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-primary/20 blur-[100px] pointer-events-none" />
+        <div className="absolute bottom-[15%] -right-16 h-72 w-72 rounded-full bg-secondary/20 blur-[80px] pointer-events-none" />
+        <div className="absolute top-1/2 left-1/3 h-48 w-48 rounded-full bg-primary/10 blur-[60px] pointer-events-none" />
 
         {/* Logo */}
         <div className="relative z-10 p-10">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl btn-gradient flex items-center justify-center shadow-lg shadow-blue-900/40">
-              <ArrowsIcon />
-            </div>
-            <span className="text-white font-bold text-xl tracking-tight">RemitX</span>
-          </div>
+          <BrandMark onDark />
         </div>
 
         {/* Main copy */}
         <div className="relative z-10 flex-1 flex flex-col justify-center px-12 pb-8">
-          <p className="text-blue-400 text-xs font-semibold mb-4 tracking-widest uppercase">
-            Cross-border payments platform
+          <p className="text-white/70 text-xs font-semibold mb-4 tracking-widest uppercase">
+            Cross-border payments
           </p>
           <h1 className="text-4xl xl:text-5xl font-bold text-white leading-[1.1] mb-5">
             Move money<br />
             <span className="text-gradient-brand">globally, instantly.</span>
           </h1>
           <p className="text-slate-400 text-base leading-relaxed mb-10 max-w-md">
-            The all-in-one platform trusted by modern businesses for international payments, FX management, and compliance.
+            {brandCode
+              ? `International payments, FX management and compliance with ${brandName}.`
+              : 'The all-in-one platform trusted by modern businesses for international payments, FX management, and compliance.'}
           </p>
 
           {/* Feature list */}
           <div className="flex flex-col gap-3.5 mb-12">
             {FEATURES.map(f => (
               <div key={f} className="flex items-start gap-3">
-                <div className="mt-0.5 h-5 w-5 rounded-full bg-blue-500/15 border border-blue-500/35 flex items-center justify-center flex-shrink-0">
+                <div className="mt-0.5 h-5 w-5 rounded-full bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0">
                   <CheckIcon />
                 </div>
                 <span className="text-slate-300 text-sm leading-relaxed">{f}</span>
@@ -187,16 +182,17 @@ export function Login() {
           </div>
 
           {/* Stats */}
-          <div className="flex gap-10 pt-6 border-t border-white/[0.07]">
+          {!brandCode && <div className="flex gap-10 pt-6 border-t border-white/[0.07]">
             {STATS.map(s => (
               <div key={s.label}>
                 <div className="text-xl font-bold text-white tabular">{s.value}</div>
                 <div className="text-xs text-slate-500 mt-0.5">{s.label}</div>
               </div>
             ))}
-          </div>
+          </div>}
         </div>
 
+        {!brandCode && <>
         {/* Floating payment card */}
         <div className="absolute bottom-10 right-8 w-60 glass-card p-5 rounded-2xl">
           <div className="flex items-center gap-2.5 mb-3">
@@ -228,6 +224,7 @@ export function Login() {
             <span className="text-[10px] text-emerald-400">Updated 2s ago</span>
           </div>
         </div>
+        </>}
       </div>
 
       {/* ── Right form panel ──────────────────────────────────────── */}
@@ -235,11 +232,8 @@ export function Login() {
         <div className="w-full max-w-[360px]">
 
           {/* Mobile-only logo */}
-          <div className="lg:hidden mb-8 flex items-center justify-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl btn-gradient flex items-center justify-center">
-              <ArrowsIcon />
-            </div>
-            <span className="font-bold text-xl text-foreground">RemitX</span>
+          <div className="lg:hidden mb-8 flex justify-center">
+            <BrandMark />
           </div>
 
           {choice ? (
@@ -313,7 +307,7 @@ export function Login() {
               {signup?.enabled && (
                 <p className="text-center text-sm text-muted-fg">
                   New here?{' '}
-                  <Link to="/onboard" className="text-primary hover:underline font-medium">
+                  <Link to={brandCode ? `/onboard?code=${brandCode}` : '/onboard'} className="text-primary hover:underline font-medium">
                     Create a workspace
                   </Link>
                 </p>
@@ -323,7 +317,7 @@ export function Login() {
           )}
 
           <p className="mt-10 text-center text-xs text-muted-fg/60">
-            Protected by bank-grade encryption · SOC 2 compliant
+            Protected by bank-grade encryption{!brandCode && ' · SOC 2 compliant'}
           </p>
 
           {/* ── Dev quick-login panel ── */}
@@ -397,11 +391,8 @@ export function AuthShell({ title, children }: { title: string; children: React.
     <div className="min-h-screen flex items-center justify-center bg-surface-raised px-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="inline-flex items-center gap-2.5 mb-4">
-            <div className="h-9 w-9 rounded-xl btn-gradient flex items-center justify-center shadow-lg">
-              <ArrowsIcon />
-            </div>
-            <span className="text-xl font-bold text-foreground">RemitX</span>
+          <div className="mb-4">
+            <BrandMark />
           </div>
           <p className="text-sm text-muted-fg">{title}</p>
         </div>

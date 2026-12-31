@@ -9,12 +9,13 @@ import type { LoginPayload } from '@/api/auth'
 export function useAuth() {
   const { user, isAuthenticated, setAuth, clearAuth, tenantSlug } = useAuthStore()
   const applyTheme = useThemeStore(s => s.applyTheme)
-  const clearTheme = useThemeStore(s => s.clearTheme)
   const navigate = useNavigate()
   const qc = useQueryClient()
 
   const login = async (payload: LoginPayload, slug?: string) => {
-    const { data } = await authApi.login(payload, slug)
+    // Through a client's link, only that client's workspaces are offered
+    const code = slug ? undefined : useThemeStore.getState().brandCode ?? undefined
+    const { data } = await authApi.login({ ...payload, code }, slug)
     const res = data.data
     if (res.mfaRequired) {
       return { mfaRequired: true, mfaChallengeToken: res.tempToken }
@@ -36,8 +37,6 @@ export function useAuth() {
 
   const logout = async () => {
     try { await authApi.logout() } catch { /* ignore */ }
-    // Clear theme CSS vars + Zustand state so next tenant starts clean
-    clearTheme()
     // Drop the cached theme so AppShell fetches fresh on next login
     qc.removeQueries({ queryKey: ['tenant-theme'] })
     clearAuth()

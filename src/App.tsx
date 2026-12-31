@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { RequirePermission } from '@/components/RequirePermission'
 import { AppShell } from '@/components/AppShell'
+import { PublicBranding } from '@/components/PublicBranding'
 import { SettingsLayout } from '@/layouts/SettingsLayout'
 import { AdminLayout } from '@/layouts/AdminLayout'
 import { PageSkeleton } from '@/components/PageSkeleton'
@@ -87,12 +88,14 @@ function App() {
       <BrowserRouter>
         <Routes>
           {/* Public — no lazy needed */}
-          <Route path="/login" element={<Login />} />
-          <Route path="/mfa/challenge" element={<MfaChallenge />} />
-          <Route path="/mfa/setup" element={<MfaSetup />} />
-          <Route path="/password-reset" element={<PasswordReset />} />
-          <Route path="/invite/accept" element={<InviteAccept />} />
-          <Route path="/onboard" element={<Onboard />} />
+          <Route element={<PublicBranding />}>
+            <Route path="/login" element={<Login />} />
+            <Route path="/mfa/challenge" element={<MfaChallenge />} />
+            <Route path="/mfa/setup" element={<MfaSetup />} />
+            <Route path="/password-reset" element={<PasswordReset />} />
+            <Route path="/invite/accept" element={<InviteAccept />} />
+            <Route path="/onboard" element={<Onboard />} />
+          </Route>
           <Route path="/design-system" element={page(<DesignSystem />)} />
 
           {/* Protected — all lazy with per-page error isolation */}

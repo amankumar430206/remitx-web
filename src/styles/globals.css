@@ -224,7 +224,9 @@
 
   /* ── Hero gradient (login left panel) ────────────── */
   .hero-gradient {
-    background: linear-gradient(140deg, #080e1d 0%, #111827 35%, #1a1040 70%, #0d1b3e 100%);
+    background: linear-gradient(140deg, #080e1d 0%, #111827 35%,
+      color-mix(in srgb, var(--color-secondary) 22%, #0b1020) 70%,
+      color-mix(in srgb, var(--color-primary) 28%, #0b1020) 100%);
   }
 
   .hero-grid {
@@ -240,13 +242,15 @@
     color: #ffffff;
   }
   .btn-gradient:hover {
-    background: linear-gradient(135deg, var(--color-primary-hover) 0%, #6d28d9 100%);
+    background: linear-gradient(135deg, var(--color-primary-hover) 0%, var(--color-secondary-hover, var(--color-secondary)) 100%);
     opacity: 1;
   }
 
   /* ── Text gradient ───────────────────────────────── */
   .text-gradient-brand {
-    background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+    background: linear-gradient(135deg,
+      color-mix(in srgb, var(--color-primary) 55%, white) 0%,
+      color-mix(in srgb, var(--color-secondary) 55%, white) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;

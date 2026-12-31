@@ -8,6 +8,8 @@ import { useAuthStore } from "@/stores/authStore";
 import authApi from "@/api/auth";
 import kycApi from "@/api/kyc";
 import { useSignupStatus } from "@/hooks/useSignupStatus";
+import { BrandMark } from "@/components/ui/organisms/BrandMark";
+import { useThemeStore } from "@/stores/themeStore";
 import { getApiError } from "@/lib/apiError";
 import { cn, toSlug } from "@/lib/utils";
 
@@ -98,7 +100,7 @@ function StepIndicator({ steps, current }: { steps: string[]; current: number })
 const HERO_CONTENT = {
   company: {
     icon: (
-      <svg className="w-8 h-8 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="w-8 h-8 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -118,7 +120,7 @@ const HERO_CONTENT = {
   },
   personal: {
     icon: (
-      <svg className="w-8 h-8 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="w-8 h-8 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -138,7 +140,7 @@ const HERO_CONTENT = {
   },
   password: {
     icon: (
-      <svg className="w-8 h-8 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="w-8 h-8 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -158,7 +160,7 @@ const HERO_CONTENT = {
   },
   documents: {
     icon: (
-      <svg className="w-8 h-8 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="w-8 h-8 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -178,7 +180,7 @@ const HERO_CONTENT = {
   },
   review: {
     icon: (
-      <svg className="w-8 h-8 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="w-8 h-8 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -198,7 +200,7 @@ const HERO_CONTENT = {
   },
   email: {
     icon: (
-      <svg className="w-8 h-8 text-indigo-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <svg className="w-8 h-8 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -239,6 +241,7 @@ const HERO_CONTENT = {
 
 function HeroPanel({ stepKey }: { stepKey: keyof typeof HERO_CONTENT }) {
   const content = HERO_CONTENT[stepKey];
+  const branded = useThemeStore((s) => !!s.brandCode);
   return (
     <div className="hidden lg:flex lg:w-[45%] relative overflow-hidden flex-col bg-gradient-to-br from-[#060c1f] via-[#0d1635] to-[#060c1f]">
       {/* Grid overlay */}
@@ -252,24 +255,12 @@ function HeroPanel({ stepKey }: { stepKey: keyof typeof HERO_CONTENT }) {
       />
 
       {/* Ambient glows */}
-      <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-indigo-600/15 blur-[80px] pointer-events-none" />
-      <div className="absolute bottom-[20%] -right-12 w-56 h-56 rounded-full bg-violet-600/15 blur-[70px] pointer-events-none" />
+      <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-primary/15 blur-[80px] pointer-events-none" />
+      <div className="absolute bottom-[20%] -right-12 w-56 h-56 rounded-full bg-secondary/15 blur-[70px] pointer-events-none" />
 
       {/* Logo */}
       <div className="relative z-10 p-10">
-        <div className="flex items-center gap-2.5">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg">
-            <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
-              />
-            </svg>
-          </div>
-          <span className="text-white font-bold text-xl tracking-tight">RemitX</span>
-        </div>
+        <BrandMark onDark />
       </div>
 
       {/* Main content */}
@@ -285,8 +276,8 @@ function HeroPanel({ stepKey }: { stepKey: keyof typeof HERO_CONTENT }) {
         <div className="flex flex-col gap-3.5">
           {content.items.map((item) => (
             <div key={item} className="flex items-start gap-3">
-              <div className="mt-0.5 w-5 h-5 rounded-full bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center shrink-0">
-                <svg className="w-3 h-3 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <div className="mt-0.5 w-5 h-5 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+                <svg className="w-3 h-3 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
                 </svg>
               </div>
@@ -296,8 +287,7 @@ function HeroPanel({ stepKey }: { stepKey: keyof typeof HERO_CONTENT }) {
         </div>
       </div>
 
-      {/* Bottom badge */}
-      <div className="relative z-10 px-12 pb-10">
+      {!branded && <div className="relative z-10 px-12 pb-10">
         <div className="flex items-center gap-2 text-xs text-slate-600">
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path
@@ -309,7 +299,7 @@ function HeroPanel({ stepKey }: { stepKey: keyof typeof HERO_CONTENT }) {
           </svg>
           Bank-grade encryption · SOC 2 compliant · GDPR ready
         </div>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -813,6 +803,7 @@ function StepReview({
 }) {
   const fullName = [wizardData.firstName, wizardData.lastName].filter(Boolean).join(" ") || "—";
 
+  const brandName = useThemeStore((s) => s.theme?.tenantName) ?? "RemitX";
   return (
     <div className="flex flex-col gap-3">
       {/* Company card — public mode only */}
@@ -847,7 +838,7 @@ function StepReview({
 
       {/* Terms note */}
       <p className="text-xs text-muted-fg text-center px-2 leading-relaxed">
-        By confirming you agree to RemitX's{" "}
+        By confirming you agree to {brandName}'s{" "}
         <a href="#" className="text-primary hover:underline">Terms of Service</a>{" "}
         and{" "}
         <a href="#" className="text-primary hover:underline">Privacy Policy</a>.
@@ -1156,6 +1147,7 @@ function StepComplete({ name }: { name: string }) {
     { label: "Invite your team", href: "/settings/users", icon: "🤝" },
   ];
 
+  const brandName = useThemeStore((s) => s.theme?.tenantName) ?? "RemitX";
   return (
     <div className="flex flex-col items-center text-center gap-6">
       {/* Celebration icon */}
@@ -1168,7 +1160,7 @@ function StepComplete({ name }: { name: string }) {
       <div>
         <h3 className="text-2xl font-bold text-foreground">Welcome, {name}!</h3>
         <p className="text-muted-fg text-sm mt-1.5 max-w-xs mx-auto">
-          Your RemitX account is ready. Here are a few things to get you started.
+          Your {brandName} account is ready. Here are a few things to get you started.
         </p>
       </div>
 
@@ -1216,7 +1208,10 @@ export function Onboard() {
   // Invite mode: pre-fetch the invited user's email to display it
   const [inviteeEmail] = useState<string>("");
 
-  const { data: signup } = useSignupStatus();
+  // A code in the link wins, so that a wrong one reads as closed, not as ordinary signup
+  const rememberedCode = useThemeStore((s) => s.brandCode);
+  const code = searchParams.get("code")?.trim().toLowerCase() ?? rememberedCode ?? undefined;
+  const { data: signup } = useSignupStatus(code || undefined);
 
   // Accumulated wizard data
   const [wizardData, setWizardData] = useState<Partial<WizardData>>({});
@@ -1287,6 +1282,7 @@ export function Onboard() {
           firstName: wizardData.firstName!,
           lastName: wizardData.lastName!,
           phone: wizardData.phone,
+          code: code || undefined,
         });
       }
       setStep((s) => s + 1);
@@ -1320,6 +1316,7 @@ export function Onboard() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-surface p-8">
         <div className="max-w-[400px] text-center">
+          <div className="mb-6"><BrandMark /></div>
           <h2 className="text-2xl font-bold text-foreground">Signup is closed</h2>
           <p className="mt-2 text-sm text-muted-fg">Ask your administrator for an invite link.</p>
           <Link to="/login" className="mt-6 inline-block text-sm font-medium text-primary hover:underline">
@@ -1339,18 +1336,8 @@ export function Onboard() {
       <div className="flex-1 flex items-center justify-center bg-surface p-8 lg:p-12 overflow-y-auto">
         <div className="w-full max-w-[400px]">
           {/* Mobile logo */}
-          <div className="lg:hidden mb-8 flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center">
-              <svg className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
-                />
-              </svg>
-            </div>
-            <span className="font-bold text-xl text-foreground">RemitX</span>
+          <div className="lg:hidden mb-8">
+            <BrandMark />
           </div>
 
           {/* Step indicator — hidden on complete step */}

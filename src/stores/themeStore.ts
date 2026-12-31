@@ -4,9 +4,10 @@ import type { TenantTheme } from '@/api/tenants'
 
 interface ThemeState {
   theme: TenantTheme | null
+  /** Client code remembered for the signed-out pages */
+  brandCode: string | null
   setTheme: (theme: TenantTheme) => void
-  applyTheme: (theme: TenantTheme) => void
-  clearTheme: () => void
+  applyTheme: (theme: TenantTheme, options?: { keepCode?: boolean }) => void
 }
 
 function hexToRgb(hex: string) {
@@ -54,28 +55,17 @@ export const useThemeStore = create<ThemeState>()(
 
       setTheme: (theme) => set({ theme }),
 
-      applyTheme: (theme) => {
-        applyCssVars(theme)
-        set({ theme })
-      },
+      brandCode: null,
 
-      // Called on logout — resets CSS vars to stylesheet defaults so the next
-      // tenant's theme loads clean with no stale colours.
-      clearTheme: () => {
-        const root = document.documentElement
-        root.style.removeProperty('--color-primary')
-        root.style.removeProperty('--color-primary-hover')
-        root.style.removeProperty('--color-primary-subtle')
-        root.style.removeProperty('--color-primary-subtle-border')
-        root.style.removeProperty('--color-secondary')
-        root.style.removeProperty('--color-secondary-hover')
-        root.style.removeProperty('--font-sans')
-        set({ theme: null })
+      // Stays applied after logout, so the signed-out pages keep the same brand
+      applyTheme: (theme, options) => {
+        applyCssVars(theme)
+        set(options?.keepCode ? { theme } : { theme, brandCode: theme.brandCode ?? null })
       },
     }),
     {
       name: 'tenant-theme',
-      partialize: (s) => ({ theme: s.theme }),
+      partialize: (s) => ({ theme: s.theme, brandCode: s.brandCode }),
       onRehydrateStorage: () => (state) => {
         if (state?.theme) applyCssVars(state.theme)
       },

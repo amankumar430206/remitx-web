@@ -33,9 +33,9 @@ export function InviteLinkPanel({ invite, onDone }: { invite: Invite; onDone: ()
   }
 
   const email = () => {
-    const subject = encodeURIComponent("You're invited to RemitX")
+    const subject = encodeURIComponent("You're invited")
     const body = encodeURIComponent(
-      `Hi,\n\nYou've been invited to join RemitX.\n\nClick the link below to activate your account:\n${url}\n\nThis link expires in 72 hours.\n\nBest regards,\nRemitX Team`,
+      `Hi,\n\nYou've been invited to create your account.\n\nClick the link below to activate your account:\n${url}\n\nThis link expires in 72 hours.`,
     )
     window.open(`mailto:${invite.email}?subject=${subject}&body=${body}`, '_self')
   }
