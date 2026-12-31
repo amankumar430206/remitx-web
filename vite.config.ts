@@ -14,53 +14,12 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icon-192.svg', 'icon-512.svg'],
 
-      manifest: {
-        name: 'RemitX',
-        short_name: 'RemitX',
-        description: 'Cross-border payments platform',
-        theme_color: '#3b82f6',
-        background_color: '#0f172a',
-        display: 'standalone',
-        orientation: 'portrait-primary',
-        scope: '/',
-        start_url: '/dashboard',
-        icons: [
-          {
-            src: '/icon-192.svg',
-            sizes: '192x192',
-            type: 'image/svg+xml',
-            purpose: 'any maskable',
-          },
-          {
-            src: '/icon-512.svg',
-            sizes: '512x512',
-            type: 'image/svg+xml',
-            purpose: 'any maskable',
-          },
-        ],
-        shortcuts: [
-          {
-            name: 'Dashboard',
-            url: '/dashboard',
-            description: 'Go to dashboard',
-          },
-          {
-            name: 'Send Payment',
-            url: '/payments/new',
-            description: 'Send a new payment',
-          },
-          {
-            name: 'Payments',
-            url: '/payments',
-            description: 'View all payments',
-          },
-        ],
-      },
+      manifest: false,
 
       workbox: {
         // Cache the app shell (HTML) with network-first
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api/],
+        navigateFallbackDenylist: [/^\/api/, /pwa-manifest/],
 
         runtimeCaching: [
           // API responses — network-first, fallback to cache

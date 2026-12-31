@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { TenantTheme } from '@/api/tenants'
+import { updatePwaManifest, updatePwaMetaTags } from '@/lib/pwa'
 
 interface ThemeState {
   theme: TenantTheme | null
@@ -53,6 +54,7 @@ function applyCssVars(theme: TenantTheme) {
   if (theme.fontFamily) {
     root.style.setProperty('--font-sans', fontStack(theme.fontFamily))
   }
+  updatePwaMetaTags(theme)
 }
 
 export const useThemeStore = create<ThemeState>()(
@@ -67,14 +69,19 @@ export const useThemeStore = create<ThemeState>()(
       // Stays applied after logout, so the signed-out pages keep the same brand
       applyTheme: (theme, options) => {
         applyCssVars(theme)
-        set(options?.keepCode ? { theme } : { theme, brandCode: theme.brandCode ?? null })
+        const code = options?.keepCode ? undefined : (theme.brandCode ?? null)
+        set(options?.keepCode ? { theme } : { theme, brandCode: code })
+        updatePwaManifest(theme, code ?? null)
       },
     }),
     {
       name: 'tenant-theme',
       partialize: (s) => ({ theme: s.theme, brandCode: s.brandCode }),
       onRehydrateStorage: () => (state) => {
-        if (state?.theme) applyCssVars(state.theme)
+        if (state?.theme) {
+          applyCssVars(state.theme)
+          updatePwaManifest(state.theme, state.brandCode ?? null)
+        }
       },
     }
   )
