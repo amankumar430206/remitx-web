@@ -322,6 +322,8 @@ function RateCard({
 function CurrencyConverter({
   rates,
   currencies,
+  fromCurrencies,
+  toCurrencies,
   calcFrom,
   calcTo,
   calcAmount,
@@ -343,6 +345,8 @@ function CurrencyConverter({
 }: {
   rates: FxRate[]
   currencies: string[]
+  fromCurrencies: string[]
+  toCurrencies: string[]
   calcFrom: string
   calcTo: string
   calcAmount: string
@@ -366,10 +370,11 @@ function CurrencyConverter({
   lockRateLoading: boolean
 }) {
   const handleSwap = useCallback(() => {
+    if (!fromCurrencies.includes(calcTo)) return
     const f = calcFrom
     setCalcFrom(calcTo)
     setCalcTo(f)
-  }, [calcFrom, calcTo, setCalcFrom, setCalcTo])
+  }, [calcFrom, calcTo, setCalcFrom, setCalcTo, fromCurrencies])
 
   return (
     <div className="rounded-xl border border-border bg-surface overflow-hidden card-shadow">
@@ -393,7 +398,7 @@ function CurrencyConverter({
                   onChange={e => setCalcFrom(e.target.value)}
                   className="h-10 rounded-lg border border-border bg-surface pl-7 pr-6 text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer"
                 >
-                  {currencies.map(c => (
+                  {fromCurrencies.map(c => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
@@ -435,7 +440,7 @@ function CurrencyConverter({
                   onChange={e => setCalcTo(e.target.value)}
                   className="h-10 rounded-lg border border-border bg-surface pl-7 pr-6 text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary appearance-none cursor-pointer"
                 >
-                  {currencies.filter(c => c !== calcFrom).map(c => (
+                  {toCurrencies.map(c => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
@@ -1012,14 +1017,33 @@ export function FxRates() {
     return [...new Set(all)].sort()
   }, [rates])
 
-  const currenciesKey = currencies.join(',')
+  const fromCurrencies = useMemo(() => {
+    const srcs = new Set(rates.map(r => r.from))
+    return [...srcs].sort()
+  }, [rates])
+
+  const toCurrencies = useMemo(() => {
+    if (!calcFrom) return currencies
+    const dests = rates.filter(r => r.from === calcFrom).map(r => r.to)
+    return [...new Set(dests)].sort()
+  }, [rates, calcFrom, currencies])
+
+  const currenciesKey = fromCurrencies.join(',')
   useEffect(() => {
-    if (currencies.length >= 2 && !calcFrom) {
-      setCalcFrom(currencies[0])
-      setCalcTo(currencies[1])
+    if (fromCurrencies.length >= 1 && !calcFrom) {
+      const defaultFrom = fromCurrencies.includes('USD') ? 'USD' : fromCurrencies[0]
+      setCalcFrom(defaultFrom)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currenciesKey])
+
+  useEffect(() => {
+    if (!calcFrom) return
+    const validTos = rates.filter(r => r.from === calcFrom).map(r => r.to)
+    if (validTos.length && !validTos.includes(calcTo)) {
+      setCalcTo(validTos[0])
+    }
+  }, [calcFrom, rates, calcTo])
 
   const calcRate = useMemo(
     () => rates.find(r => r.from === calcFrom && r.to === calcTo),
@@ -1052,8 +1076,19 @@ export function FxRates() {
 
   const canPayNow = !!calcFrom && !!calcTo && parseFloat(calcAmount) > 0
 
-  // ── Locked FX Codes ──
-  const [lockedQuotes, setLockedQuotes] = useState<LockedQuote[]>([])
+  // ── Locked FX Codes (persisted in localStorage) ──
+  const [lockedQuotes, setLockedQuotes] = useState<LockedQuote[]>(() => {
+    try {
+      const stored = localStorage.getItem('remitx:locked-quotes')
+      if (!stored) return []
+      const parsed: LockedQuote[] = JSON.parse(stored)
+      return parsed.filter(q => new Date(q.expiresAt).getTime() > Date.now())
+    } catch { return [] }
+  })
+
+  useEffect(() => {
+    localStorage.setItem('remitx:locked-quotes', JSON.stringify(lockedQuotes))
+  }, [lockedQuotes])
 
   const { mutate: lockRate, isPending: lockRateLoading } = useMutation({
     mutationFn: () => fxApi.quote(calcFrom, calcTo, calcAmount, zoqqOpts),
@@ -1152,6 +1187,8 @@ export function FxRates() {
           <CurrencyConverter
             rates={rates}
             currencies={currencies}
+            fromCurrencies={fromCurrencies}
+            toCurrencies={toCurrencies}
             calcFrom={calcFrom}
             calcTo={calcTo}
             calcAmount={calcAmount}

@@ -5,6 +5,7 @@ import { SmartFilterBar } from '@/components/ui/organisms/SmartFilterBar'
 import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
 import { Drawer } from '@/components/ui/molecules/Drawer'
 import { DocumentRow } from '@/components/ui/molecules/DocumentRow'
+import { Pagination } from '@/components/ui/atoms/Pagination'
 import { Badge } from '@/components/ui/atoms/Badge'
 import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
@@ -16,9 +17,12 @@ import adminApi from '@/api/admin'
 import type { KycQueueItem } from '@/api/admin'
 import type { Column } from '@/components/ui/organisms/DataTable'
 
+const PAGE_SIZE = 20
+
 export function KycQueue() {
   const tenantId = useAuthStore(s => s.user?.tenant_id ?? '')
   const [search, setSearch]           = useState('')
+  const [page, setPage]               = useState(1)
   const [drawerRow, setDrawerRow]         = useState<KycQueueItem | null>(null)
   const [approveTarget, setApproveTarget] = useState<KycQueueItem | null>(null)
   const [rejectTarget, setRejectTarget]   = useState<KycQueueItem | null>(null)
@@ -27,7 +31,7 @@ export function KycQueue() {
 
   const { data, isLoading } = useKycQueue()
 
-  const filtered = (data ?? []).filter(row => {
+  const allFiltered = (data ?? []).filter(row => {
     if (!search) return true
     const q = search.toLowerCase()
     return (
@@ -35,6 +39,8 @@ export function KycQueue() {
       [row.first_name, row.last_name].join(' ').toLowerCase().includes(q)
     )
   })
+  const totalPages = Math.ceil(allFiltered.length / PAGE_SIZE)
+  const filtered = allFiltered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
   const approveMutation = useApproveKyc()
   const rejectMutation = useRejectKyc()
 
@@ -103,7 +109,7 @@ export function KycQueue() {
 
       <SmartFilterBar
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={v => { setSearch(v); setPage(1) }}
         searchPlaceholder="Search by name or email…"
       />
 
@@ -117,6 +123,7 @@ export function KycQueue() {
           emptyTitle="Queue is empty"
           emptyDescription="No KYC applications awaiting review."
         />
+        <Pagination page={page} totalPages={totalPages} total={allFiltered.length} pageSize={PAGE_SIZE} onChange={setPage} />
       </ContentCard>
 
       {/* Document review drawer */}

@@ -45,7 +45,7 @@ export function PageLayout({ navItems, user, onLogout, logo, logoUrl, tenantName
           <MobileNav navItems={navItems} user={user} onLogout={onLogout} logo={logo} logoUrl={logoUrl} tenantName={tenantName} />
           <TopBar user={user} tenantName={tenantName} onLogout={onLogout} />
           <main className={cn('flex-1 px-4 md:px-6 lg:px-8 pt-6 pb-[calc(var(--bottom-nav-height)+1.5rem)] md:pb-6 w-full', className)}>
-            <div className="mx-auto w-full max-w-5xl">{children}</div>
+            <div className="mx-auto w-full max-w-6xl">{children}</div>
           </main>
         </div>
         <BackToTop />

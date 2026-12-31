@@ -41,14 +41,8 @@ export function TopBar({ user, tenantName, onLogout }: TopBarProps) {
   return (
     <header className="hidden md:flex h-16 items-center nav-glass px-5 gap-4 shrink-0">
 
-      {/* Tenant badge */}
-      {tenantName && (
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-muted-fg">Workspace</span>
-          <span className="text-xs font-semibold text-foreground bg-surface-overlay border border-border px-2 py-0.5 rounded-md">
-            {tenantName}
-          </span>
-        </div>
+      {user?.name && (
+        <span className="text-sm font-semibold text-foreground truncate max-w-[200px]">{user.name}</span>
       )}
 
       <div className="flex-1" />

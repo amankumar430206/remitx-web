@@ -14,7 +14,9 @@ export async function downloadStatementFile(accountId: string, from: string, to:
   const url = URL.createObjectURL(new Blob([res.data]))
   const link = document.createElement('a')
   link.href = url
-  link.download = `statement-${accountId}.${format}`
+  const today = new Date()
+  const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+  link.download = `statement-${accountId}-${dateStr}.${format}`
   link.click()
   URL.revokeObjectURL(url)
 }

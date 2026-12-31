@@ -153,10 +153,10 @@ export function PaymentCorridorMap({ className = '' }: { className?: string }) {
       svg.append('g').selectAll('path')
         .data((countries as GeoJSON.FeatureCollection).features)
         .join('path')
-        .attr('fill', d => ACTIVE_ISO.has(+(d as GeoJSON.Feature).id!) ? '#0e2d45' : '#0a1e2e')
+        .attr('fill', (d: unknown) => ACTIVE_ISO.has(+(d as GeoJSON.Feature).id!) ? '#0e2d45' : '#0a1e2e')
         .attr('stroke', '#132d42').attr('stroke-width', 0.4).attr('d', pathGen as never)
 
-      svg.append('path').datum(borders as d3.GeoPermissibleObjects)
+      svg.append('path').datum(borders as GeoJSON.MultiLineString)
         .attr('fill', 'none').attr('stroke', '#0e2d45').attr('stroke-width', 0.4).attr('d', pathGen)
 
       const corridorData: CorridorRenderData[] = CORRIDORS.map(c => {
@@ -174,17 +174,17 @@ export function PaymentCorridorMap({ className = '' }: { className?: string }) {
       corDataRef.current = corridorData
 
       const corPaths = svg.append('g').selectAll('path').data(corridorData).join('path')
-        .attr('d', d => d.d).attr('fill', 'none')
-        .attr('stroke', d => d.color).attr('stroke-width', d => d.weight)
+        .attr('d', (d: CorridorRenderData) => d.d).attr('fill', 'none')
+        .attr('stroke', (d: CorridorRenderData) => d.color).attr('stroke-width', (d: CorridorRenderData) => d.weight)
         .attr('stroke-linecap', 'round').attr('opacity', 0.35)
         .style('cursor', 'pointer')
-        .on('mouseenter', function (_event, d) {
+        .on('mouseenter', function (this: SVGPathElement, _event: MouseEvent, d: CorridorRenderData) {
           corPaths.attr('opacity', 0.06)
           d3.select(this).attr('opacity', 1).attr('stroke-width', d.weight + 2)
           setTooltip(d)
         })
         .on('mouseleave', function () {
-          corPaths.attr('opacity', 0.35).attr('stroke-width', d => d.weight)
+          corPaths.attr('opacity', 0.35).attr('stroke-width', (d: CorridorRenderData) => d.weight)
           setTooltip(null)
         })
 
@@ -201,7 +201,7 @@ export function PaymentCorridorMap({ className = '' }: { className?: string }) {
             .attr('fill', 'none').attr('stroke', cd.color).attr('stroke-width', 0.7).attr('opacity', 0.5)
             .transition().duration(2200).ease(d3.easeQuadOut)
             .attr('r', r * 2.2).attr('opacity', 0)
-            .on('end', function () { d3.select(this).remove() })
+            .on('end', function (this: SVGCircleElement) { d3.select(this).remove() })
         }
         setTimeout(doPing, i * 200)
         return setInterval(doPing, 2000 + i * 180)

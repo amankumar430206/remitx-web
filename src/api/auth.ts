@@ -8,7 +8,7 @@ export interface LoginResponse {
   mfaRequired?: boolean
   tempToken?: string
   tenantSlug: string
-  user: { id: string; email: string; name: string; role: string }
+  user: AuthUser
 }
 
 export interface MfaSetupResponse { secret: string; qrUri: string; backupCodes: string[] }

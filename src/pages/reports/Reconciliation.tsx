@@ -4,6 +4,7 @@ import { SmartFilterBar } from '@/components/ui/organisms/SmartFilterBar'
 import type { ActiveFilterChip } from '@/components/ui/organisms/SmartFilterBar'
 import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { EmptyState } from '@/components/ui/molecules/EmptyState'
+import { Pagination } from '@/components/ui/atoms/Pagination'
 import { Badge } from '@/components/ui/atoms/Badge'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useReconciliation } from '@/hooks/useReports'
@@ -36,13 +37,16 @@ function fmtDate(d: Date) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
+const PAGE_SIZE = 20
+
 export function Reconciliation() {
   const [preset, setPreset]       = useState<Preset>('30d')
   const [dateRange, setDateRange] = useState<DateRange>(() => presetToRange('30d'))
+  const [page, setPage]           = useState(1)
 
-  const handlePreset = (p: Preset) => { setPreset(p); setDateRange(presetToRange(p)) }
+  const handlePreset = (p: Preset) => { setPreset(p); setDateRange(presetToRange(p)); setPage(1) }
   const handleCustomRange = (range: DateRange) => {
-    if (range.startDate) { setPreset('custom'); setDateRange(range) }
+    if (range.startDate) { setPreset('custom'); setDateRange(range); setPage(1) }
   }
   const clearAll = () => handlePreset('30d')
 
@@ -104,7 +108,7 @@ export function Reconciliation() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map(row => {
+                {rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map(row => {
                   const exceptionCount = Array.isArray(row.exceptions) ? row.exceptions.length : 0
                   return (
                     <tr
@@ -144,6 +148,7 @@ export function Reconciliation() {
               </tbody>
             </table>
           </div>
+          <Pagination page={page} totalPages={Math.ceil(rows.length / PAGE_SIZE)} total={rows.length} pageSize={PAGE_SIZE} onChange={setPage} />
         </ContentCard>
       )}
     </div>

@@ -17,12 +17,15 @@ export function updatePwaManifest(theme: TenantTheme | null, brandCode: string |
 // Set the manifest URL immediately from the page's URL (before the theme store rehydrates)
 if (typeof window !== 'undefined') {
   const urlCode = new URLSearchParams(window.location.search).get('code')
-  const saved = (() => {
-    try { return JSON.parse(localStorage.getItem('tenant-theme') ?? '{}')?.state?.brandCode }
+  const savedState = (() => {
+    try { return JSON.parse(localStorage.getItem('tenant-theme') ?? '{}')?.state }
     catch { return null }
   })()
   const link = document.querySelector<HTMLLinkElement>('link[rel="manifest"]')
-  if (link) link.href = buildManifestUrl(urlCode || saved || null)
+  if (link) link.href = buildManifestUrl(urlCode || savedState?.brandCode || null)
+
+  const cachedName = savedState?.theme?.tenantName
+  if (cachedName) document.title = cachedName
 }
 
 export function updatePwaMetaTags(theme: TenantTheme | null) {

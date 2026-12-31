@@ -60,7 +60,7 @@ export function MobileNav({ logo, logoUrl, navItems, user, onLogout, tenantName 
                 <div className="h-7 w-7 rounded-lg btn-gradient flex items-center justify-center">
                   <ArrowsIcon />
                 </div>
-                <span className="font-bold text-nav-fg-active text-base tracking-tight">RemitX</span>
+                <span className="font-bold text-nav-fg-active text-base tracking-tight">{tenantName ?? 'Payments'}</span>
               </div>
             )}
           />

@@ -380,7 +380,7 @@ const admin = {
     update: (tenantId: string, corridors: Array<{ sourceCurrency: string; destCurrency?: string; providerName: string; priority?: number }>) =>
       apiClient.put<{ success: boolean; data: { corridors: CorridorConfig[]; defaultProviderName: string | null } }>(`/admin/tenants/${tenantId}/provider-config`, { corridors }),
 
-    addCorridor: (tenantId: string, corridor: { sourceCurrency: string; destCurrency?: string | null; providerName: string; priority?: number }) =>
+    addCorridor: (tenantId: string, corridor: { sourceCurrency: string | null; destCurrency?: string | null; providerName: string; priority?: number }) =>
       apiClient.post<{ success: boolean; data: CorridorConfig }>(`/admin/tenants/${tenantId}/provider-config`, corridor),
 
     deleteCorridor: (tenantId: string, corridorId: string) =>

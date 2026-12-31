@@ -111,7 +111,7 @@ export function TopNav({ logo, logoUrl, navItems, user, onLogout, tenantName }: 
                   <div className="flex h-7 w-7 items-center justify-center rounded-lg btn-gradient shadow-md shadow-blue-900/50">
                     <ArrowsIcon cls="h-4 w-4" />
                   </div>
-                  <span className="text-base font-bold tracking-tight text-nav-fg-active">RemitX</span>
+                  <span className="text-base font-bold tracking-tight text-nav-fg-active">{tenantName ?? 'Payments'}</span>
                 </div>
               )}
             />

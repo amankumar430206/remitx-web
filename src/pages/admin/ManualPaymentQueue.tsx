@@ -8,6 +8,7 @@ import { StatusBadge } from '@/components/ui/molecules/StatusBadge'
 import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
 import { Textarea } from '@/components/ui/atoms/Textarea'
+import { CopyText } from '@/components/ui/atoms/CopyText'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useManualPaymentQueue, useProcessManualPayment, useFailManualPayment } from '@/hooks/useAdmin'
 import type { ManualPaymentQueueItem } from '@/api/admin'
@@ -30,17 +31,23 @@ export function ManualPaymentQueue() {
   const failMutation = useFailManualPayment()
 
   const columns: Column<ManualPaymentQueueItem>[] = [
-    { key: 'reference', header: 'Reference', render: row => <span className="font-mono text-xs">{row.reference}</span> },
+    { key: 'reference', header: 'Reference', render: row => (
+      <CopyText value={row.reference}>
+        <span className="font-mono text-xs">{row.reference}</span>
+      </CopyText>
+    ) },
     {
       key: 'source_amount',
       header: 'Amount',
       render: row => (
-        <span className="font-medium">
-          {Number(row.source_amount).toLocaleString()} {row.source_currency}
-          {row.dest_currency !== row.source_currency && (
-            <span className="text-muted-fg text-xs ml-1">→ {row.dest_currency}</span>
-          )}
-        </span>
+        <CopyText value={`${row.source_amount} ${row.source_currency}`}>
+          <span className="font-medium">
+            {Number(row.source_amount).toLocaleString()} {row.source_currency}
+            {row.dest_currency !== row.source_currency && (
+              <span className="text-muted-fg text-xs ml-1">→ {row.dest_currency}</span>
+            )}
+          </span>
+        </CopyText>
       ),
     },
     {

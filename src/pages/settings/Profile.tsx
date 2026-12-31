@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useAuthStore } from '@/stores/authStore'
+import { useThemeStore } from '@/stores/themeStore'
 import { useUpdateProfile, useChangePassword } from '@/hooks/useUsers'
 import { getApiError } from '@/lib/apiError'
 
@@ -30,6 +31,7 @@ type PasswordValues = z.infer<typeof passwordSchema>
 
 export function Profile() {
   const user = useAuthStore(s => s.user)
+  const tenantName = useThemeStore(s => s.theme?.tenantName)
   const updateProfile = useUpdateProfile()
   const changePassword = useChangePassword()
 
@@ -67,6 +69,18 @@ export function Profile() {
       <PageHeader title="Profile" description="Your personal details and password." breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'Profile' }]} />
 
       <ContentCard>
+        <div className="flex flex-col gap-4 pb-5 mb-5 border-b border-border">
+          <h3 className="text-sm font-semibold text-foreground">Workspace</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <FormField label="Workspace" htmlFor="workspace">
+              <Input id="workspace" value={tenantName ?? '—'} disabled className="opacity-60" />
+            </FormField>
+            <FormField label="Role" htmlFor="role">
+              <Input id="role" value={user?.role?.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()) ?? '—'} disabled className="opacity-60" />
+            </FormField>
+          </div>
+        </div>
+
         <form onSubmit={handleProfile(onProfileSave)}>
           <div className="flex flex-col gap-4">
             <h3 className="text-sm font-semibold text-foreground">Personal information</h3>

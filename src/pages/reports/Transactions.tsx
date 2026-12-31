@@ -13,6 +13,7 @@ import { useAdminTenants } from '@/hooks/useAdmin'
 import { useAuthStore } from '@/stores/authStore'
 import { useDebounce } from '@/hooks/useDebounce'
 import reportsApi from '@/api/reports'
+import { CopyText } from '@/components/ui/atoms/CopyText'
 import { toLocalDateStr } from '@/lib/utils'
 import type { DateRange } from '@/components/ui/molecules/DateRangePicker'
 import type { Column } from '@/components/ui/organisms/DataTable'
@@ -70,9 +71,11 @@ const columns: Column<TransactionRow>[] = [
     key: 'reference',
     header: 'Reference',
     render: row => (
-      <span className="font-mono text-xs font-semibold text-foreground tracking-wide">
-        {row.reference ?? '—'}
-      </span>
+      <CopyText value={row.reference ?? ''}>
+        <span className="font-mono text-xs font-semibold text-foreground tracking-wide">
+          {row.reference ?? '—'}
+        </span>
+      </CopyText>
     ),
   },
   {
@@ -93,12 +96,14 @@ const columns: Column<TransactionRow>[] = [
     key: 'beneficiary_id',
     header: 'Beneficiary',
     render: row => row.beneficiary_name ? (
-      <div className="flex flex-col gap-0.5">
-        <span className="text-sm font-medium text-foreground">{row.beneficiary_name}</span>
-        {row.beneficiary_country && (
-          <span className="text-[10px] text-muted-fg uppercase tracking-wide">{row.beneficiary_country}</span>
-        )}
-      </div>
+      <CopyText value={row.beneficiary_name}>
+        <div className="flex flex-col gap-0.5">
+          <span className="text-sm font-medium text-foreground">{row.beneficiary_name}</span>
+          {row.beneficiary_country && (
+            <span className="text-[10px] text-muted-fg uppercase tracking-wide">{row.beneficiary_country}</span>
+          )}
+        </div>
+      </CopyText>
     ) : (
       <span className="text-xs text-muted-fg">—</span>
     ),
@@ -106,12 +111,20 @@ const columns: Column<TransactionRow>[] = [
   {
     key: 'source_amount',
     header: 'You sent',
-    render: row => <AmountDisplay amount={row.source_amount} currency={row.source_currency} negative />,
+    render: row => (
+      <CopyText value={`${row.source_amount} ${row.source_currency}`}>
+        <AmountDisplay amount={row.source_amount} currency={row.source_currency} negative />
+      </CopyText>
+    ),
   },
   {
     key: 'dest_amount',
     header: 'Recipient got',
-    render: row => <AmountDisplay amount={row.dest_amount} currency={row.dest_currency} positive />,
+    render: row => (
+      <CopyText value={`${row.dest_amount} ${row.dest_currency}`}>
+        <AmountDisplay amount={row.dest_amount} currency={row.dest_currency} positive />
+      </CopyText>
+    ),
   },
   {
     key: 'exchange_rate',
@@ -246,7 +259,9 @@ export function Transactions() {
       const url = window.URL.createObjectURL(new Blob([res.data as BlobPart]))
       const a = document.createElement('a')
       a.href = url
-      a.download = `transactions.${format}`
+      const today = new Date()
+      const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+      a.download = `transactions-${dateStr}.${format}`
       a.click()
       window.URL.revokeObjectURL(url)
     } finally {

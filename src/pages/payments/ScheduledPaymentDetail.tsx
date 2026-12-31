@@ -57,7 +57,7 @@ function ActionPanel({ schedule }: { schedule: ScheduledPayment }) {
   const navigate   = useNavigate()
   const user       = useAuthStore(s => s.user)
   const canExecute = ['super_admin', 'client_admin'].includes(user?.role ?? '')
-  const isOwner    = user?.sub === schedule.user_id || canExecute
+  const isOwner    = user?.id === schedule.user_id || canExecute
 
   const executeMut = useExecuteScheduledPayment()
   const skipMut    = useSkipScheduledPayment()
@@ -186,7 +186,7 @@ function ActionPanel({ schedule }: { schedule: ScheduledPayment }) {
         title="Execute payment now?"
         description={`This will immediately send ${parseFloat(schedule.source_amount).toFixed(2)} ${schedule.source_currency} using the current live FX rate. The payment will follow the normal approval workflow.`}
         confirmLabel="Execute now"
-        variant="default"
+        variant="primary"
         onConfirm={handleExecute}
         loading={executeMut.isPending}
       />
@@ -198,7 +198,7 @@ function ActionPanel({ schedule }: { schedule: ScheduledPayment }) {
         title="Skip this occurrence?"
         description={`The current scheduled date will be skipped. The next run date will advance by one ${schedule.frequency === 'weekly' ? 'week' : 'month'}.`}
         confirmLabel="Skip this time"
-        variant="default"
+        variant="primary"
         onConfirm={handleSkip}
         loading={skipMut.isPending}
       />
@@ -238,7 +238,7 @@ export function ScheduledPaymentDetail() {
       <div>
         <ErrorState
           title="Scheduled payment not found"
-          message={getApiError(error, 'This scheduled payment could not be loaded.')}
+          description={getApiError(error, 'This scheduled payment could not be loaded.')}
         />
       </div>
     )

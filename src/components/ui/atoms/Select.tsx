@@ -8,6 +8,7 @@ export interface SelectOption {
 }
 
 export interface SelectProps {
+  id?: string
   value?: string
   onValueChange?: (value: string) => void
   options: SelectOption[]
@@ -28,7 +29,7 @@ function fromRadix(v: string) {
   return v === EMPTY_SENTINEL ? '' : v
 }
 
-export function Select({ value, onValueChange, options, placeholder = 'Select…', disabled, error, className }: SelectProps) {
+export function Select({ id, value, onValueChange, options, placeholder = 'Select…', disabled, error, className }: SelectProps) {
   return (
     <RadixSelect.Root
       value={toRadix(value)}
@@ -36,6 +37,7 @@ export function Select({ value, onValueChange, options, placeholder = 'Select…
       disabled={disabled}
     >
       <RadixSelect.Trigger
+        id={id}
         className={cn(
           'flex h-9 w-full items-center justify-between rounded border bg-surface px-3 py-1 text-sm shadow-sm',
           'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-1',

@@ -4,8 +4,10 @@ import { PageHeader } from '@/components/ui/organisms/PageHeader'
 import { DataTable } from '@/components/ui/organisms/DataTable'
 import { SmartFilterBar } from '@/components/ui/organisms/SmartFilterBar'
 import { StatusBadge } from '@/components/ui/molecules/StatusBadge'
+import { Pagination } from '@/components/ui/atoms/Pagination'
 import { Badge } from '@/components/ui/atoms/Badge'
 import { Select } from '@/components/ui/atoms/Select'
+import { CopyText } from '@/components/ui/atoms/CopyText'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useAllAdminPayments } from '@/hooks/useAdmin'
 import { useAdminTenants } from '@/hooks/useAdmin'
@@ -57,7 +59,11 @@ export function AllPayments() {
     {
       key: 'reference',
       header: 'Reference',
-      render: row => <span className="font-mono text-xs text-foreground">{row.reference}</span>,
+      render: row => (
+        <CopyText value={row.reference}>
+          <span className="font-mono text-xs text-foreground">{row.reference}</span>
+        </CopyText>
+      ),
     },
     {
       key: 'tenant_name',
@@ -70,13 +76,15 @@ export function AllPayments() {
       key: 'source_amount',
       header: 'Amount',
       render: row => (
-        <span className="text-sm font-medium text-foreground tabular-nums">
-          {Number(row.source_amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
-          <span className="text-muted-fg font-mono text-xs">{row.source_currency}</span>
-          {row.dest_currency !== row.source_currency && (
-            <span className="ml-1 text-muted-fg text-xs">→ {row.dest_currency}</span>
-          )}
-        </span>
+        <CopyText value={`${row.source_amount} ${row.source_currency}`}>
+          <span className="text-sm font-medium text-foreground tabular-nums">
+            {Number(row.source_amount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
+            <span className="text-muted-fg font-mono text-xs">{row.source_currency}</span>
+            {row.dest_currency !== row.source_currency && (
+              <span className="ml-1 text-muted-fg text-xs">→ {row.dest_currency}</span>
+            )}
+          </span>
+        </CopyText>
       ),
     },
     {
@@ -165,39 +173,7 @@ export function AllPayments() {
           emptyDescription="Try adjusting the filters."
         />
 
-        {/* Pagination */}
-        {meta && meta.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-border px-5 py-3">
-            <p className="text-xs text-muted-fg">
-              {((page - 1) * PAGE_SIZE) + 1}–{Math.min(page * PAGE_SIZE, meta.total)} of {meta.total} payments
-            </p>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                disabled={page === 1}
-                onClick={() => setPage(p => p - 1)}
-                className="h-7 w-7 flex items-center justify-center rounded border border-border text-muted-fg hover:bg-surface-raised disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <span className="text-xs text-muted-fg tabular-nums px-1">
-                {page} / {meta.totalPages}
-              </span>
-              <button
-                type="button"
-                disabled={page >= meta.totalPages}
-                onClick={() => setPage(p => p + 1)}
-                className="h-7 w-7 flex items-center justify-center rounded border border-border text-muted-fg hover:bg-surface-raised disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-              >
-                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        )}
+        <Pagination page={page} totalPages={meta?.totalPages ?? 0} total={meta?.total} pageSize={PAGE_SIZE} onChange={setPage} />
       </ContentCard>
     </div>
   )

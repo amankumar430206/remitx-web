@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import Big from 'big.js'
 import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { useAuthStore } from '@/stores/authStore'
+import { useNavigationGuard } from '@/hooks/useNavigationGuard'
+import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -32,6 +34,7 @@ import paymentsApi from '@/api/payments'
 import accountsApi from '@/api/accounts'
 import { cn } from '@/lib/utils'
 import { getApiError } from '@/lib/apiError'
+import { DevFillButton } from '@/components/ui/DevFillButton'
 import { maskNumber } from '@/lib/wallet'
 import { toast } from '@/stores/toastStore'
 
@@ -446,8 +449,15 @@ function Step2({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
     onNext()
   }
 
+  const fillStep2 = () => {
+    setValue('sourceAmount', '1000')
+    setValue('sourceCurrency', 'USD')
+    setValue('destinationCurrency', 'GBP')
+  }
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+      <DevFillButton onFill={fillStep2} label="Fill amount" />
       <div>
         <h3 className="text-base font-semibold text-foreground">How much are you sending?</h3>
         <p className="text-sm text-muted-fg mt-0.5">Enter the amount and we'll find the best rate.</p>
@@ -762,8 +772,15 @@ function Step3({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
     onNext()
   }
 
+  const fillStep3 = () => {
+    setValue('purposeCode', 'TRADE')
+    setNote('Test payment for dev')
+    setValue('note', 'Test payment for dev')
+  }
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+      <DevFillButton onFill={fillStep3} label="Fill details" />
       <div>
         <h3 className="text-base font-semibold text-foreground">Payment details</h3>
         <p className="text-sm text-muted-fg mt-0.5">Almost there — a few more details required.</p>
@@ -1194,6 +1211,13 @@ export function NewPayment() {
     navigate('/payments')
   }
 
+  const { showDialog: showLeaveDialog, confirm: confirmLeave, cancel: cancelLeave } = useNavigationGuard({
+    when: () => {
+      const { beneficiaryId, sourceAmount, purposeCode } = usePaymentStore.getState().data
+      return !!(beneficiaryId || sourceAmount || purposeCode)
+    },
+  })
+
   const kycOk = user?.kyc_status === 'approved' || user?.kyc_status === 'completed'
   const hasAccounts = (prefetchAccounts?.length ?? 0) > 0
   const hasBeneficiaries = (prefetchBenes?.data?.length ?? 0) > 0
@@ -1278,6 +1302,17 @@ export function NewPayment() {
       )}
 
       <RecentDrafts currentId={form.draftId} />
+
+      <ConfirmDialog
+        open={showLeaveDialog}
+        onOpenChange={(open) => { if (!open) cancelLeave() }}
+        title="Leave this payment?"
+        description="You have an in-progress payment. Your draft will be saved, but your locked rate may expire."
+        confirmLabel="Leave"
+        cancelLabel="Stay"
+        variant="danger"
+        onConfirm={confirmLeave}
+      />
     </div>
   )
 }

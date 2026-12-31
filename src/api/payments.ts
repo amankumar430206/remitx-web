@@ -45,6 +45,7 @@ export interface Payment {
   // Provider
   provider_name?: string | null
   provider_payment_id?: string | null
+  provider_metadata?: string | Record<string, string> | null
   ops_notes?: string | null
   note?: string | null
   receipt_filename?: string | null

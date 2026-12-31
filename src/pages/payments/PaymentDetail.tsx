@@ -20,6 +20,9 @@ import paymentsApi from '@/api/payments'
 import adminApi from '@/api/admin'
 import { getApiError } from '@/lib/apiError'
 import { downloadReceiptPdf, copyReceiptText } from '@/lib/receipt'
+import type { ReceiptBrand } from '@/lib/receipt'
+import { useThemeStore } from '@/stores/themeStore'
+import { CopyText } from '@/components/ui/atoms/CopyText'
 import { cn } from '@/lib/utils'
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -37,56 +40,26 @@ function InfoRow({
   copyable?: boolean
   copyValue?: string
 }) {
-  const [copied, setCopied] = useState(false)
-
-  const handleCopy = () => {
-    if (!copyValue) return
-    navigator.clipboard.writeText(copyValue).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    })
-  }
+  const content = (
+    <span
+      className={cn(
+        'text-sm font-medium text-foreground text-right',
+        mono && 'font-mono text-xs',
+      )}
+    >
+      {value}
+    </span>
+  )
 
   return (
     <div className="flex items-start justify-between gap-4 py-3 border-b border-border last:border-0 group">
       <span className="text-xs text-muted-fg shrink-0">{label}</span>
-      <div className="flex flex-col items-end gap-1 min-w-0 flex-1">
-        <span
-          className={cn(
-            'text-sm font-medium text-foreground text-right',
-            mono && 'font-mono text-xs',
-          )}
-        >
-          {value}
-        </span>
-        {copyable && copyValue && (
-          <button
-            type="button"
-            onClick={handleCopy}
-            className={cn(
-              'shrink-0 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold transition-all',
-              copied
-                ? 'border-success-fg/40 bg-success-fg/10 text-success-fg'
-                : 'border-border bg-surface text-muted-fg hover:border-primary/40 hover:bg-primary/5 hover:text-primary',
-            )}
-          >
-            {copied ? (
-              <>
-                <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
-                Copied
-              </>
-            ) : (
-              <>
-                <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3" />
-                </svg>
-                Copy
-              </>
-            )}
-          </button>
-        )}
+      <div className="flex items-center gap-1.5 min-w-0">
+        {copyable && copyValue ? (
+          <CopyText value={copyValue}>
+            {content}
+          </CopyText>
+        ) : content}
       </div>
     </div>
   )
@@ -227,6 +200,8 @@ export function PaymentDetail() {
   const user = useAuthStore(s => s.user)
 
   const { data: payment, isLoading, isError, refetch } = usePayment(id ?? '')
+  const theme = useThemeStore(s => s.theme)
+  const brand: ReceiptBrand = { name: theme?.tenantName ?? 'RemitX' }
 
   // ── dialog state ──────────────────────────────────────────────────────────
   const [showRejectDialog,   setShowRejectDialog]   = useState(false)
@@ -365,7 +340,7 @@ export function PaymentDetail() {
   td:last-child { font-weight: 600; }
 </style>
 </head><body>
-<h1>Payment Details</h1>
+<h1>${brand.name} — Payment Details</h1>
 <p class="meta">Printed ${new Date().toLocaleString()} · ${payment.reference ?? payment.id}</p>
 <table>${rows.map(([l, v]) => `<tr><td>${l}</td><td>${v}</td></tr>`).join('')}</table>
 </body></html>`
@@ -472,7 +447,7 @@ export function PaymentDetail() {
                 >
                   <DropdownMenu.Item
                     className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-surface-overlay outline-none transition-colors"
-                    onSelect={() => downloadReceiptPdf(payment)}
+                    onSelect={() => downloadReceiptPdf(payment, brand)}
                   >
                     <svg className="h-4 w-4 text-muted-fg shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -491,7 +466,7 @@ export function PaymentDetail() {
                   <DropdownMenu.Item
                     className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-foreground hover:bg-surface-overlay outline-none transition-colors"
                     onSelect={async () => {
-                      const ok = await copyReceiptText(payment)
+                      const ok = await copyReceiptText(payment, brand)
                       if (ok) { setCopied(true); setTimeout(() => setCopied(false), 2000) }
                     }}
                   >
@@ -952,7 +927,7 @@ export function PaymentDetail() {
         title="Mark payment as complete"
         description="Confirm that the funds have been successfully transferred to the recipient."
         confirmLabel="Mark as complete"
-        variant="default"
+        variant="primary"
         onConfirm={() => completeMutation.mutate()}
         loading={completeMutation.isPending}
       >

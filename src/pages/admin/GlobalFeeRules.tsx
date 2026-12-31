@@ -9,6 +9,7 @@ import { Select } from '@/components/ui/atoms/Select'
 import { Badge } from '@/components/ui/atoms/Badge'
 import { FormField } from '@/components/ui/molecules/FormField'
 import { DataTable } from '@/components/ui/organisms/DataTable'
+import { Pagination } from '@/components/ui/atoms/Pagination'
 import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
 import { ContentCard } from '@/layouts/ContentCard'
@@ -149,6 +150,8 @@ function buildColumns(category: FeeCategory, onDelete: (id: string) => void, del
 
 // ─── Per-category section ─────────────────────────────────────────────────────
 
+const SECTION_PAGE_SIZE = 20
+
 interface SectionProps {
   category: FeeCategory
   rules: GlobalFeeConfig[]
@@ -158,6 +161,9 @@ interface SectionProps {
 function CategorySection({ category, rules, isLoading }: SectionProps) {
   const [adding, setAdding] = useState(false)
   const [deleteDialog, setDeleteDialog] = useState<string | null>(null)
+  const [page, setPage] = useState(1)
+  const totalPages = Math.ceil(rules.length / SECTION_PAGE_SIZE)
+  const pagedRules = rules.slice((page - 1) * SECTION_PAGE_SIZE, page * SECTION_PAGE_SIZE)
 
   const createMutation = useCreateGlobalFeeConfig()
   const deleteMutation = useDeleteGlobalFeeConfig()
@@ -322,7 +328,8 @@ function CategorySection({ category, rules, isLoading }: SectionProps) {
             No rules configured — clients inherit zero fee for this category.
           </p>
         ) : (
-          <DataTable columns={columns} data={rules} getRowId={r => r.id} emptyTitle="No rules" />
+          <DataTable columns={columns} data={pagedRules} getRowId={r => r.id} emptyTitle="No rules" />
+          <Pagination page={page} totalPages={totalPages} total={rules.length} pageSize={SECTION_PAGE_SIZE} onChange={setPage} />
         )}
       </ContentCard>
 

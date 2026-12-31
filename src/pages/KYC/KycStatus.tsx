@@ -7,13 +7,13 @@ import { Badge } from '@/components/ui/atoms/Badge'
 import { DocumentRow } from '@/components/ui/molecules/DocumentRow'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useKycStatus, useInitiateKyc } from '@/hooks/useKyc'
-import kyc from '@/api/kyc'
+import kycApi from '@/api/kyc'
 import type { KycStatus as KycStatusType } from '@/api/kyc'
 
-const STATUS_CONFIG: Record<KycStatusType, { label: string; variant: 'default' | 'secondary' | 'warning' | 'success' | 'danger'; description: string }> = {
+const STATUS_CONFIG: Record<KycStatusType, { label: string; variant: 'default' | 'warning' | 'success' | 'danger'; description: string }> = {
   not_started: {
     label: 'Not started',
-    variant: 'secondary',
+    variant: 'default',
     description: 'Complete identity verification to unlock payments.',
   },
   pending: {
@@ -157,7 +157,7 @@ export function KycStatus() {
               <DocumentRow
                 key={i}
                 doc={doc}
-                fetchFn={() => kyc.fetchDocument(doc.storedAs!)}
+                fetchFn={() => kycApi.fetchDocument(doc.storedAs!)}
               />
             ))}
           </div>

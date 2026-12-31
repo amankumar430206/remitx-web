@@ -226,7 +226,7 @@ function CategorySection({ category, tenantId, rules, globalConfigs, isLoading }
   const isNone     = NO_CURRENCY_CATEGORIES.includes(category)
 
   const schema = makeSchema(category)
-  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<FormValues>({
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm<z.input<typeof schema>, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { feeType: 'flat', sourceCurrency: '', destCurrency: '', inheritGlobal: false },
   })

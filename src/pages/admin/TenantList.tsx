@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/ui/organisms/PageHeader'
 import { DataTable } from '@/components/ui/organisms/DataTable'
 import { SmartFilterBar } from '@/components/ui/organisms/SmartFilterBar'
 import type { StatusChipOption, ActiveFilterChip } from '@/components/ui/organisms/SmartFilterBar'
+import { Pagination } from '@/components/ui/atoms/Pagination'
 import { ErrorState } from '@/components/ui/molecules/ErrorState'
 import { StatStrip } from '@/components/ui/organisms/StatStrip'
 import { Badge } from '@/components/ui/atoms/Badge'
@@ -232,10 +233,13 @@ function ActionButton({
 
 // ─── Main page ────────────────────────────────────────────────────────────────
 
+const PAGE_SIZE = 20
+
 export function TenantList() {
   const navigate = useNavigate()
   const [search, setSearch]           = useState('')
   const [status, setStatus]           = useState('')
+  const [page, setPage]               = useState(1)
   const [showCreate, setShowCreate]   = useState(false)
   const [invite, setInvite]           = useState<Invite | null>(null)
 
@@ -268,13 +272,15 @@ export function TenantList() {
   ], [status, search])
 
   // ── Filtered rows ───────────────────────────────────────────────────────────
-  const filtered = (data ?? []).filter((t) => {
+  const allFiltered = (data ?? []).filter((t) => {
     const matchSearch = !search
       || t.name.toLowerCase().includes(search.toLowerCase())
       || t.slug.toLowerCase().includes(search.toLowerCase())
     const matchStatus = !status || t.status === status
     return matchSearch && matchStatus
   })
+  const totalPages = Math.ceil(allFiltered.length / PAGE_SIZE)
+  const filtered = allFiltered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   // ── Handlers ────────────────────────────────────────────────────────────────
   const onSubmit = (values: FormValues) => {
@@ -334,13 +340,13 @@ export function TenantList() {
           {/* ── Filters ────────────────────────────────────────────────────── */}
           <SmartFilterBar
             search={search}
-            onSearchChange={setSearch}
+            onSearchChange={v => { setSearch(v); setPage(1) }}
             searchPlaceholder="Search by name or workspace ID…"
             statusChips={STATUS_CHIPS}
             activeStatus={status}
-            onStatusChange={setStatus}
+            onStatusChange={v => { setStatus(v); setPage(1) }}
             activeChips={activeChips}
-            onClearAll={activeChips.length > 0 ? () => { setSearch(''); setStatus('') } : undefined}
+            onClearAll={activeChips.length > 0 ? () => { setSearch(''); setStatus(''); setPage(1) } : undefined}
           />
 
           {/* ── Table ──────────────────────────────────────────────────────── */}
@@ -357,6 +363,7 @@ export function TenantList() {
                 : 'Create your first client workspace to get started.'
             }
           />
+          <Pagination page={page} totalPages={totalPages} total={allFiltered.length} pageSize={PAGE_SIZE} onChange={setPage} />
         </>
       )}
 

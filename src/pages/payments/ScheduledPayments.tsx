@@ -6,9 +6,11 @@ import { PaymentDrafts } from '@/components/ui/organisms/PaymentDrafts'
 import { DataTable } from '@/components/ui/organisms/DataTable'
 import { Button } from '@/components/ui/atoms/Button'
 import { Badge } from '@/components/ui/atoms/Badge'
+import { CopyText } from '@/components/ui/atoms/CopyText'
 import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { ErrorState } from '@/components/ui/molecules/ErrorState'
 import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
+import { Pagination } from '@/components/ui/atoms/Pagination'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import {
@@ -41,17 +43,21 @@ const STATUS_CHIPS = [
 
 // ─── Page (inner) ─────────────────────────────────────────────────────────────
 
+const PAGE_SIZE = 20
+
 function ScheduledPaymentsInner() {
   const navigate                        = useNavigate()
   const [statusFilter, setStatusFilter] = useState('')
+  const [page, setPage]                 = useState(1)
   const [cancelId, setCancelId]         = useState<string | null>(null)
 
   const { data, isLoading, isError } = useScheduledPayments(
-    statusFilter ? { status: statusFilter } : undefined
+    { ...(statusFilter ? { status: statusFilter } : {}), page, limit: PAGE_SIZE }
   )
   const cancelMutation = useCancelScheduledPayment()
 
   const rows = data?.data ?? []
+  const meta = data?.meta
 
   const columns: Column<ScheduledPayment>[] = [
     {
@@ -90,11 +96,13 @@ function ScheduledPaymentsInner() {
       key: 'source_currency',
       header: 'Amount',
       render: row => (
-        <span className="font-mono text-sm font-semibold tabular-nums">
-          {parseFloat(row.source_amount).toFixed(2)} {row.source_currency}
-          <span className="text-muted-fg font-normal mx-1">→</span>
-          {row.dest_currency}
-        </span>
+        <CopyText value={`${row.source_amount} ${row.source_currency}`}>
+          <span className="font-mono text-sm font-semibold tabular-nums">
+            {parseFloat(row.source_amount).toFixed(2)} {row.source_currency}
+            <span className="text-muted-fg font-normal mx-1">→</span>
+            {row.dest_currency}
+          </span>
+        </CopyText>
       ),
     },
     {
@@ -194,7 +202,7 @@ function ScheduledPaymentsInner() {
         {STATUS_CHIPS.map(chip => (
           <button
             key={chip.value}
-            onClick={() => setStatusFilter(chip.value)}
+            onClick={() => { setStatusFilter(chip.value); setPage(1) }}
             className={`rounded-full px-3 py-1 text-xs font-semibold border transition-colors ${
               statusFilter === chip.value
                 ? 'bg-primary text-white border-primary'
@@ -212,7 +220,7 @@ function ScheduledPaymentsInner() {
         </ContentCard>
       ) : isError ? (
         <ContentCard padding="none">
-          <ErrorState message="Could not load scheduled payments." />
+          <ErrorState description="Could not load scheduled payments." />
         </ContentCard>
       ) : rows.length === 0 && !statusFilter ? (
         /* ── First-time / empty state guide ── */
@@ -298,6 +306,7 @@ function ScheduledPaymentsInner() {
             emptyTitle="No matching scheduled payments"
             emptyDescription="Try a different status filter."
           />
+          <Pagination page={page} totalPages={meta?.totalPages ?? 0} total={meta?.total} pageSize={PAGE_SIZE} onChange={setPage} />
         </ContentCard>
       )}
 

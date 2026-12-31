@@ -10,7 +10,9 @@ import { ErrorState } from '@/components/ui/molecules/ErrorState'
 import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
 import { Button } from '@/components/ui/atoms/Button'
 import { Badge } from '@/components/ui/atoms/Badge'
+import { CopyText } from '@/components/ui/atoms/CopyText'
 import { Textarea } from '@/components/ui/atoms/Textarea'
+import { Pagination } from '@/components/ui/atoms/Pagination'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useApprovalQueue } from '@/hooks/usePayments'
 import { useAdminTenants } from '@/hooks/useAdmin'
@@ -81,21 +83,31 @@ export function ApprovalQueue() {
       key: 'beneficiary',
       header: 'Recipient',
       render: (p: Payment) => (
-        <div>
-          <p className="font-medium text-foreground">{p.beneficiary_name ?? '—'}</p>
-          <p className="text-xs text-muted-fg">{p.beneficiary_country_code}</p>
-        </div>
+        <CopyText value={p.beneficiary_name ?? '—'}>
+          <div>
+            <p className="font-medium text-foreground">{p.beneficiary_name ?? '—'}</p>
+            <p className="text-xs text-muted-fg">{p.beneficiary_country_code}</p>
+          </div>
+        </CopyText>
       ),
     },
     {
       key: 'amount',
       header: 'You send',
-      render: (p: Payment) => <AmountDisplay amount={p.source_amount} currency={p.source_currency} />,
+      render: (p: Payment) => (
+        <CopyText value={`${p.source_amount} ${p.source_currency}`}>
+          <AmountDisplay amount={p.source_amount} currency={p.source_currency} />
+        </CopyText>
+      ),
     },
     {
       key: 'destination',
       header: 'They receive',
-      render: (p: Payment) => <AmountDisplay amount={p.dest_amount} currency={p.dest_currency} />,
+      render: (p: Payment) => (
+        <CopyText value={`${p.dest_amount} ${p.dest_currency}`}>
+          <AmountDisplay amount={p.dest_amount} currency={p.dest_currency} />
+        </CopyText>
+      ),
     },
     {
       key: 'rate',
@@ -203,20 +215,7 @@ export function ApprovalQueue() {
             emptyDescription="All payments have been processed."
           />
 
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-border px-4 py-3">
-              <span className="text-xs text-muted-fg">{total} pending approvals</span>
-              <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={() => setPage(p => p - 1)} disabled={page === 1}>
-                  Previous
-                </Button>
-                <Badge variant="default">{page} / {totalPages}</Badge>
-                <Button variant="outline" size="sm" onClick={() => setPage(p => p + 1)} disabled={page === totalPages}>
-                  Next
-                </Button>
-              </div>
-            </div>
-          )}
+          <Pagination page={page} totalPages={totalPages} total={total} pageSize={20} onChange={setPage} />
         </ContentCard>
       )}
 

@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/atoms/Button'
 import { Badge } from '@/components/ui/atoms/Badge'
 import { Input } from '@/components/ui/atoms/Input'
 import { Select } from '@/components/ui/atoms/Select'
+import { Pagination } from '@/components/ui/atoms/Pagination'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useUsers, useInviteUser, useInviteLink, useUpdateUserStatus, useUpdateUserPermissions } from '@/hooks/useUsers'
 import { InviteLinkDialog, type Invite } from '@/components/ui/organisms/InviteLink'
@@ -31,13 +32,19 @@ const inviteSchema = z.object({
 
 type InviteValues = z.infer<typeof inviteSchema>
 
+const PAGE_SIZE = 20
+
 export function Users() {
   const [showInviteForm, setShowInviteForm] = useState(false)
   const [suspendTarget, setSuspendTarget] = useState<User | null>(null)
   const [roleTarget, setRoleTarget] = useState<User | null>(null)
   const [newRole, setNewRole] = useState('')
+  const [page, setPage] = useState(1)
 
   const { data: users, isLoading } = useUsers()
+  const allUsers = users ?? []
+  const totalPages = Math.ceil(allUsers.length / PAGE_SIZE)
+  const pagedUsers = allUsers.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
   const { data: roles } = useRoles()
   const inviteMutation = useInviteUser()
   const statusMutation = useUpdateUserStatus()
@@ -98,7 +105,7 @@ export function Users() {
     {
       key: 'role',
       header: 'Role',
-      render: row => <Badge variant="secondary">{roleLabel(row.role)}</Badge>,
+      render: row => <Badge variant="default">{roleLabel(row.role)}</Badge>,
     },
     {
       key: 'status',
@@ -226,12 +233,13 @@ export function Users() {
       <ContentCard padding="none">
         <DataTable
           columns={columns}
-          data={users ?? []}
+          data={pagedUsers}
           loading={isLoading}
           getRowId={row => row.id}
           emptyTitle="No users"
           emptyDescription="Invite team members to get started."
         />
+        <Pagination page={page} totalPages={totalPages} total={allUsers.length} pageSize={PAGE_SIZE} onChange={setPage} />
       </ContentCard>
 
       <ConfirmDialog

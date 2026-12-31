@@ -8,6 +8,7 @@ import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { ErrorState } from '@/components/ui/molecules/ErrorState'
 import { Button } from '@/components/ui/atoms/Button'
 import { Badge } from '@/components/ui/atoms/Badge'
+import { CopyText } from '@/components/ui/atoms/CopyText'
 import { Pagination } from '@/components/ui/atoms/Pagination'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useBeneficiaries } from '@/hooks/useBeneficiaries'
@@ -70,7 +71,9 @@ export function BeneficiaryList() {
       key: 'name',
       header: 'Name',
       render: (b: Beneficiary) => (
-        <p className="font-medium text-foreground">{b.name}</p>
+        <CopyText value={b.name}>
+          <p className="font-medium text-foreground">{b.name}</p>
+        </CopyText>
       ),
     },
     {
@@ -94,7 +97,9 @@ export function BeneficiaryList() {
       key: 'account',
       header: 'Account',
       render: (b: Beneficiary) => (
-        <span className="font-mono text-xs text-muted-fg">{accountDisplay(b)}</span>
+        <CopyText value={b.iban ?? b.account_number ?? ''}>
+          <span className="font-mono text-xs text-muted-fg">{accountDisplay(b)}</span>
+        </CopyText>
       ),
     },
     {

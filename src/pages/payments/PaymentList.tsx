@@ -13,10 +13,10 @@ import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { ErrorState } from '@/components/ui/molecules/ErrorState'
 import { Button } from '@/components/ui/atoms/Button'
 import { Badge } from '@/components/ui/atoms/Badge'
+import { CopyText } from '@/components/ui/atoms/CopyText'
 import { Pagination } from '@/components/ui/atoms/Pagination'
 import { ContentCard } from '@/layouts/ContentCard'
-import { Drawer } from '@/components/ui/molecules/Drawer'
-import { usePayments, usePayment, useApprovalQueue } from '@/hooks/usePayments'
+import { usePayments, useApprovalQueue } from '@/hooks/usePayments'
 import { useAdminTenants } from '@/hooks/useAdmin'
 import { useDebounce } from '@/hooks/useDebounce'
 import { toLocalDateStr } from '@/lib/utils'
@@ -76,53 +76,6 @@ function fmtDate(d: Date) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-// ─── Detail panel (right side of SplitPane) ──────────────────────────────────
-
-function PaymentQuickView({ id, onOpenFull }: { id: string; onOpenFull: () => void }) {
-  const { data: payment, isLoading } = usePayment(id)
-
-  if (isLoading) return <LoadingState message="Loading payment…" />
-  if (!payment) return null
-
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="text-center py-3 border-b border-border">
-        <p className="text-2xl font-bold text-foreground">
-          <AmountDisplay amount={payment.source_amount} currency={payment.source_currency} size="lg" />
-        </p>
-        <p className="text-sm text-muted-fg mt-1">
-          → <AmountDisplay amount={payment.dest_amount} currency={payment.dest_currency} />
-        </p>
-        <div className="mt-2 flex justify-center">
-          <StatusBadge status={payment.status} />
-        </div>
-      </div>
-
-      <DetailRow label="Recipient" value={payment.beneficiary_name ?? '—'} />
-      <DetailRow label="Country" value={payment.beneficiary_country_code ?? '—'} />
-      <DetailRow label="Exchange rate" value={`1 ${payment.source_currency} = ${parseFloat(payment.exchange_rate).toFixed(4)} ${payment.dest_currency}`} />
-      <DetailRow label="Fee" value={<AmountDisplay amount={payment.fee_amount} currency={payment.source_currency} />} />
-      <DetailRow label="Purpose" value={payment.purpose_code} />
-      {payment.reference && <DetailRow label="Reference" value={payment.reference} />}
-      <DetailRow label="Submitted" value={new Date(payment.created_at).toLocaleString()} />
-      {payment.completed_at && <DetailRow label="Completed" value={new Date(payment.completed_at).toLocaleString()} />}
-
-      <Button variant="outline" size="sm" className="w-full mt-2" onClick={onOpenFull}>
-        View full details
-      </Button>
-    </div>
-  )
-}
-
-function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex items-start justify-between gap-2">
-      <span className="text-xs text-muted-fg shrink-0">{label}</span>
-      <span className="text-xs font-medium text-foreground text-right">{value}</span>
-    </div>
-  )
-}
-
 // ─── Main PaymentList ─────────────────────────────────────────────────────────
 
 export function PaymentList() {
@@ -143,7 +96,6 @@ export function PaymentList() {
   const debouncedSearch = useDebounce(search)
   const [preset, setPreset] = useState<Preset>('30d')
   const [dateRange, setDateRange] = useState<DateRange>(() => presetToRange('30d'))
-  const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedTenantId, setSelectedTenantId] = useState<string>('')
 
   const { data: tenantsList } = useAdminTenants(isSuperAdmin)
@@ -197,24 +149,43 @@ export function PaymentList() {
       },
     ]),
     {
+      key: 'reference',
+      header: 'Reference',
+      render: (p: Payment) => (
+        <CopyText value={p.reference ?? p.idempotency_key}>
+          <span className="font-mono text-xs">{p.reference ?? p.idempotency_key}</span>
+        </CopyText>
+      ),
+    },
+    {
       key: 'beneficiary',
       header: 'Recipient',
       render: (p: Payment) => (
-        <div>
-          <p className="font-medium text-foreground">{p.beneficiary_name ?? '—'}</p>
-          <p className="text-xs text-muted-fg">{p.beneficiary_country_code}</p>
-        </div>
+        <CopyText value={p.beneficiary_name ?? '—'}>
+          <div>
+            <p className="font-medium text-foreground">{p.beneficiary_name ?? '—'}</p>
+            <p className="text-xs text-muted-fg">{p.beneficiary_country_code}</p>
+          </div>
+        </CopyText>
       ),
     },
     {
       key: 'amount',
       header: 'You send',
-      render: (p: Payment) => <AmountDisplay amount={p.source_amount} currency={p.source_currency} />,
+      render: (p: Payment) => (
+        <CopyText value={`${p.source_amount} ${p.source_currency}`}>
+          <AmountDisplay amount={p.source_amount} currency={p.source_currency} />
+        </CopyText>
+      ),
     },
     {
       key: 'destination',
       header: 'They receive',
-      render: (p: Payment) => <AmountDisplay amount={p.dest_amount} currency={p.dest_currency} />,
+      render: (p: Payment) => (
+        <CopyText value={`${p.dest_amount} ${p.dest_currency}`}>
+          <AmountDisplay amount={p.dest_amount} currency={p.dest_currency} />
+        </CopyText>
+      ),
     },
     {
       key: 'status',
@@ -387,8 +358,7 @@ export function PaymentList() {
               columns={columns}
               data={payments}
               getRowId={p => p.id}
-              selectedIds={selectedId ? [selectedId] : []}
-              onRowClick={p => setSelectedId(prev => prev === p.id ? null : p.id)}
+              onRowClick={p => navigate(`/payments/${p.id}`)}
               emptyTitle="No payments found"
               emptyDescription="Try changing the filters or send your first payment."
             />
@@ -465,19 +435,6 @@ export function PaymentList() {
       />
 
       {list}
-
-      <Drawer
-        open={!!selectedId}
-        onClose={() => setSelectedId(null)}
-        title="Payment details"
-      >
-        {selectedId && (
-          <PaymentQuickView
-            id={selectedId}
-            onOpenFull={() => navigate(`/payments/${selectedId}`)}
-          />
-        )}
-      </Drawer>
     </div>
   )
 }

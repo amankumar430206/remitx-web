@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
 import { Select } from '@/components/ui/atoms/Select'
 import { ContentCard } from '@/layouts/ContentCard'
+import { DevFillButton } from '@/components/ui/DevFillButton'
 import { getApiError, getApiErrorDetails } from '@/lib/apiError'
 import type { Beneficiary, CreateBeneficiaryPayload } from '@/api/beneficiaries'
 
@@ -261,7 +262,7 @@ interface Props {
 }
 
 export function BeneficiaryForm({ initial, submitLabel, onSubmit, onCancel, isPending, error }: Props) {
-  const { register, handleSubmit, watch, setValue, reset, formState: { errors } } = useForm<FormValues>({
+  const { register, handleSubmit, watch, setValue, reset, formState: { errors } } = useForm<z.input<typeof schema>, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: initial
       ? beneficiaryToDefaults(initial)
@@ -298,8 +299,29 @@ export function BeneficiaryForm({ initial, submitLabel, onSubmit, onCancel, isPe
     onSubmit(buildPayload(values))
   }
 
+  const fillTestData = () => {
+    setValue('entityType', 'INDIVIDUAL')
+    setValue('firstName', 'John')
+    setValue('lastName', 'Doe')
+    setValue('name', 'John Doe')
+    setValue('countryCode', 'US')
+    setValue('currency', 'USD')
+    setValue('purposeCode', 'SALARY')
+    setValue('transferMethod', 'WIRE')
+    setValue('bankName', 'Chase Bank')
+    setValue('accountName', 'John Doe')
+    setValue('account', '1234567890')
+    setValue('routing', '021000021')
+    setValue('swiftBic', 'CHASUS33XXX')
+    setValue('addressLine1', '123 Main St')
+    setValue('city', 'New York')
+    setValue('state', 'NY')
+    setValue('postalCode', '10001')
+  }
+
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col gap-4">
+      <DevFillButton onFill={fillTestData} />
 
       {/* ── Card 1: Recipient ── */}
       <ContentCard>
@@ -485,7 +507,7 @@ export function BeneficiaryForm({ initial, submitLabel, onSubmit, onCancel, isPe
       </ContentCard>
 
       {/* ── API error ── */}
-      {error && (() => {
+      {!!error && (() => {
         const message = getApiError(error, 'Could not save beneficiary. Please check the details and try again.')
         const details = getApiErrorDetails(error)
         return (

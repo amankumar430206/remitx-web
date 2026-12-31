@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { PageHeader } from '@/components/ui/organisms/PageHeader'
 import { DataTable, type Column } from '@/components/ui/organisms/DataTable'
+import { Pagination } from '@/components/ui/atoms/Pagination'
 import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
 import { Select } from '@/components/ui/atoms/Select'
@@ -105,13 +106,7 @@ export function AccountRequests() {
         ? <ErrorState onRetry={() => refetch()} />
         : <DataTable columns={columns} data={data?.data ?? []} loading={isLoading} getRowId={r => r.id} emptyTitle="Nothing to review" />}
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-end gap-3">
-          <Button size="sm" variant="outline" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Previous</Button>
-          <span className="text-xs text-muted-fg">Page {page} of {totalPages}</span>
-          <Button size="sm" variant="outline" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>Next</Button>
-        </div>
-      )}
+      <Pagination page={page} totalPages={totalPages} total={data?.meta.total} pageSize={20} onChange={setPage} />
 
       <CollectionAccounts />
 

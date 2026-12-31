@@ -1,6 +1,18 @@
 import { jsPDF } from 'jspdf'
 import type { Payment } from '@/api/payments'
 
+export interface ReceiptBrand {
+  name: string
+  tagline?: string
+}
+
+const DEFAULT_BRAND: ReceiptBrand = { name: 'RemitX', tagline: 'International Payment Platform' }
+
+function todayStamp(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 function fmt(amount: string | number, currency: string): string {
   return new Intl.NumberFormat('en-US', {
     style: 'currency', currency,
@@ -31,7 +43,7 @@ function statusColor(s: string): string {
 
 // ─── HTML receipt (used for PDF print) ───────────────────────────────────────
 
-export function buildReceiptHtml(p: Payment): string {
+export function buildReceiptHtml(p: Payment, brand: ReceiptBrand = DEFAULT_BRAND): string {
   const sc = statusColor(p.status)
   const hasFee = parseFloat(p.fee_amount) > 0
   const totalDebit = parseFloat(p.source_amount) + parseFloat(p.fee_amount)
@@ -77,7 +89,7 @@ export function buildReceiptHtml(p: Payment): string {
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>RemitX Payment Receipt</title>
+<title>${brand.name} Payment Receipt</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -194,8 +206,8 @@ export function buildReceiptHtml(p: Payment): string {
   <div class="header">
     <div class="logo"><span class="logo-arrow">⇄</span></div>
     <div class="brand">
-      <div class="brand-name">RemitX</div>
-      <div class="brand-sub">International Payment Platform</div>
+      <div class="brand-name">${brand.name}</div>
+      <div class="brand-sub">${brand.tagline ?? 'International Payment Platform'}</div>
     </div>
     <div class="receipt-label">Receipt</div>
   </div>
@@ -222,7 +234,7 @@ export function buildReceiptHtml(p: Payment): string {
   </div>
 
   <div class="footer">
-    <p>This is an official payment receipt issued by <strong>RemitX</strong>.<br/>
+    <p>This is an official payment receipt issued by <strong>${brand.name}</strong>.<br/>
     Please retain for your records.</p>
     <div class="generated">Generated on ${now}</div>
   </div>
@@ -233,14 +245,14 @@ export function buildReceiptHtml(p: Payment): string {
 
 // ─── Plain text receipt (used for clipboard copy) ────────────────────────────
 
-export function buildReceiptText(p: Payment): string {
+export function buildReceiptText(p: Payment, brand: ReceiptBrand = DEFAULT_BRAND): string {
   const hasFee = parseFloat(p.fee_amount) > 0
   const totalDebit = (parseFloat(p.source_amount) + parseFloat(p.fee_amount)).toFixed(2)
   const rate = parseFloat(p.exchange_rate).toFixed(4)
   const sep = '─'.repeat(38)
 
   const lines = [
-    'REMITX PAYMENT RECEIPT',
+    `${brand.name.toUpperCase()} PAYMENT RECEIPT`,
     sep,
     `Status:           ${statusLabel(p.status)}`,
     `Recipient:        ${p.beneficiary_name ?? '—'}`,
@@ -259,7 +271,7 @@ export function buildReceiptText(p: Payment): string {
     sep,
     `Payment ID:       ${p.id}`,
     sep,
-    'RemitX — International Payment Platform',
+    `${brand.name} — ${brand.tagline ?? 'International Payment Platform'}`,
   ]
 
   return lines.join('\n')
@@ -267,8 +279,8 @@ export function buildReceiptText(p: Payment): string {
 
 // ─── Text-style HTML (monospace, matches copy-as-text output) ────────────────
 
-export function buildTextReceiptHtml(p: Payment): string {
-  const text = buildReceiptText(p)
+export function buildTextReceiptHtml(p: Payment, brand: ReceiptBrand = DEFAULT_BRAND): string {
+  const text = buildReceiptText(p, brand)
   const now = new Date().toLocaleString('en-US', {
     day: 'numeric', month: 'long', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
@@ -283,7 +295,7 @@ export function buildTextReceiptHtml(p: Payment): string {
 <html>
 <head>
 <meta charset="utf-8" />
-<title>RemitX Payment Receipt</title>
+<title>${brand.name} Payment Receipt</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -342,18 +354,18 @@ function _printHtml(html: string): void {
 }
 
 /** Opens the browser print dialog with the styled visual receipt. */
-export function printReceiptAsPdf(p: Payment): void {
-  _printHtml(buildReceiptHtml(p))
+export function printReceiptAsPdf(p: Payment, brand?: ReceiptBrand): void {
+  _printHtml(buildReceiptHtml(p, brand))
 }
 
 /** Opens the browser print dialog with the plain text-format receipt. */
-export function printReceiptAsTextPdf(p: Payment): void {
-  _printHtml(buildTextReceiptHtml(p))
+export function printReceiptAsTextPdf(p: Payment, brand?: ReceiptBrand): void {
+  _printHtml(buildTextReceiptHtml(p, brand))
 }
 
 
 /** Generates a PDF receipt and triggers a direct browser download — no preview. */
-export function downloadReceiptPdf(p: Payment): void {
+export function downloadReceiptPdf(p: Payment, brand: ReceiptBrand = DEFAULT_BRAND): void {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const pw   = doc.internal.pageSize.getWidth()   // 210
   const mx   = 20   // left/right margin
@@ -373,11 +385,11 @@ export function downloadReceiptPdf(p: Payment): void {
   doc.setTextColor(255, 255, 255)
   doc.setFontSize(9)
   doc.setFont('helvetica', 'bold')
-  doc.text('R', mx + 3.5, y + 7)
+  doc.text(brand.name.charAt(0).toUpperCase(), mx + 3.5, y + 7)
 
   doc.setTextColor(15, 23, 42)
   doc.setFontSize(15)
-  doc.text('RemitX', mx + 14, y + 7.5)
+  doc.text(brand.name, mx + 14, y + 7.5)
 
   doc.setFontSize(9)
   doc.setFont('helvetica', 'normal')
@@ -480,17 +492,18 @@ export function downloadReceiptPdf(p: Payment): void {
   doc.setFontSize(7.5)
   doc.setFont('helvetica', 'normal')
   doc.setTextColor(148, 163, 184)
-  doc.text('This is an official payment receipt issued by RemitX. Please retain for your records.', pw / 2, y, { align: 'center' })
+  doc.text(`This is an official payment receipt issued by ${brand.name}. Please retain for your records.`, pw / 2, y, { align: 'center' })
   y += 5
   doc.text(`Generated on ${new Date().toLocaleString()}`, pw / 2, y, { align: 'center' })
 
-  doc.save(`remitx-receipt-${p.reference ?? p.id.slice(0, 8)}.pdf`)
+  const slug = brand.name.toLowerCase().replace(/\s+/g, '-')
+  doc.save(`${slug}-receipt-${todayStamp()}-${p.reference ?? p.id.slice(0, 8)}.pdf`)
 }
 
 /** Copies the plain-text receipt to clipboard. Returns true on success. */
-export async function copyReceiptText(p: Payment): Promise<boolean> {
+export async function copyReceiptText(p: Payment, brand?: ReceiptBrand): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(buildReceiptText(p))
+    await navigator.clipboard.writeText(buildReceiptText(p, brand))
     return true
   } catch {
     return false

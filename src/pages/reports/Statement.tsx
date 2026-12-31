@@ -32,14 +32,14 @@ export function Statement() {
 
   const accountOptions = (accountsData ?? []).map(a => ({
     value: a.id,
-    label: `${a.currency} — ${a.accountNumber}`,
+    label: `${a.currency} — ${a.account_number}`,
   }))
 
   const onSubmit = async (values: FormValues) => {
     setDownloading(true)
     setError('')
     try {
-      const res = await reportsApi.statementExport({
+      const res = await reportsApi.statement({
         accountId: values.accountId,
         from: values.from,
         to: values.to,

@@ -128,7 +128,7 @@ export function DataTable<T>({
                     </td>
                   )}
                   {columns.map(col => (
-                    <td key={col.key} className={cn('px-4 py-3 text-foreground', col.className)}>
+                    <td key={col.key} className={cn('px-4 py-3 text-foreground whitespace-nowrap', col.className)}>
                       {col.render ? col.render(row) : String((row as Record<string, unknown>)[col.key] ?? '—')}
                     </td>
                   ))}

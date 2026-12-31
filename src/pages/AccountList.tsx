@@ -3,9 +3,11 @@ import Big from 'big.js'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import { PageHeader, ConfirmDialog, FormField, StatStrip, DataTable, StatusBadge, AmountDisplay, Wallet, AccountRequests } from '@/components/ui/index'
+import { CopyText } from '@/components/ui/atoms/CopyText'
 import { Button } from '@/components/ui/atoms/Button'
 import { Select } from '@/components/ui/atoms/Select'
 import { Input } from '@/components/ui/atoms/Input'
+import { Pagination } from '@/components/ui/atoms/Pagination'
 import { SmartFilterBar, type ActiveFilterChip } from '@/components/ui/organisms/SmartFilterBar'
 import { DateRangePickerButton } from '@/components/ui/molecules/DateRangePicker'
 import { AccountActionsMenu, ExportStatementDialog, RecentTransactionsDrawer } from '@/components/ui/organisms/AccountActions'
@@ -48,18 +50,23 @@ function filterAccounts(accounts: Account[], search: string, f: typeof EMPTY_FIL
   })
 }
 
+const PAGE_SIZE = 20
+
 function AccountsTable({ accounts }: { accounts: Account[] }) {
   const navigate = useNavigate()
   const [search, setSearch] = useState('')
   const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [page, setPage] = useState(1)
   const [recentFor, setRecentFor] = useState<Account | null>(null)
   const [exportFor, setExportFor] = useState<Account | null>(null)
-  const set = (patch: Partial<typeof EMPTY_FILTERS>) => setFilters(f => ({ ...f, ...patch }))
-  const clearAll = () => { setSearch(''); setFilters(EMPTY_FILTERS) }
+  const set = (patch: Partial<typeof EMPTY_FILTERS>) => { setFilters(f => ({ ...f, ...patch })); setPage(1) }
+  const clearAll = () => { setSearch(''); setFilters(EMPTY_FILTERS); setPage(1) }
 
   const currencies = [...new Set(accounts.map(a => a.currency))]
   const statuses = [...new Set(accounts.map(a => a.status))]
-  const rows = filterAccounts(accounts, search, filters)
+  const allRows = filterAccounts(accounts, search, filters)
+  const totalPages = Math.ceil(allRows.length / PAGE_SIZE)
+  const rows = allRows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
   const { currency, status, balance, min, max, from, to } = filters
 
   const activeChips = [
@@ -76,7 +83,7 @@ function AccountsTable({ accounts }: { accounts: Account[] }) {
     <div className="flex flex-col gap-4">
       <SmartFilterBar
         search={search}
-        onSearchChange={setSearch}
+        onSearchChange={v => { setSearch(v); setPage(1) }}
         searchPlaceholder="Search accounts…"
         statusChips={[
           { label: 'All', value: '', variant: 'none' },
@@ -133,13 +140,15 @@ function AccountsTable({ accounts }: { accounts: Account[] }) {
                 <span className={cn('flex h-9 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-xs font-bold text-white', cardColor(a.currency))}>
                   {a.currency}
                 </span>
-                <Link
-                  to={`/accounts/${a.id}`}
-                  onClick={e => e.stopPropagation()}
-                  className="whitespace-nowrap font-semibold text-foreground hover:text-primary"
-                >
-                  {a.label || `${a.currency} account`}
-                </Link>
+                <CopyText value={a.label || `${a.currency} account`}>
+                  <Link
+                    to={`/accounts/${a.id}`}
+                    onClick={e => e.stopPropagation()}
+                    className="whitespace-nowrap font-semibold text-foreground hover:text-primary"
+                  >
+                    {a.label || `${a.currency} account`}
+                  </Link>
+                </CopyText>
               </div>
             ),
           },
@@ -147,12 +156,20 @@ function AccountsTable({ accounts }: { accounts: Account[] }) {
             key: 'number', header: 'Account number', className: 'max-md:hidden', headerClassName: 'max-md:hidden',
             render: a => {
               const reference = a.provider_account_id || a.account_number
-              return <span className="whitespace-nowrap text-muted-fg">{reference ? maskNumber(reference) : '—'}</span>
+              return reference ? (
+                <CopyText value={reference}>
+                  <span className="whitespace-nowrap text-muted-fg">{maskNumber(reference)}</span>
+                </CopyText>
+              ) : <span className="whitespace-nowrap text-muted-fg">—</span>
             },
           },
           {
             key: 'balance', header: 'Balance', className: 'whitespace-nowrap text-right max-md:px-2', headerClassName: 'text-right max-md:px-2',
-            render: a => <AmountDisplay amount={a.balance} currency={a.currency} size="sm" />,
+            render: a => (
+              <CopyText value={`${a.balance} ${a.currency}`}>
+                <AmountDisplay amount={a.balance} currency={a.currency} size="sm" />
+              </CopyText>
+            ),
           },
           { key: 'status', header: 'Status', className: 'max-md:hidden', headerClassName: 'max-md:hidden', render: a => <StatusBadge status={a.status} /> },
           {
@@ -177,6 +194,7 @@ function AccountsTable({ accounts }: { accounts: Account[] }) {
         emptyTitle="No matching accounts"
         emptyDescription="Try changing or clearing the filters."
       />
+      <Pagination page={page} totalPages={totalPages} total={allRows.length} pageSize={PAGE_SIZE} onChange={setPage} />
 
       <RecentTransactionsDrawer account={recentFor} onClose={() => setRecentFor(null)} />
       {exportFor && <ExportStatementDialog account={exportFor} onClose={() => setExportFor(null)} />}
