@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import Big from 'big.js'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQueryClient, useMutation, useQuery } from '@tanstack/react-query'
 import { PageHeader, ConfirmDialog, FormField, StatStrip, DataTable, StatusBadge, AmountDisplay, Wallet, AccountRequests } from '@/components/ui/index'
 import { Button } from '@/components/ui/atoms/Button'
@@ -57,6 +57,17 @@ function AccountsTable({ accounts }: { accounts: Account[] }) {
   const set = (patch: Partial<typeof EMPTY_FILTERS>) => setFilters(f => ({ ...f, ...patch }))
   const clearAll = () => { setSearch(''); setFilters(EMPTY_FILTERS) }
 
+  // A wallet stack links here with `?currency=`. Keyed on the visit, so it works again after clearing
+  const [params] = useSearchParams()
+  const { key: visit } = useLocation()
+  useEffect(() => {
+    const wanted = params.get('currency')
+    if (!wanted) return
+    setSearch('')
+    setFilters({ ...EMPTY_FILTERS, currency: wanted })
+    document.getElementById('account-list')?.scrollIntoView({ behavior: 'smooth' })
+  }, [params, visit])
+
   const currencies = [...new Set(accounts.map(a => a.currency))]
   const statuses = [...new Set(accounts.map(a => a.status))]
   const rows = filterAccounts(accounts, search, filters)
@@ -73,7 +84,7 @@ function AccountsTable({ accounts }: { accounts: Account[] }) {
   ].filter(Boolean) as ActiveFilterChip[]
 
   return (
-    <div className="flex flex-col gap-4">
+    <div id="account-list" className="flex flex-col gap-4">
       <SmartFilterBar
         search={search}
         onSearchChange={setSearch}
@@ -308,7 +319,7 @@ export function AccountList() {
         error={isError}
         onRetry={() => queryClient.invalidateQueries({ queryKey: ['accounts'] })}
         canCreate={canCreate}
-        showAll
+        onAccountsPage
       />
 
       <AccountRequests requests={requests ?? []} payingId={payingId} onPay={setPayingId} />
