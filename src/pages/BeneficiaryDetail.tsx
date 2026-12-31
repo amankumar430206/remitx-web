@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/atoms/Button'
 import { Badge } from '@/components/ui/atoms/Badge'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useBeneficiary, useUpdateBeneficiary, useDeleteBeneficiary } from '@/hooks/useBeneficiaries'
+import { usePermissions } from '@/hooks/usePermissions'
 import { BeneficiaryForm } from './BeneficiaryForm'
 
 // ─── Screening badge config ───────────────────────────────────────────────────
@@ -62,6 +63,7 @@ export function BeneficiaryDetail() {
   const { data: beneficiary, isLoading, isError, refetch } = useBeneficiary(id ?? '')
   const updateMutation = useUpdateBeneficiary()
   const deleteMutation = useDeleteBeneficiary()
+  const { has } = usePermissions()
 
   if (isLoading) return <LoadingState variant="detail" message="Loading beneficiary…" />
   if (isError || !beneficiary) return <ErrorState title="Beneficiary not found" onRetry={refetch} />
@@ -90,6 +92,9 @@ export function BeneficiaryDetail() {
           <div className="flex items-center gap-2">
             {!editing ? (
               <>
+                {has('payments:create') && beneficiary.screening_status !== 'blocked' && (
+                  <Button size="sm" onClick={() => navigate(`/payments/new?beneficiaryId=${beneficiary.id}`)}>Send payment</Button>
+                )}
                 <Button variant="outline" size="sm" onClick={() => setEditing(true)}>Edit</Button>
                 <Button variant="danger" size="sm" onClick={() => setShowDeleteDialog(true)}>Delete</Button>
               </>

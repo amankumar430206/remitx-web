@@ -1143,6 +1143,20 @@ export function NewPayment() {
     }
   }, [draftParam]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // "Send payment" on a beneficiary: choose them and go to the amount. Must stay below the reset above.
+  const recipientId = draftParam ? '' : (searchParams.get('beneficiaryId') ?? '')
+  const { data: recipient } = useBeneficiary(recipientId)
+  useEffect(() => {
+    if (!recipientId || !recipient) return
+    setData({
+      beneficiaryId: recipient.id,
+      beneficiaryName: recipient.name,
+      beneficiaryCountry: recipient.country_code,
+      destinationCurrency: recipient.currency,
+    })
+    setStep(2)
+  }, [recipient?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const next = () => setStep(step + 1)
   const back = () => { if (step > 1) setStep(step - 1) }
   // Leaving keeps the draft: it is saved as the page closes

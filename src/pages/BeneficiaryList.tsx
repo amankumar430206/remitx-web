@@ -12,6 +12,7 @@ import { Pagination } from '@/components/ui/atoms/Pagination'
 import { ContentCard } from '@/layouts/ContentCard'
 import { useBeneficiaries } from '@/hooks/useBeneficiaries'
 import { useDebounce } from '@/hooks/useDebounce'
+import { usePermissions } from '@/hooks/usePermissions'
 import type { Beneficiary } from '@/api/beneficiaries'
 
 const SCREENING_VARIANT: Record<string, 'success' | 'warning' | 'danger' | 'default'> = {
@@ -34,6 +35,7 @@ function accountDisplay(b: Beneficiary): string {
 
 export function BeneficiaryList() {
   const navigate = useNavigate()
+  const { has } = usePermissions()
   const [page, setPage]           = useState(1)
   const [search, setSearch]       = useState('')
   const debouncedSearch           = useDebounce(search)
@@ -104,6 +106,21 @@ export function BeneficiaryList() {
         </Badge>
       ),
     },
+    ...(has('payments:create') ? [{
+      key: 'send',
+      header: '',
+      render: (b: Beneficiary) => b.screening_status !== 'blocked' && (
+        <Button
+          size="sm"
+          variant="outline"
+          aria-label={`Send payment to ${b.name}`}
+          // The row opens the beneficiary; this button must not
+          onClick={e => { e.stopPropagation(); navigate(`/payments/new?beneficiaryId=${b.id}`) }}
+        >
+          Send payment
+        </Button>
+      ),
+    }] : []),
   ]
 
   if (isLoading) return <LoadingState variant="table" message="Loading beneficiaries…" />
