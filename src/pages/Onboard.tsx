@@ -9,6 +9,7 @@ import authApi from "@/api/auth";
 import kycApi from "@/api/kyc";
 import { useSignupStatus } from "@/hooks/useSignupStatus";
 import { BrandMark } from "@/components/ui/organisms/BrandMark";
+import { BrandFooter } from "@/components/ui/organisms/BrandFooter";
 import { useThemeStore } from "@/stores/themeStore";
 import { getApiError } from "@/lib/apiError";
 import { cn, toSlug } from "@/lib/utils";
@@ -786,6 +787,12 @@ function ReviewCard({
   );
 }
 
+/** Plain text until the brand has set the link */
+function LegalLink({ href, children }: { href?: string | null; children: string }) {
+  if (!href) return <span>{children}</span>;
+  return <a href={href} target="_blank" rel="noreferrer" className="text-primary hover:underline">{children}</a>;
+}
+
 function StepReview({
   mode,
   wizardData,
@@ -803,6 +810,8 @@ function StepReview({
 }) {
   const fullName = [wizardData.firstName, wizardData.lastName].filter(Boolean).join(" ") || "—";
 
+  const termsUrl = useThemeStore((s) => s.theme?.termsUrl);
+  const privacyUrl = useThemeStore((s) => s.theme?.privacyUrl);
   const brandName = useThemeStore((s) => s.theme?.tenantName) ?? "RemitX";
   return (
     <div className="flex flex-col gap-3">
@@ -839,9 +848,9 @@ function StepReview({
       {/* Terms note */}
       <p className="text-xs text-muted-fg text-center px-2 leading-relaxed">
         By confirming you agree to {brandName}'s{" "}
-        <a href="#" className="text-primary hover:underline">Terms of Service</a>{" "}
+        <LegalLink href={termsUrl}>Terms of Service</LegalLink>{" "}
         and{" "}
-        <a href="#" className="text-primary hover:underline">Privacy Policy</a>.
+        <LegalLink href={privacyUrl}>Privacy Policy</LegalLink>.
       </p>
 
       {/* Server error */}
@@ -1425,6 +1434,8 @@ export function Onboard() {
               )}
             </p>
           )}
+
+          <BrandFooter />
         </div>
       </div>
     </div>

@@ -57,6 +57,7 @@ const ManualPaymentQueue  = lazy(() => import('@/pages/admin/ManualPaymentQueue'
 const AllPayments         = lazy(() => import('@/pages/admin/AllPayments').then(m => ({ default: m.AllPayments })))
 const ProviderConfig      = lazy(() => import('@/pages/admin/ProviderConfig').then(m => ({ default: m.ProviderConfig })))
 const GlobalFeeRules      = lazy(() => import('@/pages/admin/GlobalFeeRules').then(m => ({ default: m.GlobalFeeRules })))
+const GlobalBranding      = lazy(() => import('@/pages/admin/GlobalBranding').then(m => ({ default: m.GlobalBranding })))
 const AccountRequests     = lazy(() => import('@/pages/admin/AccountRequests').then(m => ({ default: m.AccountRequests })))
 const OnBehalfPayment     = lazy(() => import('@/pages/admin/OnBehalfPayment').then(m => ({ default: m.OnBehalfPayment })))
 const DesignSystem        = lazy(() => import('@/pages/DesignSystem').then(m => ({ default: m.DesignSystem })))
@@ -181,6 +182,9 @@ function App() {
                   <Route path="payments" element={page(<AllPayments />)} />
                   <Route path="providers" element={page(<ProviderConfig />)} />
                   <Route path="global-fees" element={page(<GlobalFeeRules />)} />
+                  <Route element={<RequirePermission permission="tenants:update" />}>
+                    <Route path="global-branding" element={page(<GlobalBranding />)} />
+                  </Route>
                   <Route element={<RequirePermission permission="account_requests:review" />}>
                     <Route path="account-requests" element={page(<AccountRequests />)} />
                   </Route>

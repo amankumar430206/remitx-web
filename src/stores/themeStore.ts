@@ -43,6 +43,13 @@ function applyCssVars(theme: TenantTheme) {
     root.style.setProperty('--color-secondary', theme.secondaryColor)
     root.style.setProperty('--color-secondary-hover', darken(theme.secondaryColor))
   }
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]')
+  if (icon) {
+    // Remember the shipped icon, for brands that set none
+    icon.dataset.default ??= icon.href
+    icon.removeAttribute('type')
+    icon.href = theme.faviconUrl || icon.dataset.default
+  }
   if (theme.fontFamily) {
     root.style.setProperty('--font-sans', fontStack(theme.fontFamily))
   }

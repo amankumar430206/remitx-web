@@ -8,6 +8,7 @@ const TABS = [
   { label: 'All payments',     href: '/admin/payments' },
   { label: 'Providers',        href: '/admin/providers' },
   { label: 'Global fees',      href: '/admin/global-fees' },
+  { label: 'Global branding',  href: '/admin/global-branding', permission: 'tenants:update' },
   { label: 'Account requests', href: '/admin/account-requests', permission: 'account_requests:review' },
 ]
 

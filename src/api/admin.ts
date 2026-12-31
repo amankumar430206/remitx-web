@@ -1,5 +1,5 @@
 import { apiClient } from './client'
-import type { TenantTheme, UpdateThemePayload } from './tenants'
+import type { BrandingForEdit, TenantTheme, UpdateThemePayload } from './tenants'
 import { logoForm } from './tenants'
 
 export interface AdminTenant {
@@ -10,6 +10,10 @@ export interface AdminTenant {
   created_at: string
   user_count: number
   pending_kyc_count: number
+  brand_code?: string | null
+  allow_linked_signup?: boolean
+  brand_hosts?: string[]
+  parent_tenant_id?: string | null
 }
 
 export interface KycQueueItem {
@@ -217,24 +221,24 @@ const admin = {
         payload,
       ),
 
-    update: (id: string, payload: { name?: string }) =>
+    update: (id: string, payload: { name?: string; brandCode?: string | null; allowLinkedSignup?: boolean; brandHosts?: string[] }) =>
       apiClient.put<{ success: boolean; data: AdminTenant }>(`/admin/tenants/${id}`, payload),
 
     setStatus: (id: string, status: 'active' | 'suspended' | 'inactive') =>
       apiClient.put<{ success: boolean; data: AdminTenant }>(`/admin/tenants/${id}/status`, { status }),
 
     getBranding: (id: string) =>
-      apiClient.get<{ success: boolean; data: TenantTheme }>(`/admin/tenants/${id}/branding`),
+      apiClient.get<{ success: boolean; data: BrandingForEdit }>(`/admin/tenants/${id}/branding`),
 
     updateBranding: (id: string, payload: UpdateThemePayload) =>
       apiClient.put<{ success: boolean; data: TenantTheme }>(`/admin/tenants/${id}/branding`, payload),
 
-    uploadLogo: (id: string, file: File) =>
-      apiClient.post<{ success: boolean; data: TenantTheme }>(`/admin/tenants/${id}/branding/logo`, logoForm(file),
+    uploadImage: (id: string, kind: 'logo' | 'favicon', file: File) =>
+      apiClient.post<{ success: boolean; data: TenantTheme }>(`/admin/tenants/${id}/branding/${kind}`, logoForm(file),
         { headers: { 'Content-Type': 'multipart/form-data' } }),
 
-    removeLogo: (id: string) =>
-      apiClient.delete<{ success: boolean; data: TenantTheme }>(`/admin/tenants/${id}/branding/logo`),
+    removeImage: (id: string, kind: 'logo' | 'favicon') =>
+      apiClient.delete<{ success: boolean; data: TenantTheme }>(`/admin/tenants/${id}/branding/${kind}`),
 
     resetBranding: (id: string) =>
       apiClient.delete<{ success: boolean; data: TenantTheme }>(`/admin/tenants/${id}/branding`),
@@ -242,7 +246,7 @@ const admin = {
 
   globalTheme: {
     get: () =>
-      apiClient.get<{ success: boolean; data: TenantTheme }>('/admin/global-theme'),
+      apiClient.get<{ success: boolean; data: TenantTheme & { tenantId: string } }>('/admin/global-theme'),
   },
 
   users: {

@@ -6,6 +6,8 @@ const MAX_BYTES = 512 * 1024
 const ACCEPTED_TYPES = ['image/png', 'image/jpeg']
 
 interface LogoUploaderProps {
+  /** What is being uploaded, for the heading */
+  label?: string
   /** Logo currently in effect, own or inherited from the platform */
   logoUrl?: string | null
   /** True when this workspace uploaded the logo itself, so it can be removed */
@@ -16,7 +18,7 @@ interface LogoUploaderProps {
 
 type ApiError = { response?: { data?: { error?: { message?: string } } } }
 
-export function LogoUploader({ logoUrl, hasOwnLogo, onUpload, onRemove }: LogoUploaderProps) {
+export function LogoUploader({ label = 'Logo', logoUrl, hasOwnLogo, onUpload, onRemove }: LogoUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [fileError, setFileError] = useState('')
   const upload = useMutation({ mutationFn: onUpload })
@@ -40,7 +42,7 @@ export function LogoUploader({ logoUrl, hasOwnLogo, onUpload, onRemove }: LogoUp
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm font-medium text-foreground">Logo</p>
+      <p className="text-sm font-medium text-foreground">{label}</p>
 
       {logoUrl ? (
         // Fixed colours: shows both navbar themes, whichever one is active now
@@ -62,7 +64,7 @@ export function LogoUploader({ logoUrl, hasOwnLogo, onUpload, onRemove }: LogoUp
         </div>
       ) : (
         <div className="rounded-lg border border-dashed border-border bg-surface-raised p-3 text-xs text-muted-fg">
-          No logo yet. The navbar shows the default branding.
+          No image yet. The default is shown.
         </div>
       )}
 
@@ -76,7 +78,7 @@ export function LogoUploader({ logoUrl, hasOwnLogo, onUpload, onRemove }: LogoUp
           disabled={remove.isPending}
           onClick={() => inputRef.current?.click()}
         >
-          {hasOwnLogo ? 'Replace logo' : 'Upload logo'}
+          {hasOwnLogo ? 'Replace' : 'Upload'}
         </Button>
         {hasOwnLogo && (
           <Button

@@ -13,14 +13,32 @@ export interface TenantTheme {
   hasOwnLogo?: boolean
   /** Code of the client this branding belongs to, null for the platform */
   brandCode?: string | null
+  loginHeadline?: string | null
+  loginMessage?: string | null
+  loginHighlights?: string[] | null
+  supportEmail?: string | null
+  termsUrl?: string | null
+  privacyUrl?: string | null
 }
 
 export interface UpdateThemePayload {
-  primaryColor?: string
-  secondaryColor?: string
-  fontFamily?: string
-  companyName?: string
+  primaryColor?: string | null
+  secondaryColor?: string | null
+  fontFamily?: string | null
+  companyName?: string | null
   logoUrl?: string | null
+  loginHeadline?: string | null
+  loginMessage?: string | null
+  loginHighlights?: string[] | null
+  supportEmail?: string | null
+  termsUrl?: string | null
+  privacyUrl?: string | null
+}
+
+/** What the super admin edits: the effective theme, what is set here and what applies when blank */
+export type BrandingForEdit = TenantTheme & {
+  own: Partial<Record<keyof TenantTheme, unknown>>
+  inherited: TenantTheme
 }
 
 /** multipart/form-data body shared by both logo upload endpoints */

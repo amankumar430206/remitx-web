@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useSignupStatus } from '@/hooks/useSignupStatus'
 import { Button, Input, FormField } from '@/components/ui/index'
 import { BrandMark } from '@/components/ui/organisms/BrandMark'
+import { BrandFooter, DEFAULT_HIGHLIGHTS } from '@/components/ui/organisms/BrandFooter'
 import { useThemeStore } from '@/stores/themeStore'
 import { useAuth } from '@/hooks/useAuth'
 
@@ -69,13 +70,6 @@ const CheckIcon = () => (
   </svg>
 )
 
-const FEATURES = [
-  '50+ supported currencies with live FX rates',
-  'Built-in KYC & compliance screening',
-  'Maker-checker approval workflows',
-  'Full audit trail & reconciliation reports',
-]
-
 const STATS = [
   { value: '$2B+', label: 'Processed' },
   { value: '50+', label: 'Currencies' },
@@ -84,7 +78,8 @@ const STATS = [
 
 export function Login() {
   const brandCode = useThemeStore(s => s.brandCode)
-  const brandName = useThemeStore(s => s.theme?.tenantName) ?? 'RemitX'
+  const theme = useThemeStore(s => s.theme)
+  const brandName = theme?.tenantName ?? 'RemitX'
   const { data: signup } = useSignupStatus(brandCode ?? undefined)
   const navigate = useNavigate()
   const { login } = useAuth()
@@ -160,18 +155,20 @@ export function Login() {
             Cross-border payments
           </p>
           <h1 className="text-4xl xl:text-5xl font-bold text-white leading-[1.1] mb-5">
-            Move money<br />
-            <span className="text-gradient-brand">globally, instantly.</span>
+            {theme?.loginHeadline ?? <>
+              Move money<br />
+              <span className="text-gradient-brand">globally, instantly.</span>
+            </>}
           </h1>
           <p className="text-slate-400 text-base leading-relaxed mb-10 max-w-md">
-            {brandCode
+            {theme?.loginMessage ?? (brandCode
               ? `International payments, FX management and compliance with ${brandName}.`
-              : 'The all-in-one platform trusted by modern businesses for international payments, FX management, and compliance.'}
+              : 'The all-in-one platform trusted by modern businesses for international payments, FX management, and compliance.')}
           </p>
 
           {/* Feature list */}
           <div className="flex flex-col gap-3.5 mb-12">
-            {FEATURES.map(f => (
+            {(theme?.loginHighlights ?? DEFAULT_HIGHLIGHTS).map(f => (
               <div key={f} className="flex items-start gap-3">
                 <div className="mt-0.5 h-5 w-5 rounded-full bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0">
                   <CheckIcon />
@@ -319,6 +316,7 @@ export function Login() {
           <p className="mt-10 text-center text-xs text-muted-fg/60">
             Protected by bank-grade encryption{!brandCode && ' · SOC 2 compliant'}
           </p>
+          <BrandFooter />
 
           {/* ── Dev quick-login panel ── */}
           {import.meta.env.DEV && (
@@ -399,6 +397,7 @@ export function AuthShell({ title, children }: { title: string; children: React.
         <div className="rounded-2xl border border-border bg-surface p-7 card-shadow-md">
           {children}
         </div>
+        <BrandFooter />
       </div>
     </div>
   )
