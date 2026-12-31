@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Input, FormField } from '@/components/ui/index'
 import { BrandMark } from '@/components/ui/organisms/BrandMark'
+import { ExchangeAnimation } from '@/components/ui/organisms/ExchangeAnimation'
 import { BrandFooter, DEFAULT_HIGHLIGHTS } from '@/components/ui/organisms/BrandFooter'
 import { useThemeStore } from '@/stores/themeStore'
 import { useAuth } from '@/hooks/useAuth'
@@ -62,13 +63,6 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>
 
 interface Workspace { slug: string; name: string }
-
-// A sample payment's approval trail, to show how the product works. Not real data.
-const EXAMPLE_TRAIL = [
-  { step: 'Created', by: 'by a maker' },
-  { step: 'Approved', by: 'by a checker' },
-  { step: 'Completed', by: 'funds sent' },
-]
 
 export function Login() {
   const brandCode = useThemeStore(s => s.brandCode)
@@ -150,22 +144,7 @@ export function Login() {
             ))}
           </ul>
 
-          <figure data-ui className="mt-4 rounded-2xl bg-surface p-6">
-            <figcaption className="flex items-baseline justify-between gap-4 text-sm text-muted-fg">
-              <span>Example payment</span>
-              <span>USD to GBP</span>
-            </figcaption>
-            <p className="tabular mt-1 text-3xl font-semibold tracking-tight text-foreground">$12,500.00</p>
-            <ol className="mt-5 grid grid-cols-3 gap-1.5">
-              {EXAMPLE_TRAIL.map(t => (
-                <li key={t.step}>
-                  <span aria-hidden className="block h-1.5 rounded-full bg-primary" />
-                  <span className="mt-2 block text-sm font-medium text-foreground">{t.step}</span>
-                  <span className="block text-xs text-muted-fg">{t.by}</span>
-                </li>
-              ))}
-            </ol>
-          </figure>
+          <ExchangeAnimation />
         </div>
       </div>
 
