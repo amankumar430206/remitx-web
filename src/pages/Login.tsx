@@ -63,16 +63,11 @@ type FormData = z.infer<typeof schema>
 
 interface Workspace { slug: string; name: string }
 
-const CheckIcon = () => (
-  <svg className="h-3 w-3 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-  </svg>
-)
-
-const STATS = [
-  { value: '$2B+', label: 'Processed' },
-  { value: '50+', label: 'Currencies' },
-  { value: '99.9%', label: 'Uptime' },
+// A sample payment's approval trail, to show how the product works. Not real data.
+const EXAMPLE_TRAIL = [
+  { step: 'Created', by: 'by a maker' },
+  { step: 'Approved', by: 'by a checker' },
+  { step: 'Completed', by: 'funds sent' },
 ]
 
 export function Login() {
@@ -129,102 +124,54 @@ export function Login() {
   }
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex bg-surface">
 
-      {/* ── Left hero panel ───────────────────────────────────────── */}
-      <div className="hidden lg:flex lg:w-[58%] hero-gradient relative overflow-hidden flex-col">
-
-        {/* Grid pattern */}
-        <div className="absolute inset-0 hero-grid pointer-events-none" />
-
-        {/* Ambient glows */}
-        <div className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-primary/20 blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-[15%] -right-16 h-72 w-72 rounded-full bg-secondary/20 blur-[80px] pointer-events-none" />
-        <div className="absolute top-1/2 left-1/3 h-48 w-48 rounded-full bg-primary/10 blur-[60px] pointer-events-none" />
-
-        {/* Logo */}
-        <div className="relative z-10 p-10">
-          <BrandMark onDark />
+      {/* ── Brand panel: a light tint of whatever the brand colour is ── */}
+      <div className="hidden lg:flex lg:w-[56%] lg:sticky lg:top-0 lg:h-screen overflow-y-auto flex-col gap-10 p-10 xl:px-16 bg-[color-mix(in_srgb,var(--color-primary)_10%,var(--color-surface))]">
+        <div>
+          <BrandMark />
         </div>
 
-        {/* Main copy */}
-        <div className="relative z-10 flex-1 flex flex-col justify-center px-12 pb-8">
-          <p className="text-white/70 text-xs font-semibold mb-4 tracking-widest uppercase">
-            Cross-border payments
-          </p>
-          <h1 className="text-4xl xl:text-5xl font-bold text-white leading-[1.1] mb-5">
-            {theme?.loginHeadline ?? <>
-              Move money<br />
-              <span className="text-gradient-brand">globally, instantly.</span>
-            </>}
-          </h1>
-          <p className="text-slate-400 text-base leading-relaxed mb-10 max-w-md">
+        <div className="my-auto flex w-full max-w-xl flex-col gap-6">
+          <h2 className="text-4xl xl:text-5xl font-semibold leading-[1.05] tracking-tight text-balance text-foreground break-words">
+            {theme?.loginHeadline ?? 'Move money globally, instantly.'}
+          </h2>
+          <p className="text-base leading-relaxed text-foreground">
             {theme?.loginMessage ?? (brandCode
               ? `International payments, FX management and compliance with ${brandName}.`
-              : 'The all-in-one platform trusted by modern businesses for international payments, FX management, and compliance.')}
+              : 'International payments, FX management and compliance for modern businesses.')}
           </p>
-
-          {/* Feature list */}
-          <div className="flex flex-col gap-3.5 mb-12">
+          <ul className="flex flex-col gap-2.5">
             {(theme?.loginHighlights ?? DEFAULT_HIGHLIGHTS).map(f => (
-              <div key={f} className="flex items-start gap-3">
-                <div className="mt-0.5 h-5 w-5 rounded-full bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0">
-                  <CheckIcon />
-                </div>
-                <span className="text-slate-300 text-sm leading-relaxed">{f}</span>
-              </div>
+              <li key={f} className="flex items-start gap-3 text-sm leading-relaxed text-foreground">
+                <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                {f}
+              </li>
             ))}
-          </div>
+          </ul>
 
-          {/* Stats */}
-          {!brandCode && <div className="flex gap-10 pt-6 border-t border-white/[0.07]">
-            {STATS.map(s => (
-              <div key={s.label}>
-                <div className="text-xl font-bold text-white tabular">{s.value}</div>
-                <div className="text-xs text-slate-500 mt-0.5">{s.label}</div>
-              </div>
-            ))}
-          </div>}
+          <figure data-ui className="mt-4 rounded-2xl bg-surface p-6">
+            <figcaption className="flex items-baseline justify-between gap-4 text-sm text-muted-fg">
+              <span>Example payment</span>
+              <span>USD to GBP</span>
+            </figcaption>
+            <p className="tabular mt-1 text-3xl font-semibold tracking-tight text-foreground">$12,500.00</p>
+            <ol className="mt-5 grid grid-cols-3 gap-1.5">
+              {EXAMPLE_TRAIL.map(t => (
+                <li key={t.step}>
+                  <span aria-hidden className="block h-1.5 rounded-full bg-primary" />
+                  <span className="mt-2 block text-sm font-medium text-foreground">{t.step}</span>
+                  <span className="block text-xs text-muted-fg">{t.by}</span>
+                </li>
+              ))}
+            </ol>
+          </figure>
         </div>
-
-        {!brandCode && <>
-        {/* Floating payment card */}
-        <div className="absolute bottom-10 right-8 w-60 glass-card p-5 rounded-2xl">
-          <div className="flex items-center gap-2.5 mb-3">
-            <div className="h-7 w-7 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center flex-shrink-0">
-              <svg className="h-3.5 w-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-            </div>
-            <span className="text-xs text-slate-400 flex-1">Payment completed</span>
-            <span className="text-[10px] text-emerald-400 font-medium">Just now</span>
-          </div>
-          <div className="text-xl font-bold text-white tabular mb-0.5">$12,500.00</div>
-          <div className="text-xs text-slate-500">USD → GBP · John Smith</div>
-          <div className="mt-4 h-1 rounded-full bg-white/[0.07] overflow-hidden">
-            <div className="h-full w-full bar-gradient rounded-full" />
-          </div>
-          <div className="flex justify-between mt-2">
-            <span className="text-[10px] text-slate-600">Processing</span>
-            <span className="text-[10px] text-emerald-400">100%</span>
-          </div>
-        </div>
-
-        {/* Second floating card */}
-        <div className="absolute top-[28%] right-10 w-44 glass-card px-4 py-3 rounded-xl">
-          <div className="text-[10px] text-slate-500 mb-1">Live rate</div>
-          <div className="text-sm font-bold text-white tabular">1 USD = 0.789 GBP</div>
-          <div className="flex items-center gap-1 mt-1">
-            <div className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            <span className="text-[10px] text-emerald-400">Updated 2s ago</span>
-          </div>
-        </div>
-        </>}
       </div>
 
       {/* ── Right form panel ──────────────────────────────────────── */}
-      <div className="flex-1 flex items-center justify-center bg-surface p-8 lg:p-12">
-        <div className="w-full max-w-[360px]">
+      <div className="flex-1 flex items-center justify-center px-6 py-10 lg:p-12">
+        <div className="w-full max-w-sm">
 
           {/* Mobile-only logo */}
           <div className="lg:hidden mb-8 flex justify-center">
@@ -234,7 +181,7 @@ export function Login() {
           {choice ? (
             <div className="flex flex-col gap-5">
               <div>
-                <h2 className="text-2xl font-bold text-foreground">Choose a workspace</h2>
+                <h1 className="text-3xl font-semibold text-foreground">Choose a workspace</h1>
                 <p className="mt-1.5 text-sm text-muted-fg">
                   {choice.credentials.email} can open more than one.
                 </p>
@@ -268,16 +215,16 @@ export function Login() {
           ) : (
             <>
             <div className="mb-8">
-              <h2 className="text-2xl font-bold text-foreground">Welcome back</h2>
-              <p className="mt-1.5 text-sm text-muted-fg">Sign in to continue</p>
+              <h1 className="text-3xl font-semibold text-foreground">Sign in</h1>
+              <p className="mt-2 text-base text-foreground-subtle break-words">Welcome back to {brandName}.</p>
             </div>
 
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
               <FormField label="Email address" error={errors.email?.message} htmlFor="email">
-                <Input id="email" type="email" placeholder="you@company.com" {...register('email')} error={!!errors.email} />
+                <Input id="email" type="email" placeholder="you@company.com" autoComplete="username" className="h-11 shadow-none border-transparent bg-surface-overlay hover:border-border-strong" {...register('email')} error={!!errors.email} />
               </FormField>
               <FormField label="Password" error={errors.password?.message} htmlFor="password">
-                <Input id="password" type="password" placeholder="••••••••" {...register('password')} error={!!errors.password} />
+                <Input id="password" type="password" placeholder="••••••••" autoComplete="current-password" className="h-11 shadow-none border-transparent bg-surface-overlay hover:border-border-strong" {...register('password')} error={!!errors.password} />
               </FormField>
 
               {serverError && (
@@ -289,19 +236,19 @@ export function Login() {
                 </div>
               )}
 
-              <Button variant="gradient" type="submit" loading={isSubmitting} className="w-full h-11 text-sm font-semibold mt-1">
+              <Button type="submit" loading={isSubmitting} className="w-full h-11 text-sm font-semibold mt-1">
                 Sign in
               </Button>
 
               <p className="text-center text-sm text-muted-fg">
-                <Link to="/password-reset" className="text-primary hover:underline font-medium">
+                <Link to="/password-reset" className="text-brand-ink hover:underline font-medium">
                   Forgot your password?
                 </Link>
               </p>
 
               <p className="text-center text-sm text-muted-fg">
                 New here?{' '}
-                <Link to={brandCode ? `/onboard?code=${brandCode}` : '/onboard'} className="text-primary hover:underline font-medium">
+                <Link to={brandCode ? `/onboard?code=${brandCode}` : '/onboard'} className="text-brand-ink hover:underline font-medium">
                   Sign up
                 </Link>
               </p>
@@ -309,7 +256,7 @@ export function Login() {
             </>
           )}
 
-          <p className="mt-10 text-center text-xs text-muted-fg/60">
+          <p className="mt-10 text-center text-xs text-muted-fg">
             Protected by bank-grade encryption{!brandCode && ' · SOC 2 compliant'}
           </p>
           <BrandFooter />

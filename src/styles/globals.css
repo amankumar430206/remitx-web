@@ -246,6 +246,11 @@
     opacity: 1;
   }
 
+  /* Brand colour as text: mixed with the text colour so that pale brands stay readable */
+  .text-brand-ink {
+    color: color-mix(in srgb, var(--color-primary) 50%, var(--color-foreground));
+  }
+
   /* ── Text gradient ───────────────────────────────── */
   .text-gradient-brand {
     background: linear-gradient(135deg,
