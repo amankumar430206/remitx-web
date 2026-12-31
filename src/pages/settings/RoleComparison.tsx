@@ -41,7 +41,7 @@ export function RoleComparison() {
     [visibleRoles],
   )
 
-  if (rolesLoading || catalogLoading) return <LoadingState message="Loading roles…" />
+  if (rolesLoading || catalogLoading) return <LoadingState variant="table" message="Loading roles…" />
   if (rolesError) return <ErrorState title="Could not load roles" onRetry={refetch} />
 
   return (

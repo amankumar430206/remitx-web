@@ -69,7 +69,7 @@ export function Notifications() {
     },
   ]
 
-  if (isLoading) return <LoadingState message="Loading notifications…" />
+  if (isLoading) return <LoadingState variant="table" message="Loading notifications…" />
 
   return (
     <div className="flex flex-col gap-6">

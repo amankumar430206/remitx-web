@@ -190,7 +190,7 @@ export function TenantDetail() {
     setStatusMutation.mutate({ id, status: next }, { onSuccess: () => setStatusDialog(false) })
   }
 
-  if (isLoading) return <LoadingState message="Loading client…" />
+  if (isLoading) return <LoadingState variant="detail" message="Loading client…" />
   if (isError || !tenant) return <ErrorState title="Client not found" onRetry={refetch} />
 
   return (

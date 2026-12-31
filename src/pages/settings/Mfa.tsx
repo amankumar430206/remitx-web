@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/ui/organisms/PageHeader'
 import { FormField } from '@/components/ui/molecules/FormField'
 import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
-import { Spinner } from '@/components/ui/atoms/Spinner'
+import { Skeleton } from '@/components/ui/atoms/Skeleton'
 import { ContentCard } from '@/layouts/ContentCard'
 import authApi from '@/api/auth'
 
@@ -62,7 +62,7 @@ export function Mfa() {
             </p>
 
             {isLoading ? (
-              <div className="flex justify-center py-8"><Spinner /></div>
+              <div className="flex justify-center py-8"><Skeleton className="h-[180px] w-[180px] rounded-lg" /></div>
             ) : (
               <>
                 <div className="flex justify-center">

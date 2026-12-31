@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/atoms/Badge'
 import { Button } from '@/components/ui/atoms/Button'
-import { Spinner } from '@/components/ui/atoms/Spinner'
 import { Drawer } from '@/components/ui/molecules/Drawer'
+import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { useDeletePaymentDraft, usePaymentDrafts } from '@/hooks/usePaymentDrafts'
 import type { PaymentDraft, PaymentDraftKind } from '@/api/payments'
 
@@ -56,7 +56,7 @@ export function PaymentDrafts({ currentId, hideWhenEmpty }: PaymentDraftsProps) 
       </Button>
 
       <Drawer open={open} onClose={close} title="Payment drafts" width="w-96 max-w-full">
-        {isLoading && <div className="flex justify-center py-10"><Spinner size="md" /></div>}
+        {isLoading && <LoadingState count={3} />}
         {isError && <p className="text-sm text-danger-fg">Could not load your drafts.</p>}
         {!isLoading && !isError && drafts.length === 0 && (
           <p className="text-sm text-muted-fg">No saved drafts. A payment you leave unfinished appears here.</p>

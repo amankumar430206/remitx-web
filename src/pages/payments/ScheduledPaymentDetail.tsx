@@ -228,7 +228,7 @@ export function ScheduledPaymentDetail() {
   if (isLoading) {
     return (
       <div>
-        <LoadingState message="Loading scheduled payment…" />
+        <LoadingState variant="detail" message="Loading scheduled payment…" />
       </div>
     )
   }

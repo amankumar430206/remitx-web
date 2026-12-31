@@ -57,9 +57,14 @@ export default {
           from: { opacity: '0', transform: 'translateY(0.5rem)' },
           to:   { opacity: '1', transform: 'translateY(0)' },
         },
+        'route-progress': {
+          from: { transform: 'translateX(-100%)' },
+          to:   { transform: 'translateX(300%)' },
+        },
       },
       animation: {
         'toast-in': 'toast-in 180ms ease-out',
+        'route-progress': 'route-progress 1.1s ease-in-out infinite',
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],

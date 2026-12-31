@@ -56,7 +56,7 @@ export function BrandingForm({ tenantId, isGlobal = false, canBeGlobal = false }
   const values = useWatch({ control }) as BrandingValues
 
   if (isError) return <ErrorState title="Could not load branding" onRetry={refetch} />
-  if (isLoading || !data) return <LoadingState message="Loading branding…" />
+  if (isLoading || !data) return <LoadingState variant="form" message="Loading branding…" />
 
   const fallback = data.inherited
   const isSource = data.globalSource?.id === tenantId

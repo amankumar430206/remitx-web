@@ -120,7 +120,7 @@ export function AccountDetail() {
     )
   }
 
-  if (loadingAccount) return <LoadingState />
+  if (loadingAccount) return <LoadingState variant="detail" />
   if (accountError || !account) return <ErrorState onRetry={() => navigate('/accounts')} />
 
   const totalPages = ledgerData?.meta?.total ? Math.ceil(ledgerData.meta.total / 20) : 1

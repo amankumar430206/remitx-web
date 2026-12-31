@@ -195,9 +195,7 @@ function Step1({ onNext }: { onNext: () => void }) {
       />
 
       {isLoading && (
-        <div className="flex justify-center py-12">
-          <Spinner size="md" />
-        </div>
+        <LoadingState message="Loading beneficiaries…" />
       )}
 
       {!isLoading && (data?.data?.length ?? 0) === 0 && (

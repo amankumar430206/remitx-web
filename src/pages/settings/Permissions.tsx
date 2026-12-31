@@ -114,7 +114,7 @@ export function Permissions() {
     },
   ]
 
-  if (isLoading) return <LoadingState message="Loading roles…" />
+  if (isLoading) return <LoadingState variant="table" message="Loading roles…" />
   if (isError) return <ErrorState title="Could not load roles" onRetry={refetch} />
 
   return (

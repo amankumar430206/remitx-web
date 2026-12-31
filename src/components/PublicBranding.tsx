@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
-import { Outlet, useSearchParams } from 'react-router-dom'
+import { Outlet, useLocation, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import tenantsApi from '@/api/tenants'
 import { useAuthStore } from '@/stores/authStore'
 import { useThemeStore } from '@/stores/themeStore'
+import { AuthSkeleton } from '@/components/AuthSkeleton'
 
 const CODE = /^[a-z0-9-]{1,64}$/
 
@@ -13,6 +14,7 @@ const CODE = /^[a-z0-9-]{1,64}$/
  */
 export function PublicBranding() {
   const [params] = useSearchParams()
+  const { pathname } = useLocation()
   const isAuthenticated = useAuthStore(s => s.isAuthenticated)
   const { theme, brandCode, applyTheme } = useThemeStore()
 
@@ -39,7 +41,7 @@ export function PublicBranding() {
 
   // A saved theme shows at once and is refreshed behind it, unless the link names another client
   const savedFits = !!theme && !tenant && (linkCode === undefined || linkCode === brandCode)
-  if (!isAuthenticated && !savedFits && isPending) return <div className="min-h-screen bg-surface" />
+  if (!isAuthenticated && !savedFits && isPending) return <AuthSkeleton split={pathname === '/login'} />
 
   return <Outlet />
 }

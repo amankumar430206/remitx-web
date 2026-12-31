@@ -169,7 +169,7 @@ function Step1({
           />
 
           {usersLoading ? (
-            <div className="flex justify-center py-10"><Spinner size="md" /></div>
+            <LoadingState />
           ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border py-12 text-center">
               <p className="text-sm font-semibold text-foreground">No users found</p>
@@ -299,7 +299,7 @@ function Step2({
       />
 
       {isLoading ? (
-        <div className="flex justify-center py-10"><Spinner size="md" /></div>
+        <LoadingState />
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border py-12 text-center">
           <p className="text-sm font-semibold text-foreground">No beneficiaries found</p>

@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Button, Input, FormField, Spinner } from '@/components/ui/index'
+import { Button, Input, FormField, Skeleton } from '@/components/ui/index'
 import { PageHeader } from '@/components/ui/organisms/PageHeader'
 import { ContentCard } from '@/layouts/ContentCard'
 import authApi from '@/api/auth'
@@ -52,7 +52,7 @@ export function MfaSetup() {
       <PageHeader title="Set up two-factor authentication" breadcrumbs={[]} description="Scan the QR code with your authenticator app." />
       <ContentCard className="flex flex-col gap-6 mt-2">
         {isLoading ? (
-          <div className="flex justify-center py-8"><Spinner /></div>
+          <div className="flex justify-center py-8"><Skeleton className="h-[180px] w-[180px] rounded-lg" /></div>
         ) : (
           <>
             <div className="flex justify-center">

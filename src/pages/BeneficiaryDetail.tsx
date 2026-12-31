@@ -63,7 +63,7 @@ export function BeneficiaryDetail() {
   const updateMutation = useUpdateBeneficiary()
   const deleteMutation = useDeleteBeneficiary()
 
-  if (isLoading) return <LoadingState message="Loading beneficiary…" />
+  if (isLoading) return <LoadingState variant="detail" message="Loading beneficiary…" />
   if (isError || !beneficiary) return <ErrorState title="Beneficiary not found" onRetry={refetch} />
 
   const accountDisplay = beneficiary.iban ?? beneficiary.account_number

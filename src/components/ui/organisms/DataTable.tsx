@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Checkbox } from '@/components/ui/atoms/Checkbox'
-import { Spinner } from '@/components/ui/atoms/Spinner'
+import { Skeleton } from '@/components/ui/atoms/Skeleton'
 import { EmptyState } from '@/components/ui/molecules/EmptyState'
 
 export interface Column<T> {
@@ -91,11 +91,16 @@ export function DataTable<T>({
         </thead>
         <tbody>
           {loading ? (
-            <tr>
-              <td colSpan={columns.length + (selectable ? 1 : 0)} className="py-16">
-                <div className="flex justify-center"><Spinner /></div>
-              </td>
-            </tr>
+            Array.from({ length: 5 }, (_, i) => (
+              <tr key={i} className="border-b border-border last:border-0">
+                {selectable && <td className="w-10 px-3 py-3"><Skeleton className="h-4 w-4" /></td>}
+                {columns.map(col => (
+                  <td key={col.key} className={cn('px-4 py-3.5', col.className)}>
+                    <Skeleton className="h-4 w-3/4 min-w-12" />
+                  </td>
+                ))}
+              </tr>
+            ))
           ) : data.length === 0 ? (
             <tr>
               <td colSpan={columns.length + (selectable ? 1 : 0)}>

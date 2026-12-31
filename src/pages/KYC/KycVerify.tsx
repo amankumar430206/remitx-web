@@ -84,7 +84,7 @@ export function KycVerify() {
 
   const allDone = idUploaded && addressUploaded
 
-  if (isLoading) return <LoadingState message="Loading…" />
+  if (isLoading) return <LoadingState variant="form" message="Loading…" />
   if (isError) return <ErrorState title="Could not load KYC status" onRetry={refetch} />
 
   return (

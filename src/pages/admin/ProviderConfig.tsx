@@ -119,7 +119,7 @@ export function ProviderConfig() {
     },
   ]
 
-  if (isLoading) return <LoadingState message="Loading provider config…" />
+  if (isLoading) return <LoadingState variant="table" message="Loading provider config…" />
   if (isError) return <ErrorState title="Could not load configuration" onRetry={refetch} />
 
   return (

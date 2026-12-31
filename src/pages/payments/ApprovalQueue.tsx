@@ -120,7 +120,7 @@ export function ApprovalQueue() {
     },
   ]
 
-  if (isLoading) return <LoadingState message="Loading approval queue…" />
+  if (isLoading) return <LoadingState variant="table" message="Loading approval queue…" />
   if (isError) return <ErrorState title="Could not load queue" onRetry={refetch} />
 
   return (

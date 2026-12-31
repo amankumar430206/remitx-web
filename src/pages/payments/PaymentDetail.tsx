@@ -268,7 +268,7 @@ export function PaymentDetail() {
     onSuccess: () => { invalidate(); setShowFailDialog(false); setProcessNotes('') },
   })
 
-  if (isLoading) return <LoadingState message="Loading payment details…" />
+  if (isLoading) return <LoadingState variant="detail" message="Loading payment details…" />
   if (isError || !payment) return <ErrorState title="Payment not found" onRetry={refetch} />
 
   // ── role / status derivations ─────────────────────────────────────────────

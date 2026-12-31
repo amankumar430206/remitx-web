@@ -65,7 +65,7 @@ export function AccountRequestDetail() {
   const [dialog, setDialog] = useState<Dialog>(null)
   const [receiptError, setReceiptError] = useState('')
 
-  if (isLoading) return <LoadingState />
+  if (isLoading) return <LoadingState variant="detail" />
   if (isError || !request) return <ErrorState onRetry={() => refetch()} />
 
   const r = request

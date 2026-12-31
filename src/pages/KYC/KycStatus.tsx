@@ -48,7 +48,7 @@ export function KycStatus() {
   const { data: kyc, isLoading, isError, refetch } = useKycStatus()
   const initiateMutation = useInitiateKyc()
 
-  if (isLoading) return <LoadingState message="Loading KYC status…" />
+  if (isLoading) return <LoadingState variant="detail" message="Loading KYC status…" />
   if (isError || !kyc) return <ErrorState title="Could not load KYC status" onRetry={refetch} />
 
   const status = kyc.kycStatus

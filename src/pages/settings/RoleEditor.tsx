@@ -182,7 +182,7 @@ export function RoleEditor() {
     }
   }
 
-  if (rolesLoading || catalogLoading) return <LoadingState message="Loading role…" />
+  if (rolesLoading || catalogLoading) return <LoadingState variant="form" message="Loading role…" />
   if (rolesError) return <ErrorState title="Could not load role" onRetry={refetch} />
   if (isEdit && !role) {
     return (

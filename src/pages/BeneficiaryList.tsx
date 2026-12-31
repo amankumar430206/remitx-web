@@ -106,7 +106,7 @@ export function BeneficiaryList() {
     },
   ]
 
-  if (isLoading) return <LoadingState message="Loading beneficiaries…" />
+  if (isLoading) return <LoadingState variant="table" message="Loading beneficiaries…" />
   if (isError) return <ErrorState title="Could not load beneficiaries" onRetry={refetch} />
 
   return (

@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { Spinner } from '@/components/ui/atoms/Spinner'
+import { Skeleton } from '@/components/ui/atoms/Skeleton'
 
 export interface StatCardProps {
   title: string
@@ -49,7 +49,7 @@ export function StatCard({ title, value, description, icon, trend, loading, clas
       </div>
 
       {loading ? (
-        <Spinner size="sm" />
+        <Skeleton className="h-6 w-20" />
       ) : (
         <div>
           <div className={cn(

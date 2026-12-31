@@ -66,7 +66,7 @@ export function FxRates() {
 
   const canPayNow = provider === 'zoqq' && !!calcFrom && !!calcTo && parseFloat(calcAmount) > 0
 
-  if (isLoading) return <LoadingState message="Loading exchange rates…" />
+  if (isLoading) return <LoadingState variant="table" message="Loading exchange rates…" />
   if (isError) return <ErrorState title="Could not load rates" onRetry={refetch} />
 
   return (
