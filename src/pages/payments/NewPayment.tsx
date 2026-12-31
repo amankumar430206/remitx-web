@@ -988,7 +988,7 @@ function Step4({ onBack }: { onBack: () => void }) {
               <h4 className="text-sm font-semibold text-foreground">Payment summary</h4>
               <dl className="mt-4 flex flex-col gap-3">
                 <SummaryRow label="Amount" value={`${fmt(q.fromAmount)} ${q.from}`} />
-                {feeKnown && <SummaryRow label="Transfer fee" value={`${Number(feeAmount) > 0 && Number(feeAmount) < 0.005 ? 'Less than 0.01' : fmt(feeAmount)} ${q.from}`} />}
+                {feeKnown && <SummaryRow label="Transfer fee" value={`${fmt(feeAmount)} ${q.from}`} />}
                 <SummaryRow label="Exchange rate" value={`1 ${q.from} = ${parseFloat(q.rate).toFixed(4)} ${q.to}`} />
                 {feeKnown && (
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-border-strong pt-4">
