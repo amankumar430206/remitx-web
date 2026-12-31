@@ -306,7 +306,7 @@ function ScheduledPaymentsInner() {
             emptyTitle="No matching scheduled payments"
             emptyDescription="Try a different status filter."
           />
-          <Pagination page={page} totalPages={meta?.totalPages ?? 0} total={meta?.total} pageSize={PAGE_SIZE} onChange={setPage} />
+          <Pagination page={page} totalPages={Math.ceil((meta?.total ?? 0) / PAGE_SIZE)} total={meta?.total} pageSize={PAGE_SIZE} onChange={setPage} />
         </ContentCard>
       )}
 
