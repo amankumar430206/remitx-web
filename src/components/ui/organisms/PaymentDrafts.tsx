@@ -24,6 +24,73 @@ const amountLine = ({ data }: PaymentDraft) => {
 const savedAt = (iso: string) =>
   new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
+function DraftList({ drafts, onContinue }: { drafts: PaymentDraft[]; onContinue?: () => void }) {
+  const navigate = useNavigate()
+  const [confirmId, setConfirmId] = useState<string | null>(null)
+  const remove = useDeletePaymentDraft()
+
+  return (
+    <ul className="flex flex-col gap-3">
+      {drafts.map(draft => (
+        <li key={draft.id} className="rounded-xl border border-border bg-surface p-4">
+          <div className="flex items-start justify-between gap-2">
+            <p className="min-w-0 break-words text-sm font-semibold text-foreground">
+              {draft.data.beneficiaryName || 'No recipient yet'}
+            </p>
+            <Badge variant="default" className="shrink-0">{KINDS[draft.kind].label}</Badge>
+          </div>
+          {draft.data.userName && (
+            <p className="break-words text-xs text-muted-fg">
+              For {draft.data.userName}{draft.data.tenantName && ` · ${draft.data.tenantName}`}
+            </p>
+          )}
+          <p className="mt-0.5 text-sm text-foreground tabular-nums">{amountLine(draft)}</p>
+          <p className="mt-1 text-xs text-muted-fg">
+            Saved {savedAt(draft.updated_at)}
+            {KINDS[draft.kind].steps.length > 0 && ` · at ${KINDS[draft.kind].steps[draft.step - 1]}`}
+          </p>
+          <div className="mt-3 flex items-center justify-between gap-2">
+            {confirmId === draft.id ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="text-danger-fg"
+                loading={remove.isPending}
+                onClick={() => remove.mutate(draft.id, { onSettled: () => setConfirmId(null) })}
+              >
+                Confirm delete
+              </Button>
+            ) : (
+              <Button size="sm" variant="ghost" onClick={() => setConfirmId(draft.id)}>Delete</Button>
+            )}
+            <Button size="sm" onClick={() => { onContinue?.(); navigate(`${KINDS[draft.kind].path}?draft=${draft.id}`) }}>
+              Continue
+            </Button>
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The latest unfinished send payments, shown under the form. */
+export function RecentDrafts({ currentId }: { currentId?: string }) {
+  const { data } = usePaymentDrafts()
+  const drafts = (data ?? [])
+    .filter(d => d.kind === 'send' && d.id !== currentId)
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at))
+    .slice(0, 3)
+
+  if (drafts.length === 0) return null
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-sm font-semibold text-foreground">Recent drafts</h2>
+      <DraftList drafts={drafts} />
+    </section>
+  )
+}
+
 interface PaymentDraftsProps {
   /** The draft already open in the form, left out of the list */
   currentId?: string
@@ -33,16 +100,13 @@ interface PaymentDraftsProps {
 
 /** "Drafts" button with a side panel to continue or delete unfinished payments. */
 export function PaymentDrafts({ currentId, hideWhenEmpty }: PaymentDraftsProps) {
-  const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const [confirmId, setConfirmId] = useState<string | null>(null)
   const { data, isLoading, isError } = usePaymentDrafts()
-  const remove = useDeletePaymentDraft()
   const drafts = (data ?? []).filter(d => d.id !== currentId)
 
   if (hideWhenEmpty && drafts.length === 0 && !open) return null
 
-  const close = () => { setOpen(false); setConfirmId(null) }
+  const close = () => setOpen(false)
 
   return (
     <>
@@ -62,46 +126,7 @@ export function PaymentDrafts({ currentId, hideWhenEmpty }: PaymentDraftsProps) 
           <p className="text-sm text-muted-fg">No saved drafts. A payment you leave unfinished appears here.</p>
         )}
 
-        <ul className="flex flex-col gap-3">
-          {drafts.map(draft => (
-            <li key={draft.id} className="rounded-xl border border-border bg-surface p-4">
-              <div className="flex items-start justify-between gap-2">
-                <p className="min-w-0 break-words text-sm font-semibold text-foreground">
-                  {draft.data.beneficiaryName || 'No recipient yet'}
-                </p>
-                <Badge variant="default" className="shrink-0">{KINDS[draft.kind].label}</Badge>
-              </div>
-              {draft.data.userName && (
-                <p className="break-words text-xs text-muted-fg">
-                  For {draft.data.userName}{draft.data.tenantName && ` · ${draft.data.tenantName}`}
-                </p>
-              )}
-              <p className="mt-0.5 text-sm text-foreground tabular-nums">{amountLine(draft)}</p>
-              <p className="mt-1 text-xs text-muted-fg">
-                Saved {savedAt(draft.updated_at)}
-                {KINDS[draft.kind].steps.length > 0 && ` · at ${KINDS[draft.kind].steps[draft.step - 1]}`}
-              </p>
-              <div className="mt-3 flex items-center justify-between gap-2">
-                {confirmId === draft.id ? (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="text-danger-fg"
-                    loading={remove.isPending}
-                    onClick={() => remove.mutate(draft.id, { onSettled: () => setConfirmId(null) })}
-                  >
-                    Confirm delete
-                  </Button>
-                ) : (
-                  <Button size="sm" variant="ghost" onClick={() => setConfirmId(draft.id)}>Delete</Button>
-                )}
-                <Button size="sm" onClick={() => { close(); navigate(`${KINDS[draft.kind].path}?draft=${draft.id}`) }}>
-                  Continue
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <DraftList drafts={drafts} onContinue={close} />
       </Drawer>
     </>
   )

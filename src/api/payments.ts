@@ -47,6 +47,7 @@ export interface Payment {
   provider_payment_id?: string | null
   ops_notes?: string | null
   note?: string | null
+  receipt_filename?: string | null
   scheduled_payment_id?: string | null
   status_history?: Array<{
     id: string
@@ -123,6 +124,16 @@ const payments = {
     apiClient.post<{ success: boolean; data: Payment }>('/payments', payload, {
       headers: { 'Idempotency-Key': idempotencyKey },
     }),
+
+  uploadReceipt: (id: string, file: File) => {
+    const form = new FormData()
+    form.append('receipt', file)
+    return apiClient.post(`/payments/${id}/receipt`, form, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+
+  receipt: (id: string) => apiClient.get<Blob>(`/payments/${id}/receipt`, { responseType: 'blob' }),
 
   drafts: {
     list: () =>

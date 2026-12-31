@@ -23,6 +23,8 @@ import { useAccounts } from '@/hooks/useAccounts'
 import { useDebounce } from '@/hooks/useDebounce'
 import { restoreDraft, useDraftAutosave } from '@/hooks/usePaymentDrafts'
 import { DraftActions } from '@/components/ui/organisms/DraftActions'
+import { RecentDrafts } from '@/components/ui/organisms/PaymentDrafts'
+import { ReceiptPicker } from '@/components/ui/organisms/PaymentReceipt'
 import { usePaymentStore } from '@/stores/paymentStore'
 import fxApi, { type FxQuote, type ZoqqQuoteType, type ZoqqLockPeriod, type ZoqqConversionSchedule } from '@/api/fx'
 import { useFxRatesList } from '@/hooks/useFxRates'
@@ -746,7 +748,7 @@ const PURPOSE_OPTIONS = [
 ]
 
 function Step3({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
-  const { data: stored, setData } = usePaymentStore()
+  const { data: stored, setData, receipt, setReceipt } = usePaymentStore()
   const { handleSubmit, watch, setValue, formState: { errors } } = useForm<DetailsFormValues>({
     resolver: zodResolver(detailsSchema),
     defaultValues: { purposeCode: stored.purposeCode ?? '', note: stored.note ?? '' },
@@ -813,6 +815,7 @@ function Step3({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
             maxLength={1024}
           />
         </FormField>
+        <ReceiptPicker file={receipt} onChange={setReceipt} />
       </div>
 
       <div className="flex justify-between pt-1">
@@ -845,7 +848,7 @@ function Step4({ onBack }: { onBack: () => void }) {
   const navigate = useNavigate()
   const qc = useQueryClient()
   const user = useAuthStore(s => s.user)
-  const { data: stored, reset } = usePaymentStore()
+  const { data: stored, reset, receipt } = usePaymentStore()
   // The server deletes the draft with this id in the same transaction as the payment
   const idempotencyKey = useRef(stored.draftId ?? crypto.randomUUID())
   const q = stored.quote
@@ -881,7 +884,12 @@ function Step4({ onBack }: { onBack: () => void }) {
         idempotencyKey.current,
       )
     },
-    onSuccess: (res) => {
+    onSuccess: async (res) => {
+      // The payment already exists, so a failed upload must not look like a failed payment
+      if (receipt) {
+        await paymentsApi.uploadReceipt(res.data.data.id, receipt)
+          .catch(() => toast.warning('Payment sent, but the receipt did not upload. Add it from this page.'))
+      }
       qc.invalidateQueries({ queryKey: ['payments'] })
       qc.invalidateQueries({ queryKey: ['payment-drafts'] })
       reset()
@@ -980,6 +988,12 @@ function Step4({ onBack }: { onBack: () => void }) {
                     {stored.note || 'None'}
                   </dd>
                 </div>
+                {receipt && (
+                  <div className="min-w-0">
+                    <dt className="text-xs text-muted-fg">Receipt</dt>
+                    <dd className="mt-1 break-words text-sm font-semibold text-foreground">{receipt.name}</dd>
+                  </div>
+                )}
               </dl>
             </div>
 
@@ -1262,6 +1276,8 @@ export function NewPayment() {
           {step === 4 && <Step4 onBack={back} />}
         </div>
       )}
+
+      <RecentDrafts currentId={form.draftId} />
     </div>
   )
 }

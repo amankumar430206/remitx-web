@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
 import { Textarea } from '@/components/ui/atoms/Textarea'
 import { ContentCard } from '@/layouts/ContentCard'
+import { PaymentReceipt } from '@/components/ui/organisms/PaymentReceipt'
 import { usePayment } from '@/hooks/usePayments'
 import { useAuthStore } from '@/stores/authStore'
 import paymentsApi from '@/api/payments'
@@ -747,6 +748,7 @@ export function PaymentDetail() {
           {payment.completed_at && (
             <InfoRow label="Completed" value={new Date(payment.completed_at).toLocaleString()} />
           )}
+          <PaymentReceipt paymentId={payment.id} filename={payment.receipt_filename} canAttach={payment.user_id === user?.id} />
         </ContentCard></div>
 
         {/* Recipient / Beneficiary */}

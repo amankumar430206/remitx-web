@@ -28,6 +28,9 @@ export interface PaymentStepState {
 interface PaymentStore {
   step: number
   data: Partial<PaymentStepState>
+  /** Chosen on the Details step. Kept out of `data`: a file cannot be saved in a draft. */
+  receipt: File | null
+  setReceipt: (receipt: File | null) => void
   setStep: (step: number) => void
   setData: (data: Partial<PaymentStepState>) => void
   reset: () => void
@@ -38,6 +41,8 @@ const INITIAL: Partial<PaymentStepState> = {}
 export const usePaymentStore = create<PaymentStore>()((set) => ({
   step: 1,
   data: INITIAL,
+  receipt: null,
+  setReceipt: (receipt) => set({ receipt }),
   setStep: (step) => set({ step }),
   // Choosing a recipient is what starts a draft
   setData: (data) => set((s) => {
@@ -45,5 +50,5 @@ export const usePaymentStore = create<PaymentStore>()((set) => ({
     if (next.beneficiaryId && !next.draftId) next.draftId = crypto.randomUUID()
     return { data: next }
   }),
-  reset: () => set({ step: 1, data: INITIAL }),
+  reset: () => set({ step: 1, data: INITIAL, receipt: null }),
 }))
