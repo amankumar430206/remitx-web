@@ -3,11 +3,13 @@ import { useAuthStore } from '@/stores/authStore'
 import { PageLoader } from '@/components/ui/molecules/PageLoader'
 import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
 import { useIdleSignOut } from '@/hooks/useIdleSignOut'
+import { useLiveUpdates } from '@/hooks/useLiveUpdates'
 
 export function ProtectedRoute() {
   const isAuthenticated = useAuthStore(s => s.isAuthenticated)
   const hasHydrated = useAuthStore(s => s._hasHydrated)
   const { expired, secondsLeft, stay, signOut } = useIdleSignOut()
+  useLiveUpdates()
 
   // Wait for Zustand to rehydrate from localStorage before deciding
   if (!hasHydrated) return <PageLoader />

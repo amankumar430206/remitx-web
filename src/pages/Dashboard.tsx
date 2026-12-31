@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { format, parseISO, differenceInDays } from 'date-fns'
@@ -8,7 +7,6 @@ import { StatStrip } from '@/components/ui/organisms/StatStrip'
 import { Wallet } from '@/components/ui/organisms/Wallet'
 import { useAccounts } from '@/hooks/useAccounts'
 import { useKycStatus } from '@/hooks/useKyc'
-import { BASE_URL } from '@/api/client'
 import { useApprovalQueue, usePayments } from '@/hooks/usePayments'
 import { useBeneficiaries } from '@/hooks/useBeneficiaries'
 import { useAuthStore } from '@/stores/authStore'
@@ -126,7 +124,6 @@ function NextScheduledWidget({ schedule }: { schedule: ScheduledPayment }) {
 export function Dashboard() {
   const navigate         = useNavigate()
   const queryClient      = useQueryClient()
-  const accessToken      = useAuthStore(s => s.accessToken)
   const user             = useAuthStore(s => s.user)
   const schedulingEnabled = useFeatureFlag('payment_scheduling')
 
@@ -140,32 +137,6 @@ export function Dashboard() {
   const { data: scheduledData } = useScheduledPayments(
     schedulingEnabled ? { status: 'active' } : undefined
   )
-
-  useEffect(() => {
-    if (!accessToken) return
-    let active = true
-    const url = `${BASE_URL}/notifications/stream`
-    const evtSource = new EventSource(`${url}?token=${encodeURIComponent(accessToken)}`)
-
-    evtSource.onmessage = (e) => {
-      if (!active) return
-      try {
-        const msg = JSON.parse(e.data)
-        if (msg.type === 'payment.status_changed') {
-          queryClient.invalidateQueries({ queryKey: ['payments'] })
-          queryClient.invalidateQueries({ queryKey: ['accounts'] })
-        }
-        if (msg.type !== 'connected') {
-          queryClient.invalidateQueries({ queryKey: ['notifications'] })
-          if (msg.type === 'notification.new') {
-            queryClient.invalidateQueries({ queryKey: ['scheduled-payments'] })
-          }
-        }
-      } catch { /* ignore parse errors */ }
-    }
-
-    return () => { active = false; evtSource.close() }
-  }, [accessToken, queryClient])
 
   const activeSchedules    = (scheduledData?.data ?? []).filter(s => s.status === 'active')
   const insufficientAlerts = schedulingEnabled
