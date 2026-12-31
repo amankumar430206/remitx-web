@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { createBrowserRouter, RouterProvider, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { SignedOutRoute } from '@/components/SignedOutRoute'
@@ -116,137 +116,144 @@ function AdminHome() {
   return <Navigate to={first ? `/admin/${first.path}` : '/dashboard'} replace />
 }
 
+function AppRoutes() {
+  return (
+    <Routes>
+      {/* Public */}
+      <Route element={<PublicBranding />}>
+        <Route element={<SignedOutRoute />}>
+          <Route path="/login" element={publicPage(<Login />, true)} />
+          <Route path="/mfa/challenge" element={publicPage(<MfaChallenge />)} />
+        </Route>
+        <Route path="/mfa/setup" element={publicPage(<MfaSetup />)} />
+        <Route path="/password-reset" element={publicPage(<PasswordReset />)} />
+        <Route path="/invite/accept" element={publicPage(<InviteAccept />)} />
+        <Route path="/onboard" element={publicPage(<Onboard />)} />
+      </Route>
+      <Route path="/design-system" element={page(<DesignSystem />)} />
+
+      {/* Protected, with per-page error isolation */}
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppShell />}>
+          <Route path="/dashboard" element={page(<Dashboard />, 'detail')} />
+
+          {/* Accounts */}
+          <Route path="/accounts" element={page(<AccountList />, 'detail')} />
+          <Route path="/accounts/:id" element={page(<AccountDetail />, 'detail')} />
+          <Route path="/accounts/requests/:id" element={page(<AccountRequestDetail />, 'detail')} />
+
+          {/* Payments */}
+          <Route path="/payments" element={page(<PaymentList />)} />
+          <Route path="/payments/new" element={page(<NewPayment />, 'form')} />
+          <Route path="/payments/approval-queue" element={page(<ApprovalQueue />)} />
+          <Route path="/payments/scheduled" element={page(<ScheduledPayments />)} />
+          <Route path="/payments/scheduled/new" element={page(<NewScheduledPayment />, 'form')} />
+          <Route path="/payments/scheduled/:id" element={page(<ScheduledPaymentDetail />, 'detail')} />
+          <Route path="/payments/:id" element={page(<PaymentDetail />, 'detail')} />
+
+          {/* Beneficiaries */}
+          <Route path="/beneficiaries" element={page(<BeneficiaryList />)} />
+          <Route path="/beneficiaries/new" element={page(<BeneficiaryNew />, 'form')} />
+          <Route path="/beneficiaries/:id" element={page(<BeneficiaryDetail />, 'detail')} />
+
+          {/* FX */}
+          <Route path="/fx-rates" element={page(<FxRates />)} />
+
+          {/* Network */}
+          <Route path="/network" element={page(<CorridorMap />, 'form')} />
+
+          {/* AI Assistant */}
+          <Route element={<RequireFeature flag="ai_assistant" />}>
+            <Route path="/assistant" element={page(<AIAssistant />, 'form')} />
+          </Route>
+
+          {/* KYC */}
+          <Route path="/kyc" element={page(<KycStatus />, 'detail')} />
+          <Route path="/kyc/verify" element={page(<KycVerify />, 'form')} />
+
+          {/* Reports */}
+          <Route path="/reports/statement" element={page(<Statement />, 'form')} />
+          <Route path="/reports/transactions" element={page(<Transactions />)} />
+          <Route path="/reports/reconciliation" element={page(<Reconciliation />)} />
+
+          {/* Settings */}
+          <Route path="/settings" element={<SettingsLayout />}>
+            <Route index element={<Navigate to="/settings/profile" replace />} />
+            <Route path="profile" element={page(<Profile />, 'form')} />
+            <Route path="my-permissions" element={page(<MyPermissions />)} />
+            <Route path="mfa" element={page(<Mfa />, 'form')} />
+            <Route path="notifications" element={page(<Notifications />)} />
+            <Route path="theme" element={page(<Theme />, 'form')} />
+
+            {/* Permission-gated settings */}
+            <Route element={<RequirePermission permission="users:manage" />}>
+              <Route path="users" element={page(<Users />)} />
+            </Route>
+            <Route element={<RequirePermission permission="admin:config" />}>
+              <Route path="permissions" element={page(<Permissions />)} />
+              <Route path="permissions/new" element={page(<RoleEditor />, 'form')} />
+              <Route path="permissions/compare" element={page(<RoleComparison />)} />
+              <Route path="permissions/:key" element={page(<RoleEditor />, 'form')} />
+            </Route>
+            <Route element={<RequirePermission permission="subclients:view" />}>
+              <Route path="sub-clients" element={page(<SubClients />)} />
+            </Route>
+            <Route element={<RequirePermission permission="admin:features" />}>
+              <Route path="features" element={page(<FeatureFlags />, 'form')} />
+            </Route>
+          </Route>
+
+          {/* Tenants — standalone, no admin tab bar */}
+          <Route element={<RequirePermission permission="tenants:view" />}>
+            <Route path="/admin/tenants" element={page(<TenantList />)} />
+            <Route path="/admin/tenants/:id" element={page(<TenantDetail />, 'detail')} />
+          </Route>
+
+          {/* Admin section — each tab is guarded by the permission in ADMIN_SECTIONS */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminHome />} />
+            <Route element={<RequirePermission permission={permissionFor('kyc-queue')} />}>
+              <Route path="kyc-queue" element={page(<KycQueue />)} />
+            </Route>
+            <Route element={<RequirePermission permission={permissionFor('manual-payments')} />}>
+              <Route path="manual-payments" element={page(<ManualPaymentQueue />)} />
+            </Route>
+            <Route element={<RequirePermission permission={permissionFor('payments')} />}>
+              <Route path="payments" element={page(<AllPayments />)} />
+            </Route>
+            <Route element={<RequirePermission permission={permissionFor('providers')} />}>
+              <Route path="providers" element={page(<ProviderConfig />)} />
+            </Route>
+            <Route element={<RequirePermission permission={permissionFor('global-fees')} />}>
+              <Route path="global-fees" element={page(<GlobalFeeRules />)} />
+            </Route>
+            <Route element={<RequirePermission permission={permissionFor('global-branding')} />}>
+              <Route path="global-branding" element={page(<GlobalBranding />, 'form')} />
+            </Route>
+            <Route element={<RequirePermission permission={permissionFor('account-requests')} />}>
+              <Route path="account-requests" element={page(<AccountRequests />)} />
+            </Route>
+          </Route>
+          <Route element={<RequirePermission permission="admin:*" />}>
+            <Route path="/admin/payments/on-behalf" element={page(<OnBehalfPayment />, 'form')} />
+          </Route>
+        </Route>
+      </Route>
+
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  )
+}
+
+// A data router, so that pages can hold back navigation with useBlocker
+const router = createBrowserRouter([{ path: '*', element: <AppRoutes /> }])
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <Toaster />
       <GlobalProgress />
-      <BrowserRouter>
-        <Routes>
-          {/* Public */}
-          <Route element={<PublicBranding />}>
-            <Route element={<SignedOutRoute />}>
-              <Route path="/login" element={publicPage(<Login />, true)} />
-              <Route path="/mfa/challenge" element={publicPage(<MfaChallenge />)} />
-            </Route>
-            <Route path="/mfa/setup" element={publicPage(<MfaSetup />)} />
-            <Route path="/password-reset" element={publicPage(<PasswordReset />)} />
-            <Route path="/invite/accept" element={publicPage(<InviteAccept />)} />
-            <Route path="/onboard" element={publicPage(<Onboard />)} />
-          </Route>
-          <Route path="/design-system" element={page(<DesignSystem />)} />
-
-          {/* Protected, with per-page error isolation */}
-          <Route element={<ProtectedRoute />}>
-            <Route element={<AppShell />}>
-              <Route path="/dashboard" element={page(<Dashboard />, 'detail')} />
-
-              {/* Accounts */}
-              <Route path="/accounts" element={page(<AccountList />, 'detail')} />
-              <Route path="/accounts/:id" element={page(<AccountDetail />, 'detail')} />
-              <Route path="/accounts/requests/:id" element={page(<AccountRequestDetail />, 'detail')} />
-
-              {/* Payments */}
-              <Route path="/payments" element={page(<PaymentList />)} />
-              <Route path="/payments/new" element={page(<NewPayment />, 'form')} />
-              <Route path="/payments/approval-queue" element={page(<ApprovalQueue />)} />
-              <Route path="/payments/scheduled" element={page(<ScheduledPayments />)} />
-              <Route path="/payments/scheduled/new" element={page(<NewScheduledPayment />, 'form')} />
-              <Route path="/payments/scheduled/:id" element={page(<ScheduledPaymentDetail />, 'detail')} />
-              <Route path="/payments/:id" element={page(<PaymentDetail />, 'detail')} />
-
-              {/* Beneficiaries */}
-              <Route path="/beneficiaries" element={page(<BeneficiaryList />)} />
-              <Route path="/beneficiaries/new" element={page(<BeneficiaryNew />, 'form')} />
-              <Route path="/beneficiaries/:id" element={page(<BeneficiaryDetail />, 'detail')} />
-
-              {/* FX */}
-              <Route path="/fx-rates" element={page(<FxRates />)} />
-
-              {/* Network */}
-              <Route path="/network" element={page(<CorridorMap />, 'form')} />
-
-              {/* AI Assistant */}
-              <Route element={<RequireFeature flag="ai_assistant" />}>
-                <Route path="/assistant" element={page(<AIAssistant />, 'form')} />
-              </Route>
-
-              {/* KYC */}
-              <Route path="/kyc" element={page(<KycStatus />, 'detail')} />
-              <Route path="/kyc/verify" element={page(<KycVerify />, 'form')} />
-
-              {/* Reports */}
-              <Route path="/reports/statement" element={page(<Statement />, 'form')} />
-              <Route path="/reports/transactions" element={page(<Transactions />)} />
-              <Route path="/reports/reconciliation" element={page(<Reconciliation />)} />
-
-              {/* Settings */}
-              <Route path="/settings" element={<SettingsLayout />}>
-                <Route index element={<Navigate to="/settings/profile" replace />} />
-                <Route path="profile" element={page(<Profile />, 'form')} />
-                <Route path="my-permissions" element={page(<MyPermissions />)} />
-                <Route path="mfa" element={page(<Mfa />, 'form')} />
-                <Route path="notifications" element={page(<Notifications />)} />
-                <Route path="theme" element={page(<Theme />, 'form')} />
-
-                {/* Permission-gated settings */}
-                <Route element={<RequirePermission permission="users:manage" />}>
-                  <Route path="users" element={page(<Users />)} />
-                </Route>
-                <Route element={<RequirePermission permission="admin:config" />}>
-                  <Route path="permissions" element={page(<Permissions />)} />
-                  <Route path="permissions/new" element={page(<RoleEditor />, 'form')} />
-                  <Route path="permissions/compare" element={page(<RoleComparison />)} />
-                  <Route path="permissions/:key" element={page(<RoleEditor />, 'form')} />
-                </Route>
-                <Route element={<RequirePermission permission="subclients:view" />}>
-                  <Route path="sub-clients" element={page(<SubClients />)} />
-                </Route>
-                <Route element={<RequirePermission permission="admin:features" />}>
-                  <Route path="features" element={page(<FeatureFlags />, 'form')} />
-                </Route>
-              </Route>
-
-              {/* Tenants — standalone, no admin tab bar */}
-              <Route element={<RequirePermission permission="tenants:view" />}>
-                <Route path="/admin/tenants" element={page(<TenantList />)} />
-                <Route path="/admin/tenants/:id" element={page(<TenantDetail />, 'detail')} />
-              </Route>
-
-              {/* Admin section — each tab is guarded by the permission in ADMIN_SECTIONS */}
-              <Route path="/admin" element={<AdminLayout />}>
-                <Route index element={<AdminHome />} />
-                <Route element={<RequirePermission permission={permissionFor('kyc-queue')} />}>
-                  <Route path="kyc-queue" element={page(<KycQueue />)} />
-                </Route>
-                <Route element={<RequirePermission permission={permissionFor('manual-payments')} />}>
-                  <Route path="manual-payments" element={page(<ManualPaymentQueue />)} />
-                </Route>
-                <Route element={<RequirePermission permission={permissionFor('payments')} />}>
-                  <Route path="payments" element={page(<AllPayments />)} />
-                </Route>
-                <Route element={<RequirePermission permission={permissionFor('providers')} />}>
-                  <Route path="providers" element={page(<ProviderConfig />)} />
-                </Route>
-                <Route element={<RequirePermission permission={permissionFor('global-fees')} />}>
-                  <Route path="global-fees" element={page(<GlobalFeeRules />)} />
-                </Route>
-                <Route element={<RequirePermission permission={permissionFor('global-branding')} />}>
-                  <Route path="global-branding" element={page(<GlobalBranding />, 'form')} />
-                </Route>
-                <Route element={<RequirePermission permission={permissionFor('account-requests')} />}>
-                  <Route path="account-requests" element={page(<AccountRequests />)} />
-                </Route>
-              </Route>
-              <Route element={<RequirePermission permission="admin:*" />}>
-                <Route path="/admin/payments/on-behalf" element={page(<OnBehalfPayment />, 'form')} />
-              </Route>
-            </Route>
-          </Route>
-
-          <Route path="*" element={<Navigate to="/login" replace />} />
-        </Routes>
-      </BrowserRouter>
+      <RouterProvider router={router} />
     </QueryClientProvider>
   )
 }
