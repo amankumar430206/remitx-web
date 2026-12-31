@@ -1,4 +1,3 @@
-import Big from 'big.js'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { CURRENCIES, cardColor, formatAmount, maskNumber } from '@/lib/wallet'
@@ -14,24 +13,18 @@ export interface WalletProps {
   onRetry?: () => void
   /** Whether the signed-in user holds `accounts:create` */
   canCreate?: boolean
-  /** On the Accounts page: active accounts only, one stack per currency, and no link to itself */
+  /** On the Accounts page: active accounts only, and no link to itself since the full list is below */
   onAccountsPage?: boolean
 }
 
 const MAX_CARDS = 4
-// Several accounts in one currency show as one stack with their total, which opens them in the list
-function WalletCard({ accounts, stacked }: { accounts: Account[]; stacked: boolean }) {
-  const [account] = accounts
-  const count = accounts.length
-  const balance = accounts.reduce((sum, a) => sum.plus(a.balance), new Big(0)).toFixed()
+function WalletCard({ account, stacked }: { account: Account; stacked: boolean }) {
   return (
     <Link
-      to={count > 1 ? `/accounts?currency=${account.currency}` : `/accounts/${account.id}`}
-      aria-label={count > 1
-        ? `${count} ${account.currency} accounts, total balance ${formatAmount(balance)}`
-        : `${account.currency} account, balance ${formatAmount(balance)}`}
+      to={`/accounts/${account.id}`}
+      aria-label={`${account.currency} account, balance ${formatAmount(account.balance)}`}
       className={cn(
-        'relative flex h-36 min-w-0 shrink-0 items-start justify-between gap-3 rounded-xl bg-gradient-to-br p-4 text-white shadow-lg ring-1 ring-inset ring-white/15',
+        'flex h-36 min-w-0 shrink-0 items-start justify-between gap-3 rounded-xl bg-gradient-to-br p-4 text-white shadow-lg ring-1 ring-inset ring-white/15',
         'transition-transform duration-200 hover:-translate-y-2 focus:outline-none focus-visible:-translate-y-2 focus-visible:ring-2 focus-visible:ring-white',
         'md:max-w-[280px] md:flex-1 md:flex-col md:justify-start md:gap-2.5',
         // Phones: cards overlap vertically, each showing only its top strip
@@ -39,18 +32,9 @@ function WalletCard({ accounts, stacked }: { accounts: Account[]; stacked: boole
         cardColor(account.currency),
       )}
     >
-      {/* The edges of the cards behind */}
-      {count > 1 && (
-        <span aria-hidden="true" className={cn('absolute inset-x-2 -top-1.5 h-1.5 rounded-t-xl bg-gradient-to-br opacity-70', cardColor(account.currency))} />
-      )}
-      {count > 2 && (
-        <span aria-hidden="true" className={cn('absolute inset-x-4 -top-3 h-1.5 rounded-t-xl bg-gradient-to-br opacity-40', cardColor(account.currency))} />
-      )}
       <span className="flex min-w-0 items-center gap-2 md:w-full md:flex-wrap md:justify-between md:gap-y-0">
         <span className="text-sm font-bold tracking-wide">{account.currency}</span>
-        {count > 1 ? (
-          <span className="truncate rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold">{count} accounts</span>
-        ) : account.status !== 'active' ? (
+        {account.status !== 'active' ? (
           <span className="truncate rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-semibold capitalize">{account.status}</span>
         ) : account.account_number ? (
           <span className="truncate text-xs text-white/70">{maskNumber(account.account_number)}</span>
@@ -59,7 +43,7 @@ function WalletCard({ accounts, stacked }: { accounts: Account[]; stacked: boole
       {/* Side by side on desktop the cards get narrow, so the balance scales with the card's width */}
       <span className="min-w-0 md:w-full md:[container-type:inline-size]">
         <span className="block truncate text-lg font-semibold leading-5 tabular-nums md:text-[clamp(0.75rem,16cqw,1.25rem)] md:leading-7">
-          {formatAmount(balance)}
+          {formatAmount(account.balance)}
         </span>
       </span>
     </Link>
@@ -177,11 +161,7 @@ export function Wallet({ accounts, loading, error, onRetry, canCreate = false, o
   if (accounts.length === 0) return <EmptyWallet canCreate={canCreate} />
 
   const list = accounts
-  const active = list.filter(a => a.status === 'active')
-  const groups = onAccountsPage
-    ? [...new Set(active.map(a => a.currency))].map(c => active.filter(a => a.currency === c))
-    : list.map(a => [a])
-  const cards = groups.slice(0, MAX_CARDS)
+  const cards = (onAccountsPage ? list.filter(a => a.status === 'active') : list).slice(0, MAX_CARDS)
   const currencyCount = new Set(list.map(a => a.currency)).size
   // One account per currency, so there is nothing to add once all are open
   const showNewCard = canCreate && CURRENCIES.some(c => !list.some(a => a.currency === c.value))
@@ -193,8 +173,8 @@ export function Wallet({ accounts, loading, error, onRetry, canCreate = false, o
     >
       {/* Cards, tucked into the pocket below */}
       <div className="flex flex-col px-4 md:flex-row md:gap-3 md:px-5">
-        {cards.map((group, i) => (
-          <WalletCard key={group[0].id} accounts={group} stacked={i > 0} />
+        {cards.map((account, i) => (
+          <WalletCard key={account.id} account={account} stacked={i > 0} />
         ))}
         {showNewCard && <NewAccountCard />}
       </div>
