@@ -16,7 +16,12 @@ export function TenantBranding({ tenantId }: { tenantId: string }) {
       ) : (
         <ClientLinks key={`links-${tenant.id}`} tenant={tenant} />
       )}
-      <BrandingForm key={`brand-${tenant.id}`} tenantId={tenant.id} isGlobal={tenant.slug === 'remitx'} />
+      <BrandingForm
+        key={`brand-${tenant.id}`}
+        tenantId={tenant.id}
+        isGlobal={tenant.slug === 'remitx'}
+        canUseGlobal={tenant.slug !== 'remitx' && !tenant.parent_tenant_id}
+      />
     </div>
   )
 }

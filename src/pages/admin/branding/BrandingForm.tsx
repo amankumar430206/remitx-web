@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
 import { Select } from '@/components/ui/atoms/Select'
 import { Textarea } from '@/components/ui/atoms/Textarea'
+import { Toggle } from '@/components/ui/atoms/Toggle'
 import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
 import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { ErrorState } from '@/components/ui/molecules/ErrorState'
@@ -30,7 +31,12 @@ const toValues = (own: Partial<Record<keyof TenantTheme, unknown>>): BrandingVal
 })
 
 /** Edits one workspace's branding. Blank fields are inherited, so only real overrides are saved. */
-export function BrandingForm({ tenantId, isGlobal = false }: { tenantId: string; isGlobal?: boolean }) {
+export function BrandingForm({ tenantId, isGlobal = false, canUseGlobal = false }: {
+  tenantId: string
+  isGlobal?: boolean
+  /** Offers the switch that sets the client's own values aside */
+  canUseGlobal?: boolean
+}) {
   const [resetOpen, setResetOpen] = useState(false)
   const { data, isLoading, isError, refetch } = useTenantBranding(tenantId)
   const { save, reset, uploadImage, removeImage } = useBrandingMutations(tenantId)
@@ -49,6 +55,7 @@ export function BrandingForm({ tenantId, isGlobal = false }: { tenantId: string;
   if (isLoading || !data) return <LoadingState message="Loading branding…" />
 
   const fallback = data.inherited
+  const followsGlobal = canUseGlobal && data.useGlobalBranding
   const hint = isGlobal ? 'Built-in default' : 'Inherited'
 
   const preview: TenantTheme = {
@@ -103,6 +110,28 @@ export function BrandingForm({ tenantId, isGlobal = false }: { tenantId: string;
   return (
     <div className="grid items-start gap-6 xl:grid-cols-2">
       <ContentCard>
+        {canUseGlobal && (
+          <div className={`flex items-start justify-between gap-4 ${followsGlobal ? '' : 'mb-5 border-b border-border pb-4'}`}>
+            <div>
+              <label htmlFor="useGlobal" className="text-sm font-semibold text-foreground">Use global branding</label>
+              <p className="text-xs text-muted-fg">
+                {followsGlobal
+                  ? 'This client uses the global branding under its own name. Anything saved for it is kept but not used.'
+                  : 'Off: what you set below replaces the global branding for this client.'}
+              </p>
+              {save.isError && followsGlobal && (
+                <p role="alert" className="text-xs text-danger-fg">{apiMessage(save.error, 'Could not change the setting')}</p>
+              )}
+            </div>
+            <Toggle
+              id="useGlobal"
+              checked={data.useGlobalBranding}
+              disabled={save.isPending}
+              onCheckedChange={useGlobalBranding => save.mutate({ useGlobalBranding })}
+            />
+          </div>
+        )}
+        {!followsGlobal && (
         <form onSubmit={submit} noValidate className="flex flex-col gap-5">
           <p className="text-xs text-muted-fg">
             {isGlobal
@@ -156,25 +185,26 @@ export function BrandingForm({ tenantId, isGlobal = false }: { tenantId: string;
 
           <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
             {!isGlobal && data.hasCustomTheme
-              ? <Button type="button" variant="ghost" onClick={() => setResetOpen(true)}>Reset to global</Button>
+              ? <Button type="button" variant="ghost" onClick={() => setResetOpen(true)}>Delete saved values</Button>
               : <span />}
             <Button type="submit" loading={save.isPending} disabled={!isDirty}>Save branding</Button>
           </div>
         </form>
+        )}
       </ContentCard>
 
       <div className="order-first flex flex-col gap-2 xl:order-none xl:sticky xl:top-4">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-fg">Login page preview</p>
-        <BrandPreview theme={preview} />
-        {isDirty && <p className="text-xs text-muted-fg">Includes unsaved changes.</p>}
+        <BrandPreview theme={followsGlobal ? data : preview} />
+        {isDirty && !followsGlobal && <p className="text-xs text-muted-fg">Includes unsaved changes.</p>}
       </div>
 
       <ConfirmDialog
         open={resetOpen}
         onOpenChange={setResetOpen}
-        title="Reset to global branding"
-        description="This removes everything set for this client, including its logo. It will follow the global branding."
-        confirmLabel="Reset branding"
+        title="Delete saved values"
+        description="This deletes everything saved for this client, including its logo. It will then use the global branding."
+        confirmLabel="Delete"
         variant="danger"
         loading={reset.isPending}
         onConfirm={() => reset.mutate(undefined, {

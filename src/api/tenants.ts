@@ -33,10 +33,12 @@ export interface UpdateThemePayload {
   supportEmail?: string | null
   termsUrl?: string | null
   privacyUrl?: string | null
+  useGlobalBranding?: boolean
 }
 
 /** What the super admin edits: the effective theme, what is set here and what applies when blank */
 export type BrandingForEdit = TenantTheme & {
+  useGlobalBranding: boolean
   own: Partial<Record<keyof TenantTheme, unknown>>
   inherited: TenantTheme
 }
