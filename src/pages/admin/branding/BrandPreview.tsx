@@ -1,17 +1,22 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef } from 'react'
 import { DEFAULT_HIGHLIGHTS } from '@/components/ui/organisms/BrandFooter'
 import type { TenantTheme } from '@/api/tenants'
 
 /** A small copy of the login page, drawn from unsaved values. */
 export function BrandPreview({ theme }: { theme: TenantTheme }) {
-  // The same CSS variables and classes as the real page, scoped to this box
-  const colours = { '--color-primary': theme.primaryColor, '--color-secondary': theme.secondaryColor } as CSSProperties
+  // The same CSS variables as the real page, set on this box only
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    box.current?.style.setProperty('--color-primary', theme.primaryColor)
+    box.current?.style.setProperty('--color-secondary', theme.secondaryColor)
+  }, [theme.primaryColor, theme.secondaryColor])
+
   const logo = theme.logoUrl
     ? <img src={theme.logoUrl} alt="" className="h-5 w-auto max-w-[110px] object-contain" />
     : null
 
   return (
-    <div style={colours} aria-label="Login page preview" className="pointer-events-none flex select-none overflow-hidden rounded-xl border border-border text-[10px]">
+    <div ref={box} aria-label="Login page preview" className="pointer-events-none flex select-none overflow-hidden rounded-xl border border-border text-[10px]">
       <div className="hero-gradient flex w-1/2 flex-col gap-3 p-4">
         {logo
           ? <span className="self-start rounded bg-white px-1.5 py-1">{logo}</span>

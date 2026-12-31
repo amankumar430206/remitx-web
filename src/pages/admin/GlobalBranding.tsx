@@ -1,15 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
 import { PageHeader } from '@/components/ui/organisms/PageHeader'
 import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { ErrorState } from '@/components/ui/molecules/ErrorState'
-import adminApi from '@/api/admin'
+import { useGlobalBranding } from '@/hooks/useBranding'
 import { BrandingForm } from './branding/BrandingForm'
 
 export function GlobalBranding() {
-  const { data, isError, refetch } = useQuery({
-    queryKey: ['admin-global-theme'],
-    queryFn: () => adminApi.globalTheme.get().then(r => r.data.data),
-  })
+  const { data, isError, refetch } = useGlobalBranding()
 
   return (
     <div className="flex flex-col gap-6">
