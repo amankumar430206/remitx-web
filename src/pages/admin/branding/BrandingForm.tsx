@@ -7,12 +7,13 @@ import { Input } from '@/components/ui/atoms/Input'
 import { Select } from '@/components/ui/atoms/Select'
 import { Textarea } from '@/components/ui/atoms/Textarea'
 import { Toggle } from '@/components/ui/atoms/Toggle'
+import { usePermissions } from '@/hooks/usePermissions'
 import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
 import { LoadingState } from '@/components/ui/molecules/LoadingState'
 import { ErrorState } from '@/components/ui/molecules/ErrorState'
 import { LogoUploader } from '@/components/ui/organisms/LogoUploader'
 import { ContentCard } from '@/layouts/ContentCard'
-import { useBrandingMutations, useTenantBranding, type BrandImage } from '@/hooks/useBranding'
+import { useBrandingMutations, useSetGlobalSource, useTenantBranding, type BrandImage } from '@/hooks/useBranding'
 import type { TenantTheme } from '@/api/tenants'
 import { BrandPreview } from './BrandPreview'
 import { apiMessage } from './apiMessage'
@@ -31,13 +32,16 @@ const toValues = (own: Partial<Record<keyof TenantTheme, unknown>>): BrandingVal
 })
 
 /** Edits one workspace's branding. Blank fields are inherited, so only real overrides are saved. */
-export function BrandingForm({ tenantId, isGlobal = false, canUseGlobal = false }: {
+export function BrandingForm({ tenantId, isGlobal = false, canBeGlobal = false }: {
   tenantId: string
   isGlobal?: boolean
-  /** Offers the switch that sets the client's own values aside */
-  canUseGlobal?: boolean
+  /** A client's branding can be made the global one */
+  canBeGlobal?: boolean
 }) {
   const [resetOpen, setResetOpen] = useState(false)
+  const [globalOpen, setGlobalOpen] = useState(false)
+  const isSuperAdmin = usePermissions().has('*:*')
+  const source = useSetGlobalSource()
   const { data, isLoading, isError, refetch } = useTenantBranding(tenantId)
   const { save, reset, uploadImage, removeImage } = useBrandingMutations(tenantId)
 
@@ -55,7 +59,7 @@ export function BrandingForm({ tenantId, isGlobal = false, canUseGlobal = false 
   if (isLoading || !data) return <LoadingState message="Loading branding…" />
 
   const fallback = data.inherited
-  const followsGlobal = canUseGlobal && data.useGlobalBranding
+  const isSource = data.globalSource?.id === tenantId
   const hint = isGlobal ? 'Built-in default' : 'Inherited'
 
   const preview: TenantTheme = {
@@ -110,28 +114,42 @@ export function BrandingForm({ tenantId, isGlobal = false, canUseGlobal = false 
   return (
     <div className="grid items-start gap-6 xl:grid-cols-2">
       <ContentCard>
-        {canUseGlobal && (
-          <div className={`flex items-start justify-between gap-4 ${followsGlobal ? '' : 'mb-5 border-b border-border pb-4'}`}>
+        {canBeGlobal && isSuperAdmin && (
+          <div className="mb-5 flex items-start justify-between gap-4 border-b border-border pb-4">
             <div>
-              <label htmlFor="useGlobal" className="text-sm font-semibold text-foreground">Use global branding</label>
+              <label htmlFor="useAsGlobal" className="text-sm font-semibold text-foreground">Use as global branding</label>
               <p className="text-xs text-muted-fg">
-                {followsGlobal
-                  ? 'This client uses the global branding under its own name. Anything saved for it is kept but not used.'
-                  : 'Off: what you set below replaces the global branding for this client.'}
+                {isSource
+                  ? 'This client’s branding is the global branding.'
+                  : data.globalSource
+                    ? `The global branding currently comes from ${data.globalSource.name}.`
+                    : 'Makes this client’s branding the default for everyone without their own.'}
               </p>
-              {save.isError && followsGlobal && (
-                <p role="alert" className="text-xs text-danger-fg">{apiMessage(save.error, 'Could not change the setting')}</p>
+              {source.isError && (
+                <p role="alert" className="text-xs text-danger-fg">{apiMessage(source.error, 'Could not change the global branding')}</p>
               )}
             </div>
             <Toggle
-              id="useGlobal"
-              checked={data.useGlobalBranding}
-              disabled={save.isPending}
-              onCheckedChange={useGlobalBranding => save.mutate({ useGlobalBranding })}
+              id="useAsGlobal"
+              checked={isSource}
+              disabled={source.isPending}
+              onCheckedChange={on => on ? setGlobalOpen(true) : source.mutate(null)}
             />
           </div>
         )}
-        {!followsGlobal && (
+        {isGlobal && data.globalSource && (
+          <div className="mb-5 flex flex-col items-start gap-2 rounded-lg border border-border bg-surface-raised px-4 py-3">
+            <p className="text-xs text-foreground">
+              The global branding currently comes from <strong>{data.globalSource.name}</strong>.
+              What you set here only fills the fields that client leaves blank.
+            </p>
+            {isSuperAdmin && (
+              <Button type="button" variant="outline" size="sm" loading={source.isPending} onClick={() => source.mutate(null)}>
+                Stop using it
+              </Button>
+            )}
+          </div>
+        )}
         <form onSubmit={submit} noValidate className="flex flex-col gap-5">
           <p className="text-xs text-muted-fg">
             {isGlobal
@@ -185,26 +203,35 @@ export function BrandingForm({ tenantId, isGlobal = false, canUseGlobal = false 
 
           <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
             {!isGlobal && data.hasCustomTheme
-              ? <Button type="button" variant="ghost" onClick={() => setResetOpen(true)}>Delete saved values</Button>
+              ? <Button type="button" variant="ghost" onClick={() => setResetOpen(true)}>Reset to global</Button>
               : <span />}
             <Button type="submit" loading={save.isPending} disabled={!isDirty}>Save branding</Button>
           </div>
         </form>
-        )}
       </ContentCard>
 
       <div className="order-first flex flex-col gap-2 xl:order-none xl:sticky xl:top-4">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-fg">Login page preview</p>
-        <BrandPreview theme={followsGlobal ? data : preview} />
-        {isDirty && !followsGlobal && <p className="text-xs text-muted-fg">Includes unsaved changes.</p>}
+        <BrandPreview theme={isGlobal && data.globalSource ? data.effective : preview} />
+        {isDirty && !(isGlobal && data.globalSource) && <p className="text-xs text-muted-fg">Includes unsaved changes.</p>}
       </div>
+
+      <ConfirmDialog
+        open={globalOpen}
+        onOpenChange={setGlobalOpen}
+        title="Use as global branding"
+        description="Visitors without a client link will see this client’s name and branding. Clients without their own will get its logo, colours, text, support email and legal links, but keep their own names."
+        confirmLabel="Use as global"
+        loading={source.isPending}
+        onConfirm={() => source.mutate(tenantId, { onSettled: () => setGlobalOpen(false) })}
+      />
 
       <ConfirmDialog
         open={resetOpen}
         onOpenChange={setResetOpen}
-        title="Delete saved values"
-        description="This deletes everything saved for this client, including its logo. It will then use the global branding."
-        confirmLabel="Delete"
+        title="Reset to global branding"
+        description="This removes everything set for this client, including its logo. It will follow the global branding."
+        confirmLabel="Reset branding"
         variant="danger"
         loading={reset.isPending}
         onConfirm={() => reset.mutate(undefined, {

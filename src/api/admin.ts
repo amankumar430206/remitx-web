@@ -245,6 +245,10 @@ const admin = {
   },
 
   globalTheme: {
+    /** Super admin only. null returns to the platform's own branding. */
+    setSource: (tenantId: string | null) =>
+      apiClient.put('/admin/global-theme/source', { tenantId }),
+
     get: () =>
       apiClient.get<{ success: boolean; data: TenantTheme & { tenantId: string } }>('/admin/global-theme'),
   },

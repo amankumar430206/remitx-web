@@ -33,12 +33,14 @@ export interface UpdateThemePayload {
   supportEmail?: string | null
   termsUrl?: string | null
   privacyUrl?: string | null
-  useGlobalBranding?: boolean
 }
 
 /** What the super admin edits: the effective theme, what is set here and what applies when blank */
 export type BrandingForEdit = TenantTheme & {
-  useGlobalBranding: boolean
+  /** The client whose branding is currently the global one */
+  globalSource: { id: string; name: string } | null
+  /** What visitors see now, chosen client included */
+  effective: TenantTheme
   own: Partial<Record<keyof TenantTheme, unknown>>
   inherited: TenantTheme
 }

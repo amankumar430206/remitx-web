@@ -46,6 +46,18 @@ export function useBrandingMutations(tenantId: string) {
   }
 }
 
+/** Makes one client's branding the global one, or none. Changes what every screen inherits. */
+export function useSetGlobalSource() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (tenantId: string | null) => adminApi.globalTheme.setSource(tenantId),
+    onSuccess: () => Promise.all(
+      [['admin-tenant-branding'], ['admin-global-theme'], ['tenant-theme']]
+        .map(queryKey => qc.invalidateQueries({ queryKey })),
+    ),
+  })
+}
+
 export function useSaveLinkSettings(tenantId: string) {
   const qc = useQueryClient()
   return useMutation({

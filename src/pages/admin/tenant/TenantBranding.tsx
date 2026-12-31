@@ -20,7 +20,7 @@ export function TenantBranding({ tenantId }: { tenantId: string }) {
         key={`brand-${tenant.id}`}
         tenantId={tenant.id}
         isGlobal={tenant.slug === 'remitx'}
-        canUseGlobal={tenant.slug !== 'remitx' && !tenant.parent_tenant_id}
+        canBeGlobal={tenant.slug !== 'remitx' && !tenant.parent_tenant_id}
       />
     </div>
   )
