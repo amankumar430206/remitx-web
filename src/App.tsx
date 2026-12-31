@@ -2,6 +2,8 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
+import { SignedOutRoute } from '@/components/SignedOutRoute'
+import { useAuthStore } from '@/stores/authStore'
 import { RequirePermission } from '@/components/RequirePermission'
 import { ADMIN_SECTIONS, type AdminPath } from '@/config/adminSections'
 import { useAdminSections } from '@/hooks/useAdminSections'
@@ -100,6 +102,11 @@ const queryClient = new QueryClient({
   },
 })
 
+// Nothing one person loaded stays in memory for the next
+useAuthStore.subscribe((state, previous) => {
+  if (previous.isAuthenticated && !state.isAuthenticated) queryClient.clear()
+})
+
 const permissionFor = (path: AdminPath) => ADMIN_SECTIONS.find(s => s.path === path)!.permission
 
 /** /admin opens the first tab the user holds */
@@ -117,8 +124,10 @@ function App() {
         <Routes>
           {/* Public */}
           <Route element={<PublicBranding />}>
-            <Route path="/login" element={publicPage(<Login />, true)} />
-            <Route path="/mfa/challenge" element={publicPage(<MfaChallenge />)} />
+            <Route element={<SignedOutRoute />}>
+              <Route path="/login" element={publicPage(<Login />, true)} />
+              <Route path="/mfa/challenge" element={publicPage(<MfaChallenge />)} />
+            </Route>
             <Route path="/mfa/setup" element={publicPage(<MfaSetup />)} />
             <Route path="/password-reset" element={publicPage(<PasswordReset />)} />
             <Route path="/invite/accept" element={publicPage(<InviteAccept />)} />

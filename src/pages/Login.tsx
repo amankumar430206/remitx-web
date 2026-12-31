@@ -99,7 +99,7 @@ export function Login() {
       if (result.mfaRequired) {
         navigate('/mfa/challenge', { state: { token: result.mfaChallengeToken } })
       } else {
-        navigate('/dashboard')
+        navigate('/dashboard', { replace: true })
       }
     } catch (err: unknown) {
       const error = (err as { response?: { data?: { error?: { code?: string; message?: string; details?: Workspace[] } } } })?.response?.data?.error

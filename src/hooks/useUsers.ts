@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useAuthStore } from '@/stores/authStore'
 import usersApi from '@/api/users'
 import type { InvitePayload } from '@/api/users'
 
@@ -51,6 +52,10 @@ export function useUpdateProfile() {
 export function useChangePassword() {
   return useMutation({
     mutationFn: (payload: { currentPassword: string; newPassword: string }) =>
-      usersApi.changePassword(payload).then(r => r.data),
+      usersApi.changePassword(payload).then(r => {
+        // The change ends all sessions; these tokens carry this one on
+        useAuthStore.getState().updateTokens(r.data.data.accessToken, r.data.data.refreshToken)
+        return r.data
+      }),
   })
 }

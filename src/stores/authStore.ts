@@ -61,3 +61,8 @@ export const useAuthStore = create<AuthState>()(
     }
   )
 )
+
+// Signing in or out in one tab applies to the others
+window.addEventListener('storage', (event) => {
+  if (event.key === 'auth') void useAuthStore.persist.rehydrate()
+})

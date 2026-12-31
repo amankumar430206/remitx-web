@@ -2,7 +2,7 @@ import axios, { type AxiosRequestConfig } from 'axios'
 import { useAuthStore } from '@/stores/authStore'
 import { toast } from '@/stores/toastStore'
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1'
+export const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api/v1'
 
 export const apiClient = axios.create({
   baseURL: BASE_URL,
@@ -24,6 +24,10 @@ apiClient.interceptors.request.use((config) => {
 
 let refreshPromise: Promise<string> | null = null
 
+// A refresh token works once, so tabs take turns. Locks are missing on plain http.
+const oneTabAtATime = <T>(task: () => Promise<T>): Promise<T> =>
+  navigator.locks ? navigator.locks.request('auth-refresh', task) as Promise<T> : task()
+
 apiClient.interceptors.response.use(
   (res) => res,
   async (error) => {
@@ -32,8 +36,12 @@ apiClient.interceptors.response.use(
       original._retry = true
       try {
         if (!refreshPromise) {
-          refreshPromise = (async () => {
-            const { refreshToken, tenantSlug } = useAuthStore.getState()
+          const rejected = original.headers?.Authorization
+          refreshPromise = oneTabAtATime(async () => {
+            // Another tab may have refreshed while this one waited
+            await useAuthStore.persist.rehydrate()
+            const { accessToken, refreshToken, tenantSlug } = useAuthStore.getState()
+            if (accessToken && `Bearer ${accessToken}` !== rejected) return accessToken
             const { data } = await axios.post(
               `${BASE_URL}/auth/refresh`,
               { refreshToken },
@@ -42,7 +50,7 @@ apiClient.interceptors.response.use(
             const newAccess: string = data.data.accessToken
             useAuthStore.getState().updateTokens(newAccess, data.data.refreshToken)
             return newAccess
-          })().finally(() => { refreshPromise = null })
+          }).finally(() => { refreshPromise = null })
         }
         const newToken = await refreshPromise
         original.headers = { ...original.headers, Authorization: `Bearer ${newToken}` }

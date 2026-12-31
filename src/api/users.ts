@@ -46,7 +46,7 @@ const users = {
     apiClient.put<{ success: boolean; data: User }>('/auth/me', payload),
 
   changePassword: (payload: { currentPassword: string; newPassword: string }) =>
-    apiClient.post<{ success: boolean; data: { message: string } }>('/auth/password/change', payload),
+    apiClient.post<{ success: boolean; data: { message: string; accessToken: string; refreshToken: string } }>('/auth/password/change', payload),
 }
 
 export default users

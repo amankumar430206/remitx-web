@@ -8,6 +8,7 @@ import { StatStrip } from '@/components/ui/organisms/StatStrip'
 import { Wallet } from '@/components/ui/organisms/Wallet'
 import { useAccounts } from '@/hooks/useAccounts'
 import { useKycStatus } from '@/hooks/useKyc'
+import { BASE_URL } from '@/api/client'
 import { useApprovalQueue, usePayments } from '@/hooks/usePayments'
 import { useBeneficiaries } from '@/hooks/useBeneficiaries'
 import { useAuthStore } from '@/stores/authStore'
@@ -143,8 +144,7 @@ export function Dashboard() {
   useEffect(() => {
     if (!accessToken) return
     let active = true
-    const base = import.meta.env.VITE_API_BASE ?? 'http://localhost:3000'
-    const url = `${base}/api/v1/notifications/stream`
+    const url = `${BASE_URL}/notifications/stream`
     const evtSource = new EventSource(`${url}?token=${encodeURIComponent(accessToken)}`)
 
     evtSource.onmessage = (e) => {
