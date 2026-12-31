@@ -38,6 +38,8 @@ import { toast } from '@/stores/toastStore'
 const STEPS = ['Recipient', 'Amount', 'Details', 'Confirm'] as const
 const CURRENCIES = ['USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD', 'INR', 'NGN', 'KES']
 const MIN_LOCK_MS = 5 * 60 * 1000
+// What the rate service accepts (remitx-api fx.validators.js)
+const QUOTABLE = ['USD', 'EUR', 'GBP', 'AED', 'SGD', 'AUD', 'CAD', 'INR']
 
 // ─── Step bar ────────────────────────────────────────────────────────────────
 
@@ -337,6 +339,15 @@ function Step2({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
   const sourceCurrency = watch('sourceCurrency')
   const destinationCurrency = watch('destinationCurrency')
 
+  // A text box, because a number box steps below zero on arrow keys and scrolling
+  const amountField = register('sourceAmount')
+  const onAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const typed = e.target.value.replace(/,(?=\d{3}(\D|$))/g, '') // pasted thousands separators
+    // Anything else keeps the last good value: dropping characters could change the amount
+    e.target.value = /^\d*(\.\d{0,2})?$/.test(typed) ? typed : sourceAmount
+    void amountField.onChange(e)
+  }
+
   useEffect(() => {
     setData({
       sourceAmount: sourceAmount ?? '',
@@ -448,9 +459,11 @@ function Step2({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
           <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-fg mb-2">You send</p>
           <div className="flex items-center gap-3">
             <input
-              {...register('sourceAmount')}
-              type="number"
-              step="0.01"
+              {...amountField}
+              onChange={onAmountChange}
+              type="text"
+              inputMode="decimal"
+              aria-label="Amount to send"
               placeholder="0.00"
               className="flex-1 min-w-0 bg-transparent text-3xl font-bold text-foreground placeholder:text-muted-fg/25 focus:outline-none tabular-nums"
             />
@@ -1152,7 +1165,8 @@ export function NewPayment() {
       beneficiaryId: recipient.id,
       beneficiaryName: recipient.name,
       beneficiaryCountry: recipient.country_code,
-      destinationCurrency: recipient.currency,
+      // Otherwise keep the default: asking for a rate we cannot quote only shows an error
+      ...(QUOTABLE.includes(recipient.currency) && { destinationCurrency: recipient.currency }),
     })
     setStep(2)
   }, [recipient?.id]) // eslint-disable-line react-hooks/exhaustive-deps
