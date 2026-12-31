@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { PageLayout } from '@/layouts/PageLayout'
 import { useAuthStore } from '@/stores/authStore'
 import { useThemeStore } from '@/stores/themeStore'
-import { useFeatureFlagStore } from '@/stores/featureFlagStore'
+import { useTenantFlags } from '@/hooks/useTenantFlags'
 import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { usePermissions } from '@/hooks/usePermissions'
 import { useAdminSections } from '@/hooks/useAdminSections'
@@ -77,7 +77,6 @@ export function AppShell() {
   const applyTheme = useThemeStore(s => s.applyTheme)
   const logoUrl        = useThemeStore(s => s.theme?.logoUrl ?? null)
   const themeDisplayName = useThemeStore(s => s.theme?.tenantName ?? null)
-  const setFlags = useFeatureFlagStore(s => s.setFlags)
   const { data: approvalData } = useApprovalQueue()
 
   useQuery({
@@ -87,11 +86,7 @@ export function AppShell() {
     retry: false,
   })
 
-  useQuery({
-    queryKey: ['feature-flags'],
-    queryFn: () => tenantsApi.getFeatureFlags().then(r => { setFlags(r.data.data); return r.data.data }),
-    retry: false,
-  })
+  useTenantFlags()
 
   const handleLogout = async () => {
     try {

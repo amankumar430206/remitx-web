@@ -8,6 +8,7 @@ export interface SearchItem {
   category: SearchCategory
   keywords: string[]
   requiredPermissions?: string[]  // user needs ANY ONE of these; omit = visible to all
+  featureFlag?: string            // hidden while this feature is off
   guideId?: string                // if set, opens guide sub-view instead of navigating
 }
 
@@ -119,6 +120,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     category: 'page',
     keywords: ['ai', 'chat', 'help', 'ask', 'question', 'assistant', 'bot'],
     requiredPermissions: ['assistant:view'],
+    featureFlag: 'ai_assistant',
   },
 
   // ── Quick actions ───────────────────────────────────────────────────────────

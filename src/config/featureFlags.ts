@@ -41,7 +41,7 @@ export const FEATURE_FLAGS: FeatureFlagDef[] = [
     label: 'AI Assistant',
     description: 'In-app AI assistant for payment guidance and support',
     group: 'Core',
-    defaultEnabled: true,
+    defaultEnabled: false,
   },
   // ── Payments workflow ─────────────────────────────────────────────────────
   {

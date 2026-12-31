@@ -4,6 +4,7 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { cn } from '@/lib/utils'
 import { useCommandPaletteStore } from '@/stores/commandPaletteStore'
 import { usePermissions } from '@/hooks/usePermissions'
+import { useFeatureFlagStore } from '@/stores/featureFlagStore'
 import { SEARCH_REGISTRY, CATEGORY_META, type SearchItem } from '@/config/searchRegistry'
 
 // ─── Guide content ────────────────────────────────────────────────────────────
@@ -161,6 +162,7 @@ export function CommandPalette() {
   const { open, setOpen } = useCommandPaletteStore()
   const navigate = useNavigate()
   const { has } = usePermissions()
+  const flags = useFeatureFlagStore(s => s.flags)
 
   const [query, setQuery]           = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
@@ -174,9 +176,10 @@ export function CommandPalette() {
   const filteredItems = useMemo(() => {
     return SEARCH_REGISTRY.filter(item => {
       if (item.requiredPermissions && !item.requiredPermissions.some(p => has(p))) return false
+      if (item.featureFlag && !flags[item.featureFlag]) return false
       return matches(item, query)
     })
-  }, [query, has])
+  }, [query, has, flags])
 
   // Group by category, sorted by category order
   const grouped = useMemo(() => {

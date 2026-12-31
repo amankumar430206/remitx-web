@@ -5,6 +5,7 @@ import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { SignedOutRoute } from '@/components/SignedOutRoute'
 import { useAuthStore } from '@/stores/authStore'
 import { RequirePermission } from '@/components/RequirePermission'
+import { RequireFeature } from '@/components/RequireFeature'
 import { ADMIN_SECTIONS, type AdminPath } from '@/config/adminSections'
 import { useAdminSections } from '@/hooks/useAdminSections'
 import { AppShell } from '@/components/AppShell'
@@ -166,7 +167,9 @@ function App() {
               <Route path="/network" element={page(<CorridorMap />, 'form')} />
 
               {/* AI Assistant */}
-              <Route path="/assistant" element={page(<AIAssistant />, 'form')} />
+              <Route element={<RequireFeature flag="ai_assistant" />}>
+                <Route path="/assistant" element={page(<AIAssistant />, 'form')} />
+              </Route>
 
               {/* KYC */}
               <Route path="/kyc" element={page(<KycStatus />, 'detail')} />
