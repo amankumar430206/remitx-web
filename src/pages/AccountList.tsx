@@ -227,6 +227,8 @@ export function AccountList() {
   })
   const { has } = usePermissions()
   const canCreate = has('accounts:create')
+  // The review page sits under /admin, so it needs both permissions
+  const canReviewRequests = has('admin:config') && has('account_requests:review')
   const [searchParams, setSearchParams] = useSearchParams()
   const requested = searchParams.get('new')
   const [createOpen, setCreateOpen] = useState(false)
@@ -303,6 +305,11 @@ export function AccountList() {
               </svg>
               {isFetching ? 'Refreshing…' : 'Refresh'}
             </Button>
+            {canReviewRequests && (
+              <Button variant="outline" size="sm" onClick={() => navigate('/admin/account-requests')}>
+                Account requests
+              </Button>
+            )}
             <Button size="sm" onClick={() => setCreateOpen(true)}>
               <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />

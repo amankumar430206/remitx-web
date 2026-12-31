@@ -28,7 +28,8 @@ export interface AccountRequest {
   submitted_at: string | null
   review_note: string | null
   created_at: string
-  /** Review queue only */
+  account_id: string | null
+  /** Review queue and single request only */
   user_email?: string
   tenant_name?: string
 }
@@ -68,6 +69,8 @@ const accountRequests = {
     apiClient.get<One<AccountQuote>>(`${BASE}/quote`, { params: { currency } }),
 
   list: () => apiClient.get<One<AccountRequest[]>>(BASE),
+
+  get: (id: string) => apiClient.get<One<AccountRequest>>(`${BASE}/${id}`),
 
   create: (payload: { currency: string; label?: string | null }) =>
     apiClient.post<One<AccountRequest>>(BASE, payload),

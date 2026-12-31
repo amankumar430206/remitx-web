@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -7,15 +8,14 @@ import { DataTable, type Column } from '@/components/ui/organisms/DataTable'
 import { Button } from '@/components/ui/atoms/Button'
 import { Input } from '@/components/ui/atoms/Input'
 import { Select } from '@/components/ui/atoms/Select'
-import { Textarea } from '@/components/ui/atoms/Textarea'
 import { FormField } from '@/components/ui/molecules/FormField'
-import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
+import { ApproveRequestDialog, RejectRequestDialog } from '@/components/ui/organisms/AccountRequestReview'
 import { ErrorState } from '@/components/ui/molecules/ErrorState'
 import { ContentCard } from '@/layouts/ContentCard'
 import { getApiError } from '@/lib/apiError'
 import { CURRENCIES } from '@/lib/wallet'
 import {
-  openReceipt, useApproveAccountRequest, useCollectionAccounts, useRejectAccountRequest,
+  openReceipt, useCollectionAccounts,
   useRemoveCollectionAccount, useReviewQueue, useReviewTenants, useSaveCollectionAccount,
 } from '@/hooks/useAccountRequests'
 import type { AccountRequest, CollectionAccount } from '@/api/accountRequests'
@@ -35,11 +35,9 @@ export function AccountRequests() {
   const [status, setStatus] = useState('pending_review')
   const [page, setPage] = useState(1)
   const { data, isLoading, isError, refetch } = useReviewQueue({ status, page })
-  const approve = useApproveAccountRequest()
-  const reject = useRejectAccountRequest()
+  const navigate = useNavigate()
   const [approving, setApproving] = useState<AccountRequest | null>(null)
   const [rejecting, setRejecting] = useState<AccountRequest | null>(null)
-  const [reason, setReason] = useState('')
   const [receiptError, setReceiptError] = useState('')
 
   const columns: Column<AccountRequest>[] = [
@@ -65,6 +63,7 @@ export function AccountRequests() {
       key: 'id', header: '',
       render: r => (
         <div className="flex justify-end gap-2">
+          <Button size="sm" variant="outline" onClick={() => navigate(`/accounts/requests/${r.id}`)}>View</Button>
           {r.receipt_filename && (
             <Button
               size="sm" variant="outline"
@@ -75,15 +74,15 @@ export function AccountRequests() {
           )}
           {(r.status === 'pending_review' || r.status === 'provision_failed') && (
             <>
-              <Button size="sm" variant="outline" onClick={() => { reject.reset(); setReason(''); setRejecting(r) }}>Reject</Button>
-              <Button size="sm" onClick={() => { approve.reset(); setApproving(r) }}>
+              <Button size="sm" variant="outline" onClick={() => setRejecting(r)}>Reject</Button>
+              <Button size="sm" onClick={() => setApproving(r)}>
                 {r.status === 'provision_failed' ? 'Retry' : 'Approve'}
               </Button>
             </>
           )}
           {/* A request stuck here can be retried after a few minutes */}
           {r.status === 'provisioning' && (
-            <Button size="sm" variant="outline" onClick={() => { approve.reset(); setApproving(r) }}>Retry</Button>
+            <Button size="sm" variant="outline" onClick={() => setApproving(r)}>Retry</Button>
           )}
         </div>
       ),
@@ -116,36 +115,8 @@ export function AccountRequests() {
 
       <CollectionAccounts />
 
-      <ConfirmDialog
-        open={!!approving}
-        onOpenChange={o => { if (!o) setApproving(null) }}
-        title="Confirm payment received"
-        description={approving
-          ? `Check your bank statement for ${Number(approving.total_fee).toFixed(2)} ${approving.currency} with reference ${approving.reference}. A receipt alone can be faked. Approving opens the account.`
-          : undefined}
-        confirmLabel="Approve and open account"
-        loading={approve.isPending}
-        onConfirm={() => approving && approve.mutate(approving.id, { onSuccess: () => setApproving(null) })}
-      >
-        {approve.isError && <p className="text-sm text-danger-fg">{getApiError(approve.error)}</p>}
-      </ConfirmDialog>
-
-      <ConfirmDialog
-        open={!!rejecting}
-        onOpenChange={o => { if (!o) setRejecting(null) }}
-        title="Reject payment"
-        description="The requester sees this reason and can upload a new receipt."
-        confirmLabel="Reject"
-        variant="danger"
-        loading={reject.isPending}
-        disabled={reason.trim().length < 3}
-        onConfirm={() => rejecting && reject.mutate({ id: rejecting.id, reason: reason.trim() }, { onSuccess: () => setRejecting(null) })}
-      >
-        <FormField label="Reason" htmlFor="reject-reason" required>
-          <Textarea id="reject-reason" value={reason} maxLength={500} onChange={e => setReason(e.target.value)} />
-        </FormField>
-        {reject.isError && <p className="mt-2 text-sm text-danger-fg">{getApiError(reject.error)}</p>}
-      </ConfirmDialog>
+      {approving && <ApproveRequestDialog request={approving} onClose={() => setApproving(null)} />}
+      {rejecting && <RejectRequestDialog request={rejecting} onClose={() => setRejecting(null)} />}
     </div>
   )
 }

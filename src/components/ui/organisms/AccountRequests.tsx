@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/atoms/Button'
 import { StatusBadge } from '@/components/ui/molecules/StatusBadge'
 import { ConfirmDialog } from '@/components/ui/molecules/ConfirmDialog'
@@ -24,6 +25,7 @@ export function AccountRequests({ requests, payingId, onPay }: {
   onPay: (id: string | null) => void
 }) {
   const cancel = useCancelAccountRequest()
+  const navigate = useNavigate()
   const open = requests.filter(r => r.status !== 'approved')
   const paying = open.find(r => r.id === payingId) ?? null
 
@@ -46,14 +48,17 @@ export function AccountRequests({ requests, payingId, onPay }: {
                 {r.status === 'rejected' ? `Rejected: ${r.review_note}` : MESSAGE[r.status]}
               </p>
             </div>
-            {canPay(r) && (
-              <div className="flex items-center gap-2">
-                <Button size="sm" variant="outline" onClick={() => cancel.mutate(r.id)} disabled={cancel.isPending}>
-                  Cancel
-                </Button>
-                <Button size="sm" onClick={() => onPay(r.id)}>Pay &amp; upload receipt</Button>
-              </div>
-            )}
+            <div className="flex items-center gap-2">
+              <Button size="sm" variant="outline" onClick={() => navigate(`/accounts/requests/${r.id}`)}>View</Button>
+              {canPay(r) && (
+                <>
+                  <Button size="sm" variant="outline" onClick={() => cancel.mutate(r.id)} disabled={cancel.isPending}>
+                    Cancel
+                  </Button>
+                  <Button size="sm" onClick={() => onPay(r.id)}>Pay &amp; upload receipt</Button>
+                </>
+              )}
+            </div>
           </li>
         ))}
       </ul>
@@ -62,7 +67,7 @@ export function AccountRequests({ requests, payingId, onPay }: {
   )
 }
 
-function PayDialog({ request, onClose }: { request: AccountRequest; onClose: () => void }) {
+export function PayDialog({ request, onClose }: { request: AccountRequest; onClose: () => void }) {
   const [file, setFile] = useState<File | null>(null)
   const upload = useUploadReceipt()
   const bank = request.bank_details

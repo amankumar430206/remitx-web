@@ -58,6 +58,7 @@ const AllPayments         = lazy(() => import('@/pages/admin/AllPayments').then(
 const ProviderConfig      = lazy(() => import('@/pages/admin/ProviderConfig').then(m => ({ default: m.ProviderConfig })))
 const GlobalFeeRules      = lazy(() => import('@/pages/admin/GlobalFeeRules').then(m => ({ default: m.GlobalFeeRules })))
 const GlobalBranding      = lazy(() => import('@/pages/admin/GlobalBranding').then(m => ({ default: m.GlobalBranding })))
+const AccountRequestDetail = lazy(() => import('@/pages/AccountRequestDetail').then(m => ({ default: m.AccountRequestDetail })))
 const AccountRequests     = lazy(() => import('@/pages/admin/AccountRequests').then(m => ({ default: m.AccountRequests })))
 const OnBehalfPayment     = lazy(() => import('@/pages/admin/OnBehalfPayment').then(m => ({ default: m.OnBehalfPayment })))
 const DesignSystem        = lazy(() => import('@/pages/DesignSystem').then(m => ({ default: m.DesignSystem })))
@@ -107,6 +108,7 @@ function App() {
               {/* Accounts */}
               <Route path="/accounts" element={page(<AccountList />)} />
               <Route path="/accounts/:id" element={page(<AccountDetail />)} />
+              <Route path="/accounts/requests/:id" element={page(<AccountRequestDetail />)} />
 
               {/* Payments */}
               <Route path="/payments" element={page(<PaymentList />)} />

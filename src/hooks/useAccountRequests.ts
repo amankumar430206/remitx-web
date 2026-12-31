@@ -18,6 +18,13 @@ export const useMyAccountRequests = (enabled: boolean) =>
     enabled,
   })
 
+export const useAccountRequest = (id: string) =>
+  useQuery({
+    queryKey: [KEY, 'one', id],
+    queryFn: () => api.get(id).then(r => r.data.data),
+    enabled: !!id,
+  })
+
 // Approval opens an account, so both lists go stale together
 function useRequestMutation<V, R>(mutationFn: (vars: V) => Promise<R>) {
   const qc = useQueryClient()
