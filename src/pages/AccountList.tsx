@@ -12,12 +12,15 @@ import { SmartFilterBar, type ActiveFilterChip } from '@/components/ui/organisms
 import { DateRangePickerButton } from '@/components/ui/molecules/DateRangePicker'
 import { AccountActionsMenu, ExportStatementDialog, RecentTransactionsDrawer } from '@/components/ui/organisms/AccountActions'
 import { useAccounts } from '@/hooks/useAccounts'
+import { useAllAccounts, useAdminTenants } from '@/hooks/useAdmin'
 import { useAccountQuote, useCreateAccountRequest, useMyAccountRequests } from '@/hooks/useAccountRequests'
+import { useAuthStore } from '@/stores/authStore'
 import { getApiError } from '@/lib/apiError'
 import { cn, toLocalDateStr } from '@/lib/utils'
 import { CURRENCIES, cardColor, maskNumber } from '@/lib/wallet'
 import { usePermissions } from '@/hooks/usePermissions'
 import accountsApi, { type Account } from '@/api/accounts'
+import type { AllAccount } from '@/api/admin'
 
 const BALANCE_OPTIONS = [
   { value: '', label: 'Any balance' },
@@ -217,6 +220,151 @@ function AccountsOverview({ accounts }: { accounts: Account[] }) {
   )
 }
 
+const SA_PAGE_SIZE = 20
+
+function SuperAdminAccountsTable() {
+  const navigate = useNavigate()
+  const [page, setPage] = useState(1)
+  const [tenantId, setTenantId] = useState('')
+  const [currency, setCurrency] = useState('')
+  const [recentFor, setRecentFor] = useState<Account | null>(null)
+  const [exportFor, setExportFor] = useState<Account | null>(null)
+
+  const { data: tenantsData } = useAdminTenants()
+  const { data, isLoading } = useAllAccounts({ page, limit: SA_PAGE_SIZE, tenantId: tenantId || undefined, currency: currency || undefined })
+
+  const rows = (data?.data ?? []) as (AllAccount & { balance: string })[]
+  const meta = data?.meta
+  const totalPages = meta ? Math.ceil(meta.total / SA_PAGE_SIZE) : 1
+
+  const activeChips = [
+    tenantId && { key: 'tenant', label: `Client: ${tenantsData?.find(t => t.id === tenantId)?.name ?? tenantId}`, onRemove: () => { setTenantId(''); setPage(1) } },
+    currency && { key: 'currency', label: currency, onRemove: () => { setCurrency(''); setPage(1) } },
+  ].filter(Boolean) as ActiveFilterChip[]
+
+  const currencies = [...new Set(rows.map(a => a.currency))]
+
+  return (
+    <div className="flex flex-col gap-4">
+      <StatStrip
+        items={[
+          { label: 'Accounts', value: meta?.total ?? '—' },
+          ...(tenantId ? [] : [{ label: 'Clients', value: (tenantsData ?? []).length }]),
+        ]}
+      />
+      <SmartFilterBar
+        searchPlaceholder="Filter accounts…"
+        statusChips={[
+          { label: 'All', value: '', variant: 'none' },
+          ...CURRENCIES.map(c => ({ label: c.value, value: c.value, variant: 'default' as const })),
+        ]}
+        activeStatus={currency}
+        onStatusChange={v => { setCurrency(v); setPage(1) }}
+        advancedFilters={
+          <div className="flex flex-col gap-1">
+            <label className="text-xs font-medium text-muted-fg">Client</label>
+            <select
+              value={tenantId}
+              onChange={e => { setTenantId(e.target.value); setPage(1) }}
+              className="h-8 rounded-md border border-border bg-surface px-2.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary min-w-[160px]"
+            >
+              <option value="">All clients</option>
+              {(tenantsData ?? []).map(t => (
+                <option key={t.id} value={t.id}>{t.name}</option>
+              ))}
+            </select>
+          </div>
+        }
+        activeAdvancedCount={tenantId ? 1 : 0}
+        activeChips={activeChips}
+        onClearAll={activeChips.length > 0 ? () => { setTenantId(''); setCurrency(''); setPage(1) } : undefined}
+      />
+
+      <DataTable
+        className="bg-surface"
+        loading={isLoading}
+        columns={[
+          {
+            key: 'account', header: 'Account', className: 'max-md:px-2', headerClassName: 'max-md:px-2',
+            render: (a: AllAccount) => (
+              <div className="flex items-center gap-3">
+                <span className={cn('flex h-9 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-xs font-bold text-white', cardColor(a.currency))}>
+                  {a.currency}
+                </span>
+                <CopyText value={a.label || `${a.currency} account`}>
+                  <Link
+                    to={`/accounts/${a.id}`}
+                    onClick={e => e.stopPropagation()}
+                    className="whitespace-nowrap font-semibold text-foreground hover:text-primary"
+                  >
+                    {a.label || `${a.currency} account`}
+                  </Link>
+                </CopyText>
+              </div>
+            ),
+          },
+          {
+            key: 'tenant_name', header: 'Client',
+            render: (a: AllAccount) => (
+              <span className="text-sm text-foreground">{a.tenant_name ?? a.tenant_slug ?? '—'}</span>
+            ),
+          },
+          {
+            key: 'user_email', header: 'User', className: 'max-md:hidden', headerClassName: 'max-md:hidden',
+            render: (a: AllAccount) => (
+              <span className="text-xs text-muted-fg">{a.user_email ?? '—'}</span>
+            ),
+          },
+          {
+            key: 'number', header: 'Account number', className: 'max-lg:hidden', headerClassName: 'max-lg:hidden',
+            render: (a: AllAccount) => {
+              const reference = a.provider_account_id || a.account_number
+              return reference ? (
+                <CopyText value={reference}>
+                  <span className="whitespace-nowrap text-muted-fg">{maskNumber(reference)}</span>
+                </CopyText>
+              ) : <span className="whitespace-nowrap text-muted-fg">—</span>
+            },
+          },
+          {
+            key: 'balance', header: 'Balance', className: 'whitespace-nowrap text-right max-md:px-2', headerClassName: 'text-right max-md:px-2',
+            render: (a: AllAccount) => (
+              <CopyText value={`${a.balance} ${a.currency}`}>
+                <AmountDisplay amount={a.balance} currency={a.currency} size="sm" />
+              </CopyText>
+            ),
+          },
+          { key: 'status', header: 'Status', className: 'max-md:hidden', headerClassName: 'max-md:hidden', render: (a: AllAccount) => <StatusBadge status={a.status} /> },
+          {
+            key: 'opened', header: 'Opened', className: 'max-lg:hidden', headerClassName: 'max-lg:hidden',
+            render: (a: AllAccount) => <span className="whitespace-nowrap text-muted-fg">{formatDate(new Date(a.created_at))}</span>,
+          },
+          {
+            key: 'actions', header: '', className: 'w-10 pl-0 pr-2', headerClassName: 'pl-0 pr-2',
+            render: (a: AllAccount) => (
+              <AccountActionsMenu
+                account={a as unknown as Account}
+                onView={() => navigate(`/accounts/${a.id}`)}
+                onRecent={() => setRecentFor(a as unknown as Account)}
+                onExport={() => setExportFor(a as unknown as Account)}
+              />
+            ),
+          },
+        ]}
+        data={rows}
+        getRowId={(a: AllAccount) => a.id}
+        onRowClick={(a: AllAccount) => navigate(`/accounts/${a.id}`)}
+        emptyTitle="No accounts found"
+        emptyDescription="Try changing or clearing the filters."
+      />
+      <Pagination page={page} totalPages={totalPages} total={meta?.total} pageSize={SA_PAGE_SIZE} onChange={setPage} />
+
+      <RecentTransactionsDrawer account={recentFor} onClose={() => setRecentFor(null)} />
+      {exportFor && <ExportStatementDialog account={exportFor} onClose={() => setExportFor(null)} />}
+    </div>
+  )
+}
+
 function formatFeeValue(feeAmount: string, configured: boolean): string {
   if (!configured) return 'Free'
   const n = parseFloat(feeAmount)
@@ -226,6 +374,9 @@ function formatFeeValue(feeAmount: string, configured: boolean): string {
 export function AccountList() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const user = useAuthStore(s => s.user)
+  const isSuperAdmin = user?.role === 'super_admin'
+
   const { data, isLoading, isError, isFetching } = useAccounts()
   const accounts = data ?? []
   const { data: feePreviewData } = useQuery({
@@ -326,18 +477,24 @@ export function AccountList() {
         }
       />
 
-      <Wallet
-        accounts={data}
-        loading={isLoading}
-        error={isError}
-        onRetry={() => queryClient.invalidateQueries({ queryKey: ['accounts'] })}
-        canCreate={canCreate}
-        onAccountsPage
-      />
+      {isSuperAdmin ? (
+        <SuperAdminAccountsTable />
+      ) : (
+        <>
+          <Wallet
+            accounts={data}
+            loading={isLoading}
+            error={isError}
+            onRetry={() => queryClient.invalidateQueries({ queryKey: ['accounts'] })}
+            canCreate={canCreate}
+            onAccountsPage
+          />
 
-      <AccountRequests requests={requests ?? []} payingId={payingId} onPay={setPayingId} />
+          <AccountRequests requests={requests ?? []} payingId={payingId} onPay={setPayingId} />
 
-      {accounts.length > 0 && <AccountsOverview accounts={accounts} />}
+          {accounts.length > 0 && <AccountsOverview accounts={accounts} />}
+        </>
+      )}
 
       <ConfirmDialog
         open={createOpen}

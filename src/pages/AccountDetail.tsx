@@ -17,7 +17,7 @@ import type { DateRange } from '@/components/ui/molecules/DateRangePicker'
 import { format } from 'date-fns'
 import { STATEMENT_FORMATS, downloadStatementFile, type StatementFormat } from '@/lib/statement'
 
-const ADMIN_ROLES = new Set(['super_admin', 'client_admin'])
+const SUPER_ADMIN_ROLE = 'super_admin'
 
 const CURRENCY_GRADIENT: Record<string, string> = {
   USD: 'from-blue-600 to-blue-800',
@@ -48,7 +48,7 @@ export function AccountDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const user = useAuthStore(s => s.user)
-  const isAdmin = ADMIN_ROLES.has(user?.role ?? '')
+  const isSuperAdmin = user?.role === SUPER_ADMIN_ROLE
 
   const [page, setPage] = useState(1)
   const [dateRange, setDateRange] = useState<DateRange>({ startDate: null, endDate: null })
@@ -135,7 +135,7 @@ export function AccountDetail() {
         breadcrumbs={[{ label: 'Accounts', href: '/accounts' }, { label: account.currency }]}
         actions={
           <div className="flex items-center gap-2">
-            {isAdmin && (
+            {isSuperAdmin && (
               <Button variant="outline" size="sm" onClick={() => setAdjustOpen(true)}>
                 <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />

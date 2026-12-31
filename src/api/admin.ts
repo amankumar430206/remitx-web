@@ -181,6 +181,23 @@ export interface TenantAccount {
   created_at: string
 }
 
+export interface AllAccount {
+  id: string
+  tenant_id: string
+  tenant_name: string | null
+  tenant_slug: string | null
+  user_id: string
+  user_email: string | null
+  currency: string
+  label: string | null
+  balance: string
+  account_number: string | null
+  provider_name: string | null
+  provider_account_id: string | null
+  status: string
+  created_at: string
+}
+
 export interface TenantContactDocument {
   type?: string | null
   filename: string
@@ -413,6 +430,14 @@ const admin = {
 
     delete: (corridorId: string) =>
       apiClient.delete(`/admin/provider-defaults/${corridorId}`),
+  },
+
+  allAccounts: {
+    list: (params?: { page?: number; limit?: number; tenantId?: string; currency?: string; status?: string }) =>
+      apiClient.get<{ success: boolean; data: AllAccount[]; meta: { page: number; limit: number; total: number; totalPages: number } }>(
+        '/admin/accounts',
+        { params },
+      ),
   },
 
   onBehalfPayment: {

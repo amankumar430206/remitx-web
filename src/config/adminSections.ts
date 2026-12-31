@@ -8,6 +8,7 @@ export const ADMIN_SECTIONS = [
   { label: 'Global fees',      path: 'global-fees',      permission: 'fees:global' },
   { label: 'Global branding',  path: 'global-branding',  permission: 'tenants:update' },
   { label: 'Account requests', path: 'account-requests', permission: 'account_requests:review' },
+  { label: 'Fee collection',   path: 'fee-collection',   permission: 'account_requests:review' },
 ] as const
 
 export type AdminPath = (typeof ADMIN_SECTIONS)[number]['path']

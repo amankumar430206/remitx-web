@@ -55,6 +55,13 @@ export function useTenantContact(tenantId: string) {
   })
 }
 
+export function useAllAccounts(params: { page?: number; limit?: number; tenantId?: string; currency?: string; status?: string } = {}) {
+  return useQuery({
+    queryKey: ['admin-all-accounts', params],
+    queryFn: () => adminApi.allAccounts.list(params).then(r => r.data),
+  })
+}
+
 export function useAdminTenants(enabled = true) {
   return useQuery({
     queryKey: ['admin-tenants'],

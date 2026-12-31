@@ -21,6 +21,8 @@ export interface TransactionRow {
   created_at: string
   updated_at: string
   completed_at: string | null
+  tenant_name?: string
+  tenant_slug?: string
 }
 
 // Reconciliation report row from reconciliation_reports table

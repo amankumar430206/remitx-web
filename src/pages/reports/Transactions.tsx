@@ -66,7 +66,7 @@ function fmtDate(d: Date) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-const columns: Column<TransactionRow>[] = [
+const BASE_COLUMNS: Column<TransactionRow>[] = [
   {
     key: 'reference',
     header: 'Reference',
@@ -92,6 +92,15 @@ const columns: Column<TransactionRow>[] = [
       </div>
     ),
   },
+]
+
+const CLIENT_COLUMN: Column<TransactionRow> = {
+  key: 'tenant_name',
+  header: 'Client',
+  render: row => <span className="text-sm text-foreground">{row.tenant_name ?? row.tenant_slug ?? '—'}</span>,
+}
+
+const TAIL_COLUMNS: Column<TransactionRow>[] = [
   {
     key: 'beneficiary_id',
     header: 'Beneficiary',
@@ -179,6 +188,11 @@ export function Transactions() {
 
   const { data: tenantsList } = useAdminTenants(isSuperAdmin)
   const tenants = isSuperAdmin ? (tenantsList ?? []) : []
+
+  const columns = useMemo(() => isSuperAdmin
+    ? [...BASE_COLUMNS, CLIENT_COLUMN, ...TAIL_COLUMNS]
+    : [...BASE_COLUMNS, ...TAIL_COLUMNS],
+  [isSuperAdmin])
 
   const handlePreset = (p: Preset) => {
     setPreset(p)

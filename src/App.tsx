@@ -68,6 +68,7 @@ const GlobalFeeRules      = lazy(() => import('@/pages/admin/GlobalFeeRules').th
 const GlobalBranding      = lazy(() => import('@/pages/admin/GlobalBranding').then(m => ({ default: m.GlobalBranding })))
 const AccountRequestDetail = lazy(() => import('@/pages/AccountRequestDetail').then(m => ({ default: m.AccountRequestDetail })))
 const AccountRequests     = lazy(() => import('@/pages/admin/AccountRequests').then(m => ({ default: m.AccountRequests })))
+const FeeCollectionAccounts = lazy(() => import('@/pages/admin/FeeCollectionAccounts').then(m => ({ default: m.FeeCollectionAccounts })))
 const OnBehalfPayment     = lazy(() => import('@/pages/admin/OnBehalfPayment').then(m => ({ default: m.OnBehalfPayment })))
 const DesignSystem        = lazy(() => import('@/pages/DesignSystem').then(m => ({ default: m.DesignSystem })))
 const CorridorMap         = lazy(() => import('@/pages/CorridorMap').then(m => ({ default: m.CorridorMap })))
@@ -232,6 +233,9 @@ function AppRoutes() {
             </Route>
             <Route element={<RequirePermission permission={permissionFor('account-requests')} />}>
               <Route path="account-requests" element={page(<AccountRequests />)} />
+            </Route>
+            <Route element={<RequirePermission permission={permissionFor('fee-collection')} />}>
+              <Route path="fee-collection" element={page(<FeeCollectionAccounts />)} />
             </Route>
           </Route>
           <Route element={<RequirePermission permission="admin:*" />}>
