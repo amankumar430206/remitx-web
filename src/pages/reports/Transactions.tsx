@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react'
+import { Link } from 'react-router-dom'
 import { PageHeader } from '@/components/ui/organisms/PageHeader'
 import { DataTable } from '@/components/ui/organisms/DataTable'
 import { SmartFilterBar } from '@/components/ui/organisms/SmartFilterBar'
@@ -105,14 +106,14 @@ const TAIL_COLUMNS: Column<TransactionRow>[] = [
     key: 'beneficiary_id',
     header: 'Beneficiary',
     render: row => row.beneficiary_name ? (
-      <CopyText value={row.beneficiary_name}>
+      <Link to={`/beneficiaries/${row.beneficiary_id}`} className="group" onClick={e => e.stopPropagation()}>
         <div className="flex flex-col gap-0.5">
-          <span className="text-sm font-medium text-foreground">{row.beneficiary_name}</span>
+          <span className="text-sm font-medium text-foreground underline decoration-border group-hover:text-primary group-hover:decoration-primary">{row.beneficiary_name}</span>
           {row.beneficiary_country && (
             <span className="text-[10px] text-muted-fg uppercase tracking-wide">{row.beneficiary_country}</span>
           )}
         </div>
-      </CopyText>
+      </Link>
     ) : (
       <span className="text-xs text-muted-fg">—</span>
     ),
@@ -149,9 +150,7 @@ const TAIL_COLUMNS: Column<TransactionRow>[] = [
     header: 'Fee',
     render: row => (
       <span className="font-mono text-xs tabular-nums text-foreground">
-        {parseFloat(row.fee_amount) === 0
-          ? <span className="text-muted-fg">Free</span>
-          : <AmountDisplay amount={row.fee_amount} currency={row.source_currency} />}
+        <AmountDisplay amount={row.fee_amount} currency={row.source_currency} />
       </span>
     ),
   },
@@ -168,6 +167,17 @@ const TAIL_COLUMNS: Column<TransactionRow>[] = [
     key: 'status',
     header: 'Status',
     render: row => <StatusBadge status={row.status} />,
+  },
+  {
+    key: 'actions',
+    header: 'Actions',
+    className: 'pl-0 pr-2',
+    headerClassName: 'pl-0 pr-2',
+    render: row => (
+      <Link to={`/payments/${row.id}`} onClick={e => e.stopPropagation()}>
+        <Button size="sm" variant="ghost">View payment</Button>
+      </Link>
+    ),
   },
 ]
 

@@ -160,13 +160,15 @@ export function PaymentList() {
     {
       key: 'beneficiary',
       header: 'Recipient',
-      render: (p: Payment) => (
-        <CopyText value={p.beneficiary_name ?? '—'}>
+      render: (p: Payment) => p.beneficiary_name ? (
+        <Link to={`/beneficiaries/${p.beneficiary_id}`} className="group" onClick={e => e.stopPropagation()}>
           <div>
-            <p className="font-medium text-foreground">{p.beneficiary_name ?? '—'}</p>
+            <p className="font-medium text-foreground underline decoration-border group-hover:text-primary group-hover:decoration-primary">{p.beneficiary_name}</p>
             <p className="text-xs text-muted-fg">{p.beneficiary_country_code}</p>
           </div>
-        </CopyText>
+        </Link>
+      ) : (
+        <span className="text-xs text-muted-fg">—</span>
       ),
     },
     {
