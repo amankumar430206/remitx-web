@@ -47,7 +47,7 @@ export function LogoUploader({ label = 'Logo', logoUrl, hasOwnLogo, onUpload, on
 
   // Matches the rule for .brand-logo-plate in globals.css
   const isPng = !!logoUrl?.startsWith('data:image/png')
-  const showWhite = isPng && whiteOnDark !== false
+  const showWhite = isPng && whiteOnDark === true
 
   return (
     <div className="flex flex-col gap-2">
