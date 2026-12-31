@@ -1,28 +1,18 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { cn } from '@/lib/utils'
-import { usePermissions } from '@/hooks/usePermissions'
-
-const TABS = [
-  { label: 'KYC queue',        href: '/admin/kyc-queue' },
-  { label: 'Manual payments',  href: '/admin/manual-payments' },
-  { label: 'All payments',     href: '/admin/payments' },
-  { label: 'Providers',        href: '/admin/providers' },
-  { label: 'Global fees',      href: '/admin/global-fees' },
-  { label: 'Global branding',  href: '/admin/global-branding', permission: 'tenants:update' },
-  { label: 'Account requests', href: '/admin/account-requests', permission: 'account_requests:review' },
-]
+import { useAdminSections } from '@/hooks/useAdminSections'
 
 export function AdminLayout() {
-  const { has } = usePermissions()
+  const tabs = useAdminSections()
 
   return (
     <div className="flex flex-col gap-6">
       <div className="border-b border-border">
         <nav className="flex gap-1 overflow-x-auto px-0">
-          {TABS.filter(tab => !tab.permission || has(tab.permission)).map(tab => (
+          {tabs.map(tab => (
             <NavLink
-              key={tab.href}
-              to={tab.href}
+              key={tab.path}
+              to={`/admin/${tab.path}`}
               end
               className={({ isActive }) =>
                 cn(

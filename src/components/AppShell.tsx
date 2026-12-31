@@ -7,6 +7,7 @@ import { useThemeStore } from '@/stores/themeStore'
 import { useFeatureFlagStore } from '@/stores/featureFlagStore'
 import { useFeatureFlag } from '@/hooks/useFeatureFlag'
 import { usePermissions } from '@/hooks/usePermissions'
+import { useAdminSections } from '@/hooks/useAdminSections'
 import { useApprovalQueue } from '@/hooks/usePayments'
 import tenantsApi from '@/api/tenants'
 
@@ -102,6 +103,7 @@ export function AppShell() {
   }
 
   const { has } = usePermissions()
+  const adminSections = useAdminSections()
   const pendingApprovals = approvalData?.data?.length ?? 0
 
   const flagClientBranding = useFeatureFlag('client_branding')
@@ -118,7 +120,7 @@ export function AppShell() {
 
   const navItems = [
     { label: 'Dashboard', href: '/dashboard', icon: NAV_ICONS.dashboard },
-    ...(has('admin:config') ? [{ label: 'Clients', href: '/admin/tenants', icon: NAV_ICONS.tenants }] : []),
+    ...(has('tenants:view') ? [{ label: 'Clients', href: '/admin/tenants', icon: NAV_ICONS.tenants }] : []),
     ...(flagPayments && canSeePayments ? [{ label: 'Payments', href: '/payments', icon: NAV_ICONS.payments, badge: pendingApprovals }] : []),
     ...(flagAccounts && has('accounts:view') ? [{ label: 'Accounts', href: '/accounts', icon: NAV_ICONS.accounts }] : []),
     ...(flagBeneficiaries && has('beneficiaries:view') ? [{ label: 'Beneficiaries', href: '/beneficiaries', icon: NAV_ICONS.beneficiaries }] : []),
@@ -127,7 +129,7 @@ export function AppShell() {
     ...(flagReports && has('reports:view') ? [{ label: 'Reports', href: '/reports/transactions', icon: NAV_ICONS.reports }] : []),
     ...(flagAssistant && has('assistant:view') ? [{ label: 'Assistant', href: '/assistant', icon: NAV_ICONS.assistant }] : []),
     { label: 'Settings', href: '/settings', icon: NAV_ICONS.settings },
-    ...(has('admin:config') ? [{ label: 'Admin', href: '/admin/kyc-queue', icon: NAV_ICONS.admin }] : []),
+    ...(adminSections.length ? [{ label: 'Admin', href: '/admin', icon: NAV_ICONS.admin }] : []),
   ]
 
   return (

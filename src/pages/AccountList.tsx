@@ -216,8 +216,7 @@ export function AccountList() {
   })
   const { has } = usePermissions()
   const canCreate = has('accounts:create')
-  // The review page sits under /admin, so it needs both permissions
-  const canReviewRequests = has('admin:config') && has('account_requests:review')
+  const canReviewRequests = has('account_requests:review')
   const [searchParams, setSearchParams] = useSearchParams()
   const requested = searchParams.get('new')
   const [createOpen, setCreateOpen] = useState(false)

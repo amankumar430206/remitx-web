@@ -14,6 +14,7 @@ import { useThemeStore } from '@/stores/themeStore'
 import { ThemeToggle } from '@/components/ui/atoms/ThemeToggle'
 import { useLayoutStore, type LayoutMode } from '@/stores/layoutStore'
 import { cn } from '@/lib/utils'
+import { usePermissions } from '@/hooks/usePermissions'
 import tenantsApi from '@/api/tenants'
 
 const schema = z.object({
@@ -64,6 +65,8 @@ const LAYOUT_OPTIONS: { value: LayoutMode; label: string; description: string; p
 
 export function Theme() {
   const qc = useQueryClient()
+  const { has } = usePermissions()
+  const canEditBranding = has('admin:config')
   const theme = useThemeStore(s => s.theme)
   const applyTheme = useThemeStore(s => s.applyTheme)
   const layout = useLayoutStore(s => s.layout)
@@ -136,7 +139,7 @@ export function Theme() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Theme" description="Colours, logo and navigation layout." breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'Theme' }]} />
+      <PageHeader title="Theme" description={canEditBranding ? 'Colours, logo and navigation layout.' : 'Colour mode and navigation layout.'} breadcrumbs={[{ label: 'Settings', href: '/settings/profile' }, { label: 'Theme' }]} />
 
       <ContentCard>
         <div className="flex flex-col gap-3 pb-5 mb-5 border-b border-border">
@@ -145,7 +148,7 @@ export function Theme() {
           <ThemeToggle variant="segmented" />
         </div>
 
-        <div className="flex flex-col gap-3 pb-5 mb-5 border-b border-border">
+        <div className={cn('flex flex-col gap-3', canEditBranding && 'pb-5 mb-5 border-b border-border')}>
           <h3 className="text-sm font-semibold text-foreground">Navigation layout</h3>
           <p className="text-xs text-muted-fg">Choose where the navigation lives.</p>
           <div className="grid grid-cols-2 gap-3">
@@ -180,7 +183,7 @@ export function Theme() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit(onSave)}>
+        {canEditBranding && <form onSubmit={handleSubmit(onSave)}>
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-1">
               <h3 className="text-sm font-semibold text-foreground">Brand settings</h3>
@@ -292,7 +295,7 @@ export function Theme() {
               <Button type="submit" loading={saving}>Save theme</Button>
             </div>
           </div>
-        </form>
+        </form>}
       </ContentCard>
     </div>
   )

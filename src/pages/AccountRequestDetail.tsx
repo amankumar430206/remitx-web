@@ -83,7 +83,7 @@ export function AccountRequestDetail() {
       <PageHeader
         title={`${r.currency} account request`}
         breadcrumbs={[
-          reviewing && has('admin:config')
+          reviewing
             ? { label: 'Account requests', href: '/admin/account-requests' }
             : { label: 'Accounts', href: '/accounts' },
           { label: r.reference },

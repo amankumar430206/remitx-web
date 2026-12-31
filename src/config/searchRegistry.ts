@@ -73,6 +73,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     path: '/fx-rates',
     category: 'page',
     keywords: ['exchange', 'rate', 'fx', 'currency', 'convert', 'quote', 'spread'],
+    requiredPermissions: ['fx_rates:view'],
   },
   {
     id: 'kyc',
@@ -81,6 +82,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     path: '/kyc',
     category: 'page',
     keywords: ['kyc', 'kyb', 'identity', 'verify', 'compliance', 'document', 'passport'],
+    requiredPermissions: ['kyc:view'],
   },
   {
     id: 'statement',
@@ -116,6 +118,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     path: '/assistant',
     category: 'page',
     keywords: ['ai', 'chat', 'help', 'ask', 'question', 'assistant', 'bot'],
+    requiredPermissions: ['assistant:view'],
   },
 
   // ── Quick actions ───────────────────────────────────────────────────────────
@@ -135,7 +138,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     path: '/beneficiaries/new',
     category: 'action',
     keywords: ['add', 'create', 'recipient', 'payee', 'bank', 'new'],
-    requiredPermissions: ['beneficiaries:view'],
+    requiredPermissions: ['beneficiaries:create'],
   },
   {
     id: 'new-scheduled',
@@ -153,6 +156,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     path: '/kyc/verify',
     category: 'action',
     keywords: ['upload', 'document', 'verify', 'id', 'passport', 'kyc', 'submit'],
+    requiredPermissions: ['kyc:view'],
   },
 
   // ── Settings ────────────────────────────────────────────────────────────────
@@ -250,7 +254,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     path: '/admin/tenants',
     category: 'admin',
     keywords: ['tenant', 'client', 'organisation', 'onboard', 'account'],
-    requiredPermissions: ['admin:config'],
+    requiredPermissions: ['tenants:view'],
   },
   {
     id: 'kyc-queue',
@@ -259,7 +263,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     path: '/admin/kyc-queue',
     category: 'admin',
     keywords: ['kyc', 'review', 'queue', 'approve', 'reject', 'compliance'],
-    requiredPermissions: ['admin:config', 'admin:kyc'],
+    requiredPermissions: ['admin:kyc'],
   },
   {
     id: 'manual-payments',
@@ -268,7 +272,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     path: '/admin/manual-payments',
     category: 'admin',
     keywords: ['manual', 'queue', 'ops', 'process', 'pending'],
-    requiredPermissions: ['admin:config'],
+    requiredPermissions: ['admin:*'],
   },
   {
     id: 'all-payments',
@@ -277,7 +281,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     path: '/admin/payments',
     category: 'admin',
     keywords: ['all', 'payments', 'platform', 'global', 'admin'],
-    requiredPermissions: ['admin:config'],
+    requiredPermissions: ['admin:*'],
   },
   {
     id: 'provider-config',
@@ -286,7 +290,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     path: '/admin/providers',
     category: 'admin',
     keywords: ['provider', 'zoqq', 'manual', 'corridor', 'routing', 'config'],
-    requiredPermissions: ['admin:config'],
+    requiredPermissions: ['admin:*'],
   },
   {
     id: 'global-fees',
@@ -295,7 +299,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     path: '/admin/global-fees',
     category: 'admin',
     keywords: ['fee', 'global', 'charge', 'pricing', 'rule', 'schedule'],
-    requiredPermissions: ['admin:config'],
+    requiredPermissions: ['fees:global'],
   },
   {
     id: 'on-behalf',
@@ -304,7 +308,7 @@ export const SEARCH_REGISTRY: SearchItem[] = [
     path: '/admin/payments/on-behalf',
     category: 'admin',
     keywords: ['on behalf', 'behalf', 'submit', 'admin', 'client payment'],
-    requiredPermissions: ['admin:config'],
+    requiredPermissions: ['admin:*'],
   },
 
   // ── Guides ──────────────────────────────────────────────────────────────────

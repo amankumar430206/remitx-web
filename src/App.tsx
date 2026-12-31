@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { RequirePermission } from '@/components/RequirePermission'
+import { ADMIN_SECTIONS, type AdminPath } from '@/config/adminSections'
+import { useAdminSections } from '@/hooks/useAdminSections'
 import { AppShell } from '@/components/AppShell'
 import { PublicBranding } from '@/components/PublicBranding'
 import { SettingsLayout } from '@/layouts/SettingsLayout'
@@ -98,6 +100,14 @@ const queryClient = new QueryClient({
   },
 })
 
+const permissionFor = (path: AdminPath) => ADMIN_SECTIONS.find(s => s.path === path)!.permission
+
+/** /admin opens the first tab the user holds */
+function AdminHome() {
+  const [first] = useAdminSections()
+  return <Navigate to={first ? `/admin/${first.path}` : '/dashboard'} replace />
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -186,27 +196,37 @@ function App() {
               </Route>
 
               {/* Tenants — standalone, no admin tab bar */}
-              <Route element={<RequirePermission permission="admin:config" />}>
+              <Route element={<RequirePermission permission="tenants:view" />}>
                 <Route path="/admin/tenants" element={page(<TenantList />)} />
                 <Route path="/admin/tenants/:id" element={page(<TenantDetail />, 'detail')} />
               </Route>
 
-              {/* Admin section — tab bar via AdminLayout (KYC, payments, providers) */}
-              <Route element={<RequirePermission permission="admin:config" />}>
-                <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<Navigate to="/admin/kyc-queue" replace />} />
+              {/* Admin section — each tab is guarded by the permission in ADMIN_SECTIONS */}
+              <Route path="/admin" element={<AdminLayout />}>
+                <Route index element={<AdminHome />} />
+                <Route element={<RequirePermission permission={permissionFor('kyc-queue')} />}>
                   <Route path="kyc-queue" element={page(<KycQueue />)} />
-                  <Route path="manual-payments" element={page(<ManualPaymentQueue />)} />
-                  <Route path="payments" element={page(<AllPayments />)} />
-                  <Route path="providers" element={page(<ProviderConfig />)} />
-                  <Route path="global-fees" element={page(<GlobalFeeRules />)} />
-                  <Route element={<RequirePermission permission="tenants:update" />}>
-                    <Route path="global-branding" element={page(<GlobalBranding />, 'form')} />
-                  </Route>
-                  <Route element={<RequirePermission permission="account_requests:review" />}>
-                    <Route path="account-requests" element={page(<AccountRequests />)} />
-                  </Route>
                 </Route>
+                <Route element={<RequirePermission permission={permissionFor('manual-payments')} />}>
+                  <Route path="manual-payments" element={page(<ManualPaymentQueue />)} />
+                </Route>
+                <Route element={<RequirePermission permission={permissionFor('payments')} />}>
+                  <Route path="payments" element={page(<AllPayments />)} />
+                </Route>
+                <Route element={<RequirePermission permission={permissionFor('providers')} />}>
+                  <Route path="providers" element={page(<ProviderConfig />)} />
+                </Route>
+                <Route element={<RequirePermission permission={permissionFor('global-fees')} />}>
+                  <Route path="global-fees" element={page(<GlobalFeeRules />)} />
+                </Route>
+                <Route element={<RequirePermission permission={permissionFor('global-branding')} />}>
+                  <Route path="global-branding" element={page(<GlobalBranding />, 'form')} />
+                </Route>
+                <Route element={<RequirePermission permission={permissionFor('account-requests')} />}>
+                  <Route path="account-requests" element={page(<AccountRequests />)} />
+                </Route>
+              </Route>
+              <Route element={<RequirePermission permission="admin:*" />}>
                 <Route path="/admin/payments/on-behalf" element={page(<OnBehalfPayment />, 'form')} />
               </Route>
             </Route>
