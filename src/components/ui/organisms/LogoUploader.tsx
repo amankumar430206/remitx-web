@@ -1,3 +1,5 @@
+import { cn } from '@/lib/utils'
+import { Toggle } from '@/components/ui/atoms/Toggle'
 import { useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Button } from '@/components/ui/atoms/Button'
@@ -10,6 +12,9 @@ interface LogoUploaderProps {
   label?: string
   /** Logo currently in effect, own or inherited from the platform */
   logoUrl?: string | null
+  /** Pass both to offer the white logo setting */
+  whiteOnDark?: boolean
+  onWhiteOnDarkChange?: (on: boolean) => void
   /** True when this workspace uploaded the logo itself, so it can be removed */
   hasOwnLogo: boolean
   onUpload: (file: File) => Promise<unknown>
@@ -18,7 +23,7 @@ interface LogoUploaderProps {
 
 type ApiError = { response?: { data?: { error?: { message?: string } } } }
 
-export function LogoUploader({ label = 'Logo', logoUrl, hasOwnLogo, onUpload, onRemove }: LogoUploaderProps) {
+export function LogoUploader({ label = 'Logo', logoUrl, hasOwnLogo, onUpload, onRemove, whiteOnDark, onWhiteOnDarkChange }: LogoUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [fileError, setFileError] = useState('')
   const upload = useMutation({ mutationFn: onUpload })
@@ -40,6 +45,10 @@ export function LogoUploader({ label = 'Logo', logoUrl, hasOwnLogo, onUpload, on
     upload.mutate(file)
   }
 
+  // Matches the rule for .brand-logo-plate in globals.css
+  const isPng = !!logoUrl?.startsWith('data:image/png')
+  const showWhite = isPng && whiteOnDark !== false
+
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm font-medium text-foreground">{label}</p>
@@ -55,8 +64,8 @@ export function LogoUploader({ label = 'Logo', logoUrl, hasOwnLogo, onUpload, on
           </figure>
           <figure className="flex flex-col gap-1">
             <div className="flex h-14 items-center justify-center rounded-lg border border-border bg-[#040814] px-3">
-              <span className="flex h-9 min-w-0 items-center rounded-md bg-white px-1.5">
-                <img src={logoUrl} alt="Logo on the dark navbar" className="h-7 w-auto max-w-full object-contain" />
+              <span className={cn('flex h-9 min-w-0 items-center rounded-md px-1.5', !showWhite && 'bg-white')}>
+                <img src={logoUrl} alt="Logo on the dark navbar" className={cn('h-7 w-auto max-w-full object-contain', showWhite && 'brightness-0 invert')} />
               </span>
             </div>
             <figcaption className="text-[11px] text-muted-fg">Dark theme</figcaption>
@@ -65,6 +74,18 @@ export function LogoUploader({ label = 'Logo', logoUrl, hasOwnLogo, onUpload, on
       ) : (
         <div className="rounded-lg border border-dashed border-border bg-surface-raised p-3 text-xs text-muted-fg">
           No image yet. The default is shown.
+        </div>
+      )}
+
+      {onWhiteOnDarkChange && logoUrl && (
+        <div className="flex items-start justify-between gap-4 rounded-lg border border-border px-3 py-2.5">
+          <div>
+            <label htmlFor="logoWhiteOnDark" className="text-sm font-medium text-foreground">White logo in dark mode</label>
+            <p className="text-xs text-muted-fg">
+              {isPng ? 'Draws the whole logo in solid white on dark backgrounds.' : 'Needs a PNG logo with a transparent background.'}
+            </p>
+          </div>
+          <Toggle id="logoWhiteOnDark" checked={showWhite} disabled={!isPng} onCheckedChange={onWhiteOnDarkChange} />
         </div>
       )}
 

@@ -129,9 +129,16 @@
 [data-theme="dark"] .nav-glass {
   box-shadow: 0 1px 0 rgba(255,255,255,0.04), 0 4px 24px rgba(0,0,0,0.35);
 }
-/* Keeps uploaded logos with dark artwork readable on the dark navbar */
+/* On dark surfaces a PNG logo is drawn solid white. Other formats cannot be transparent,
+   so whitening them would give a blank box: they sit on a white plate instead. */
 [data-theme="dark"] .brand-logo-plate {
   background: #ffffff;
+}
+[data-theme="dark"]:not([data-logo-white="off"]) .brand-logo-plate:has(img[src^="data:image/png"]) {
+  background: transparent;
+}
+[data-theme="dark"]:not([data-logo-white="off"]) .brand-logo-plate img[src^="data:image/png"] {
+  filter: brightness(0) invert(1);
 }
 [data-theme="dark"] .sidebar-glass {
   box-shadow: 2px 0 20px rgba(0,0,0,0.4);

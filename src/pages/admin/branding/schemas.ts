@@ -15,6 +15,7 @@ export const brandingSchema = z.object({
   primaryColor: colour,
   secondaryColor: colour,
   fontFamily: z.string(),
+  logoWhiteOnDark: z.boolean().nullable(),
   loginHeadline: z.string().trim().max(80),
   loginMessage: z.string().trim().max(240),
   highlights: z.string()

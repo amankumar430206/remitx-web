@@ -28,6 +28,7 @@ type TextKey = typeof TEXT_KEYS[number]
 const toValues = (own: Partial<Record<keyof TenantTheme, unknown>>): BrandingValues => ({
   ...Object.fromEntries(TEXT_KEYS.map(k => [k, (own[k] as string | null) ?? ''])) as Record<TextKey, string>,
   fontFamily: (own.fontFamily as string | null) ?? INHERIT,
+  logoWhiteOnDark: (own.logoWhiteOnDark as boolean | null) ?? null,
   highlights: ((own.loginHighlights as string[] | null) ?? []).join('\n'),
 })
 
@@ -68,6 +69,7 @@ export function BrandingForm({ tenantId, isGlobal = false, canBeGlobal = false }
     fontFamily: values.fontFamily === INHERIT ? fallback.fontFamily : values.fontFamily,
     loginHighlights: highlightLines(values.highlights).length ? highlightLines(values.highlights).slice(0, 4) : fallback.loginHighlights,
     logoUrl: data.logoUrl,
+    logoWhiteOnDark: values.logoWhiteOnDark ?? fallback.logoWhiteOnDark,
   }
 
   const text = (k: TextKey, label: string, placeholder: string, max: number) => (
@@ -96,18 +98,23 @@ export function BrandingForm({ tenantId, isGlobal = false, canBeGlobal = false }
       hasOwnLogo={kind === 'logo' ? data.hasOwnLogo ?? false : !!data.own.faviconUrl}
       onUpload={file => uploadImage(kind, file)}
       onRemove={() => removeImage(kind)}
+      {...(kind === 'logo' && {
+        whiteOnDark: values.logoWhiteOnDark ?? fallback.logoWhiteOnDark,
+        onWhiteOnDarkChange: (on: boolean) => setValue('logoWhiteOnDark', on, { shouldDirty: true }),
+      })}
     />
   )
 
-  const submit = handleSubmit(({ tenantName, fontFamily, highlights, ...rest }) => {
+  const submit = handleSubmit(({ tenantName, fontFamily, highlights, logoWhiteOnDark, ...rest }) => {
     save.mutate({
       ...rest,
+      logoWhiteOnDark,
       companyName: tenantName,
       fontFamily: fontFamily === INHERIT ? null : fontFamily,
       loginHighlights: highlightLines(highlights),
     }, {
       // What was sent is now the saved state
-      onSuccess: () => form.reset({ ...rest, tenantName, fontFamily, highlights: highlightLines(highlights).join('\n') }, { keepDirtyValues: false }),
+      onSuccess: () => form.reset({ ...rest, logoWhiteOnDark, tenantName, fontFamily, highlights: highlightLines(highlights).join('\n') }, { keepDirtyValues: false }),
     })
   })
 

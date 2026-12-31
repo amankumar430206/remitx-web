@@ -42,6 +42,8 @@ function fontStack(name: string): string {
 
 function applyCssVars(theme: TenantTheme) {
   const root = document.documentElement
+  // Read by the .brand-logo-plate rules in globals.css
+  root.dataset.logoWhite = theme.logoWhiteOnDark === false ? 'off' : 'on'
   if (theme.primaryColor) {
     const { r, g, b } = hexToRgb(theme.primaryColor)
     root.style.setProperty('--color-primary', theme.primaryColor)

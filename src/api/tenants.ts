@@ -4,6 +4,8 @@ export interface TenantTheme {
   primaryColor: string
   secondaryColor: string
   logoUrl?: string | null
+  /** Draw the PNG logo solid white in dark mode */
+  logoWhiteOnDark?: boolean
   faviconUrl?: string | null
   fontFamily: string
   tenantName: string
@@ -27,6 +29,7 @@ export interface UpdateThemePayload {
   fontFamily?: string | null
   companyName?: string | null
   logoUrl?: string | null
+  logoWhiteOnDark?: boolean | null
   loginHeadline?: string | null
   loginMessage?: string | null
   loginHighlights?: string[] | null

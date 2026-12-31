@@ -108,8 +108,21 @@ export function Theme() {
       tenantName: watch('tenantName'),
       logoUrl:    theme?.logoUrl,
       hasOwnLogo: theme?.hasOwnLogo,
+      logoWhiteOnDark: theme?.logoWhiteOnDark,
     }
     applyTheme(values)
+  }
+
+  // Saved at once, like the logo itself
+  const saveWhiteLogo = async (logoWhiteOnDark: boolean) => {
+    setSaveError('')
+    try {
+      const res = await tenantsApi.updateTheme({ logoWhiteOnDark })
+      applyTheme(res.data.data)
+      qc.invalidateQueries({ queryKey: ['tenant-theme'] })
+    } catch {
+      setSaveError('Failed to save the logo setting')
+    }
   }
 
   const onSave = async (values: FormValues) => {
@@ -209,6 +222,8 @@ export function Theme() {
               hasOwnLogo={theme?.hasOwnLogo ?? false}
               onUpload={file => tenantsApi.uploadLogo(file).then(r => applyTheme(r.data.data))}
               onRemove={() => tenantsApi.removeLogo().then(r => applyTheme(r.data.data))}
+              whiteOnDark={theme?.logoWhiteOnDark ?? true}
+              onWhiteOnDarkChange={saveWhiteLogo}
             />
 
             <FormField label="Font family" error={errors.fontFamily?.message} required>
