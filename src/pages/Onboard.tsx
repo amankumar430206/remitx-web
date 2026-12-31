@@ -62,9 +62,9 @@ function StepIndicator({ steps, current }: { steps: string[]; current: number })
                 className={cn(
                   "w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold border-2 transition-all",
                   done
-                    ? "bg-primary border-primary text-white"
+                    ? "bg-primary border-primary text-primary-fg"
                     : active
-                      ? "bg-primary/10 border-primary text-primary"
+                      ? "bg-primary/10 border-primary text-brand-ink"
                       : "bg-transparent border-border text-muted-fg",
                 )}
               >
@@ -79,7 +79,7 @@ function StepIndicator({ steps, current }: { steps: string[]; current: number })
               <span
                 className={cn(
                   "text-[10px] font-medium whitespace-nowrap hidden sm:block",
-                  active ? "text-primary" : done ? "text-foreground" : "text-muted-fg",
+                  active ? "text-brand-ink" : done ? "text-foreground" : "text-muted-fg",
                 )}
               >
                 {label}
@@ -99,18 +99,8 @@ function StepIndicator({ steps, current }: { steps: string[]; current: number })
 
 const HERO_CONTENT = {
   company: {
-    icon: (
-      <svg className="w-8 h-8 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
-        />
-      </svg>
-    ),
-    title: "Create your workspace",
-    subtitle: `Your team's hub for global payments and compliance.`,
+    title: "One workspace for your team",
+    subtitle: "Global payments and compliance in one place.",
     items: [
       "Multi-currency accounts in 50+ currencies",
       "Live FX rates with transparent pricing",
@@ -119,16 +109,6 @@ const HERO_CONTENT = {
     ],
   },
   personal: {
-    icon: (
-      <svg className="w-8 h-8 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-        />
-      </svg>
-    ),
     title: "A bit about you",
     subtitle: "Help us personalise your experience from day one.",
     items: [
@@ -139,16 +119,6 @@ const HERO_CONTENT = {
     ],
   },
   password: {
-    icon: (
-      <svg className="w-8 h-8 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-        />
-      </svg>
-    ),
     title: "Lock it down",
     subtitle: "A strong password keeps your finances safe.",
     items: [
@@ -159,17 +129,7 @@ const HERO_CONTENT = {
     ],
   },
   documents: {
-    icon: (
-      <svg className="w-8 h-8 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2"
-        />
-      </svg>
-    ),
-    title: "Verify your identity",
+    title: "Why we ask for ID",
     subtitle: "Required by global financial regulations to process payments.",
     items: [
       "Takes less than 2 minutes",
@@ -179,16 +139,6 @@ const HERO_CONTENT = {
     ],
   },
   review: {
-    icon: (
-      <svg className="w-8 h-8 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
-        />
-      </svg>
-    ),
     title: "Almost there",
     subtitle: "Review your details before we create your account.",
     items: [
@@ -199,17 +149,7 @@ const HERO_CONTENT = {
     ],
   },
   email: {
-    icon: (
-      <svg className="w-8 h-8 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-        />
-      </svg>
-    ),
-    title: "Confirm your email",
+    title: "One quick check",
     subtitle: "This makes sure the address is really yours.",
     items: [
       "The link works for 24 hours",
@@ -218,16 +158,6 @@ const HERO_CONTENT = {
     ],
   },
   complete: {
-    icon: (
-      <svg className="w-8 h-8 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={1.5}
-          d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"
-        />
-      </svg>
-    ),
     title: "You're all set!",
     subtitle: "Your account is ready. Here's what to do next.",
     items: [
@@ -243,63 +173,25 @@ function HeroPanel({ stepKey }: { stepKey: keyof typeof HERO_CONTENT }) {
   const content = HERO_CONTENT[stepKey];
   const branded = useThemeStore((s) => !!s.brandCode);
   return (
-    <div className="hidden lg:flex lg:w-[45%] relative overflow-hidden flex-col bg-gradient-to-br from-[#060c1f] via-[#0d1635] to-[#060c1f]">
-      {/* Grid overlay */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(99,102,241,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(99,102,241,0.04) 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
-
-      {/* Ambient glows */}
-      <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-primary/15 blur-[80px] pointer-events-none" />
-      <div className="absolute bottom-[20%] -right-12 w-56 h-56 rounded-full bg-secondary/15 blur-[70px] pointer-events-none" />
-
-      {/* Logo */}
-      <div className="relative z-10 p-10">
-        <BrandMark onDark />
+    <div className="hidden lg:flex lg:w-[45%] lg:sticky lg:top-0 lg:h-screen overflow-y-auto flex-col gap-10 p-10 xl:px-16 bg-[color-mix(in_srgb,var(--color-primary)_10%,var(--color-surface))]">
+      <div>
+        <BrandMark />
       </div>
 
-      {/* Main content */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center px-12 pb-16">
-        {/* Icon bubble */}
-        <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-8">
-          {content.icon}
-        </div>
-
-        <h2 className="text-3xl font-bold text-white leading-tight mb-3">{content.title}</h2>
-        <p className="text-slate-400 text-sm leading-relaxed mb-10 max-w-xs">{content.subtitle}</p>
-
-        <div className="flex flex-col gap-3.5">
+      <div className="my-auto flex w-full max-w-md flex-col gap-6">
+        <h2 className="text-4xl font-semibold leading-[1.1] tracking-tight text-balance text-foreground">{content.title}</h2>
+        <p className="text-base leading-relaxed text-foreground">{content.subtitle}</p>
+        <ul className="flex flex-col gap-2.5">
           {content.items.map((item) => (
-            <div key={item} className="flex items-start gap-3">
-              <div className="mt-0.5 w-5 h-5 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-                <svg className="w-3 h-3 text-white/80" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <span className="text-slate-300 text-sm leading-relaxed">{item}</span>
-            </div>
+            <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-foreground">
+              <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+              {item}
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
 
-      {!branded && <div className="relative z-10 px-12 pb-10">
-        <div className="flex items-center gap-2 text-xs text-slate-600">
-          <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-            />
-          </svg>
-          Bank-grade encryption · SOC 2 compliant · GDPR ready
-        </div>
-      </div>}
+      {!branded && <p className="text-xs text-foreground-subtle">Bank-grade encryption · SOC 2 compliant · GDPR ready</p>}
     </div>
   );
 }
@@ -363,7 +255,7 @@ function StepCompany({
         </div>
       </FormField>
 
-      <Button type="submit" variant="gradient" className="w-full h-11 mt-2 font-semibold">
+      <Button type="submit" className="w-full h-11 mt-2 font-semibold">
         Continue
         <svg className="w-4 h-4 ml-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -463,7 +355,7 @@ function StepPersonal({
         <Button type="button" variant="outline" className="flex-1 h-11" onClick={onBack}>
           Back
         </Button>
-        <Button type="submit" variant="gradient" className="flex-1 h-11 font-semibold">
+        <Button type="submit" className="flex-1 h-11 font-semibold">
           Continue
           <svg className="w-4 h-4 ml-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -576,7 +468,7 @@ function StepPassword({
         <button
           type="button"
           onClick={handleGenerate}
-          className="flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary/80 transition-colors"
+          className="flex items-center gap-1.5 text-xs font-medium text-brand-ink hover:underline transition-colors"
         >
           <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -608,7 +500,7 @@ function StepPassword({
                 'shrink-0 flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-md transition-all',
                 copied
                   ? 'bg-success-fg/15 text-success-fg'
-                  : 'bg-primary/10 text-primary hover:bg-primary/20'
+                  : 'bg-primary/10 text-brand-ink hover:bg-primary/20'
               )}
             >
               {copied ? (
@@ -737,7 +629,7 @@ function StepPassword({
         <Button type="button" variant="outline" className="flex-1 h-11" onClick={onBack}>
           Back
         </Button>
-        <Button type="submit" variant="gradient" className="flex-1 h-11 font-semibold">
+        <Button type="submit" className="flex-1 h-11 font-semibold">
           Review & confirm
           <svg className="w-4 h-4 ml-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -766,7 +658,7 @@ function ReviewCard({
         <button
           type="button"
           onClick={onEdit}
-          className="text-xs font-medium text-primary hover:text-primary/80 transition-colors flex items-center gap-1"
+          className="text-xs font-medium text-brand-ink hover:underline transition-colors flex items-center gap-1"
         >
           <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -789,7 +681,7 @@ function ReviewCard({
 /** Plain text until the brand has set the link */
 function LegalLink({ href, children }: { href?: string | null; children: string }) {
   if (!href) return <span>{children}</span>;
-  return <a href={href} target="_blank" rel="noreferrer" className="text-primary hover:underline">{children}</a>;
+  return <a href={href} target="_blank" rel="noreferrer" className="text-brand-ink hover:underline">{children}</a>;
 }
 
 function StepReview({
@@ -863,7 +755,6 @@ function StepReview({
       )}
 
       <Button
-        variant="gradient"
         className="w-full h-11 font-semibold mt-1"
         loading={loading}
         onClick={onConfirm}
@@ -1047,7 +938,7 @@ function StepDocuments({ onNext, onSkip }: { onNext: () => void; onSkip: () => v
               className={cn(
                 "flex-1 px-3 py-2 rounded-lg border text-xs font-medium transition-all",
                 idType === t.id
-                  ? "border-primary bg-primary/10 text-primary"
+                  ? "border-primary bg-primary/10 text-brand-ink"
                   : "border-border text-muted-fg hover:border-primary/40",
               )}
             >
@@ -1086,7 +977,6 @@ function StepDocuments({ onNext, onSkip }: { onNext: () => void; onSkip: () => v
       <div className="flex flex-col gap-2.5 mt-1">
         <Button
           type="button"
-          variant="gradient"
           className="w-full h-11 font-semibold"
           disabled={!canContinue || submitting}
           onClick={onNext}
@@ -1132,12 +1022,12 @@ function StepEmail({
       {error && (
         <div className="rounded-lg bg-danger border border-danger-border px-3.5 py-3">
           <p className="text-sm text-danger-fg">{error}</p>
-          <Link to="/onboard" reloadDocument className="text-sm font-medium text-primary hover:underline">
+          <Link to="/onboard" reloadDocument className="text-sm font-medium text-brand-ink hover:underline">
             Start again
           </Link>
         </div>
       )}
-      <Button variant="gradient" className="w-full h-11 font-semibold" loading={loading} onClick={onConfirm}>
+      <Button className="w-full h-11 font-semibold" loading={loading} onClick={onConfirm}>
         Confirm email and create workspace
       </Button>
     </div>
@@ -1150,9 +1040,9 @@ function StepComplete({ name }: { name: string }) {
   const navigate = useNavigate();
 
   const NEXT_STEPS = [
-    { label: "Add a beneficiary", href: "/beneficiaries/new", icon: "👤" },
-    { label: "Send your first payment", href: "/payments/new", icon: "💸" },
-    { label: "Invite your team", href: "/settings/users", icon: "🤝" },
+    { label: "Add a beneficiary", href: "/beneficiaries/new" },
+    { label: "Send your first payment", href: "/payments/new" },
+    { label: "Invite your team", href: "/settings/users" },
   ];
 
   const brandName = useThemeStore((s) => s.theme?.tenantName) ?? "RemitX";
@@ -1180,7 +1070,6 @@ function StepComplete({ name }: { name: string }) {
             to={s.href}
             className="flex items-center gap-3 px-4 py-3 rounded-xl border border-border bg-surface-raised hover:border-primary/40 hover:bg-primary/5 transition-all text-left group"
           >
-            <span className="text-xl">{s.icon}</span>
             <span className="flex-1 text-sm font-medium text-foreground">{s.label}</span>
             <svg
               className="w-4 h-4 text-muted-fg group-hover:text-primary transition-colors"
@@ -1194,7 +1083,7 @@ function StepComplete({ name }: { name: string }) {
         ))}
       </div>
 
-      <Button variant="gradient" className="w-full h-11 font-semibold mt-1" onClick={() => navigate("/dashboard")}>
+      <Button className="w-full h-11 font-semibold mt-1" onClick={() => navigate("/dashboard")}>
         Go to dashboard
       </Button>
     </div>
@@ -1320,13 +1209,13 @@ export function Onboard() {
   const handleDocumentsSkip = () => setStep((s) => s + 1);
 
   return (
-    <div className="min-h-screen flex">
+    <div className="min-h-screen flex bg-surface">
       {/* Left hero */}
       <HeroPanel stepKey={currentKey} />
 
       {/* Right form panel */}
-      <div className="flex-1 flex items-center justify-center bg-surface p-8 lg:p-12 overflow-y-auto">
-        <div className="w-full max-w-[400px]">
+      <div className="flex-1 flex items-center justify-center px-6 py-10 lg:p-12">
+        <div className="w-full max-w-[400px] [&_input:not([type=file])]:h-11 [&_input:not([type=file])]:bg-surface-overlay [&_input:not([type=file])]:shadow-none [&_input:not([type=file]):not(.border-danger-fg)]:border-transparent">
           {/* Mobile logo */}
           <div className="lg:hidden mb-8">
             <BrandMark />
@@ -1334,7 +1223,7 @@ export function Onboard() {
 
           {/* The way out of the wizard: the finished step has its own buttons */}
           {currentKey !== "complete" && (
-            <Link to="/login" className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-fg hover:text-primary">
+            <Link to="/login" className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-fg hover:text-brand-ink">
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
@@ -1348,15 +1237,15 @@ export function Onboard() {
           {/* Step header */}
           {currentKey !== "complete" && (
             <div className="mb-6">
-              <h2 className="text-2xl font-bold text-foreground">
+              <h1 className="text-3xl font-semibold text-foreground">
                 {currentKey === "company" && "Create your workspace"}
                 {currentKey === "personal" && "What's your name?"}
                 {currentKey === "password" && "Set your password"}
                 {currentKey === "review" && "Review your details"}
                 {currentKey === "documents" && "Verify your identity"}
                 {currentKey === "email" && (mode === "verify" ? "Confirm your email" : "Check your email")}
-              </h2>
-              <p className="mt-1 text-sm text-muted-fg">
+              </h1>
+              <p className="mt-2 text-base text-foreground-subtle">
                 {currentKey === "company" && "Choose a name and URL for your team."}
                 {currentKey === "personal" && "This is how your team will see you."}
                 {currentKey === "password" && "Must be at least 12 characters with mixed characters."}
@@ -1414,7 +1303,7 @@ export function Onboard() {
 
           {/* Footer */}
           {currentKey !== "complete" && mode !== "invite" && (
-            <p className="mt-8 text-center text-xs text-muted-fg/60">
+            <p className="mt-8 text-center text-xs text-muted-fg">
               Invited by a colleague? Check your email for a direct invite link.
             </p>
           )}

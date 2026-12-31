@@ -2,13 +2,12 @@ import { BrandLogo } from '@/components/ui/atoms/BrandLogo'
 import { useThemeStore } from '@/stores/themeStore'
 
 /** Logo of the current brand, or an icon and its name, for signed-out pages. */
-export function BrandMark({ onDark = false }: { onDark?: boolean }) {
+export function BrandMark() {
   const theme = useThemeStore(s => s.theme)
   const name = theme?.tenantName ?? 'RemitX'
 
   return (
-    // A dark panel needs a white plate so that dark artwork stays readable
-    <span className={onDark ? 'inline-flex [&_.brand-logo-plate]:bg-white' : 'inline-flex'}>
+    <span className="inline-flex">
       <BrandLogo
         src={theme?.logoUrl}
         alt={name}
@@ -19,7 +18,7 @@ export function BrandMark({ onDark = false }: { onDark?: boolean }) {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
               </svg>
             </span>
-            <span className={`font-bold text-xl tracking-tight ${onDark ? 'text-white' : 'text-foreground'}`}>{name}</span>
+            <span className="font-bold text-xl tracking-tight text-foreground">{name}</span>
           </span>
         }
       />
