@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { markActive } from '@/config/session'
 
 export interface AuthUser {
   id: string
@@ -35,8 +36,10 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       _hasHydrated: false,
 
-      setAuth: (user, accessToken, refreshToken, tenantSlug) =>
-        set({ user, accessToken, refreshToken, tenantSlug, isAuthenticated: true }),
+      setAuth: (user, accessToken, refreshToken, tenantSlug) => {
+        markActive() // before the state change, so a stale clock cannot end the new session
+        set({ user, accessToken, refreshToken, tenantSlug, isAuthenticated: true })
+      },
 
       updateTokens: (accessToken, refreshToken) =>
         set({ accessToken, refreshToken }),
