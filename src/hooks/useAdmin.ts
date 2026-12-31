@@ -55,10 +55,11 @@ export function useTenantContact(tenantId: string) {
   })
 }
 
-export function useAdminTenants() {
+export function useAdminTenants(enabled = true) {
   return useQuery({
     queryKey: ['admin-tenants'],
     queryFn: () => adminApi.tenants.list().then(r => r.data.data),
+    enabled,
   })
 }
 
@@ -290,7 +291,7 @@ export function useAddTenantCorridor() {
       corridor,
     }: {
       tenantId: string
-      corridor: { sourceCurrency: string; destCurrency?: string | null; providerName: string; priority?: number }
+      corridor: { sourceCurrency: string | null; destCurrency?: string | null; providerName: string; priority?: number }
     }) => adminApi.providers.addCorridor(tenantId, corridor).then(r => r.data.data),
     onSuccess: (_, { tenantId }) => qc.invalidateQueries({ queryKey: ['admin-providers', tenantId] }),
   })

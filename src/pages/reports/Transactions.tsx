@@ -164,7 +164,7 @@ export function Transactions() {
   const debouncedSearch                     = useDebounce(search)
   const [exporting, setExporting]           = useState(false)
 
-  const { data: tenantsList } = useAdminTenants()
+  const { data: tenantsList } = useAdminTenants(isSuperAdmin)
   const tenants = isSuperAdmin ? (tenantsList ?? []) : []
 
   const handlePreset = (p: Preset) => {

@@ -31,7 +31,7 @@ export function ApprovalQueue() {
   const [rejectNote, setRejectNote] = useState('')
   const [selectedTenantId, setSelectedTenantId] = useState<string>('')
 
-  const { data: tenantsList } = useAdminTenants()
+  const { data: tenantsList } = useAdminTenants(isSuperAdmin)
   const tenants = isSuperAdmin ? (tenantsList ?? []) : []
 
   const { data, isLoading, isError, refetch } = useApprovalQueue(isSuperAdmin ? (selectedTenantId || undefined) : undefined)
@@ -210,7 +210,7 @@ export function ApprovalQueue() {
                 <Button variant="outline" size="sm" onClick={() => setPage(p => p - 1)} disabled={page === 1}>
                   Previous
                 </Button>
-                <Badge variant="secondary">{page} / {totalPages}</Badge>
+                <Badge variant="default">{page} / {totalPages}</Badge>
                 <Button variant="outline" size="sm" onClick={() => setPage(p => p + 1)} disabled={page === totalPages}>
                   Next
                 </Button>

@@ -146,7 +146,7 @@ export function PaymentList() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [selectedTenantId, setSelectedTenantId] = useState<string>('')
 
-  const { data: tenantsList } = useAdminTenants()
+  const { data: tenantsList } = useAdminTenants(isSuperAdmin)
   const tenants = isSuperAdmin ? (tenantsList ?? []) : []
   const { data: queueData } = useApprovalQueue()
   const pendingCount = canApprove ? (queueData?.data?.length ?? 0) : 0
