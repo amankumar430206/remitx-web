@@ -305,7 +305,7 @@ export function Login() {
                 <p className="text-center text-sm text-muted-fg">
                   New here?{' '}
                   <Link to={brandCode ? `/onboard?code=${brandCode}` : '/onboard'} className="text-primary hover:underline font-medium">
-                    Create a workspace
+                    Sign up
                   </Link>
                 </p>
               )}

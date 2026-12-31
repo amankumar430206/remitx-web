@@ -1349,6 +1349,16 @@ export function Onboard() {
             <BrandMark />
           </div>
 
+          {/* The way out of the wizard: the finished step has its own buttons */}
+          {currentKey !== "complete" && (
+            <Link to="/login" className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-fg hover:text-primary">
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+              Back to sign in
+            </Link>
+          )}
+
           {/* Step indicator — hidden on complete step */}
           {currentKey !== "complete" && <StepIndicator steps={STEPS.map((s) => s.label)} current={step} />}
 
@@ -1420,18 +1430,9 @@ export function Onboard() {
           {currentKey === "complete" && <StepComplete name={wizardData.firstName ?? "there"} />}
 
           {/* Footer */}
-          {currentKey !== "complete" && (
+          {currentKey !== "complete" && mode !== "invite" && (
             <p className="mt-8 text-center text-xs text-muted-fg/60">
-              {mode === "invite" ? (
-                <span>
-                  Already have an account?{" "}
-                  <Link to="/login" className="text-primary hover:underline">
-                    Sign in
-                  </Link>
-                </span>
-              ) : (
-                <span>Invited by a colleague? Check your email for a direct invite link.</span>
-              )}
+              Invited by a colleague? Check your email for a direct invite link.
             </p>
           )}
 
