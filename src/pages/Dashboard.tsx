@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/atoms/Button'
 import { StatStrip } from '@/components/ui/organisms/StatStrip'
 import { Wallet } from '@/components/ui/organisms/Wallet'
 import { useAccounts } from '@/hooks/useAccounts'
+import { useKycStatus } from '@/hooks/useKyc'
 import { useApprovalQueue, usePayments } from '@/hooks/usePayments'
 import { useBeneficiaries } from '@/hooks/useBeneficiaries'
 import { useAuthStore } from '@/stores/authStore'
@@ -187,14 +188,21 @@ export function Dashboard() {
   const paymentsToday = (paymentsData?.data ?? []).filter(p => new Date(p.created_at).toDateString() === new Date().toDateString()).length
   const greeting      = user?.first_name ? `Welcome back, ${user.first_name}.` : 'Welcome back.'
 
-  const kycOk          = user?.kyc_status === 'approved'
+  // The signed-in user object is a snapshot from login, so ask for the current status
+  const { data: kyc, isLoading: kycLoading } = useKycStatus()
+  const kycStatus      = kyc?.kycStatus ?? user?.kyc_status
+  const kycOk          = kycLoading || kycStatus === 'approved'
+  // Sent documents leave the user nothing to do but wait
+  const kycInReview    = kycStatus === 'submitted' || kycStatus === 'under_review'
   const hasAccounts    = (accounts?.length ?? 0) > 0
   const hasBeneficiaries = (beneficiariesData?.data?.length ?? 0) > 0
   const setupItems = [
     !kycOk && {
-      key: 'kyc', label: 'Complete identity verification',
-      description: 'Submit your KYC documents so your account can be fully activated.',
-      href: '/kyc', cta: 'Start KYC',
+      key: 'kyc', label: kycInReview ? 'Identity verification in review' : 'Complete identity verification',
+      description: kycInReview
+        ? 'Your documents are with our team. You can send payments once they are approved.'
+        : 'Submit your KYC documents so your account can be fully activated.',
+      href: '/kyc', cta: kycInReview ? 'View status' : 'Start KYC',
       icon: (
         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
